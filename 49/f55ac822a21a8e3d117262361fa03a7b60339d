@@ -1,0 +1,16 @@
+english/app.js
+  h_c836a884b9f50f 2029,2031-2033
+english/tests/collection-render.test.cjs
+  h_c836a884b9f50f 40-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "49f55ac822a21a8e3d117262361fa03a7b60339d",
+  "prompts": {},
+  "humans": {
+    "h_c836a884b9f50f": {
+      "author": "jingyi.zl <jingyi.zl@antgroup.com>"
+    }
+  }
+}
