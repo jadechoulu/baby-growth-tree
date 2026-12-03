@@ -1,4 +1,4 @@
-const MAX_TTL = 12 * 60 * 60_000;
+import { SESSION_TTL as MAX_TTL } from '../shared/auth-policy.mjs';
 const KEY = /^(state|session)\/[a-f0-9]{64}$/;
 
 /** Netlify Blobs 仅保存短期鉴权状态，记录仍在 GitHub 私有仓库。 */

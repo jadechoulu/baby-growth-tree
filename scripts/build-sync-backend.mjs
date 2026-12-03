@@ -14,6 +14,7 @@ export const BACKEND_FILES = Object.freeze([
   ['backend/blob-auth.mjs', 'backend/blob-auth.mjs'],
   ['worker/index.mjs', 'worker/index.mjs'],
   ['shared/sync-model.js', 'shared/sync-model.js'],
+  ['shared/auth-policy.mjs', 'shared/auth-policy.mjs'],
   ['lib/model.mjs', 'lib/model.mjs'],
   ['data/catalog.json', 'data/catalog.json'],
 ]);
@@ -26,6 +27,7 @@ export const NETLIFY_BACKEND_FILES = Object.freeze([
   ['backend/netlify/functions/xiaohuasheng-background.mjs', 'functions/xiaohuasheng-background.mjs'],
   ['backend/netlify/functions/xiaohuasheng-scheduled.mjs', 'functions/xiaohuasheng-scheduled.mjs'],
   ['backend/xiaohuasheng.mjs', 'backend/xiaohuasheng.mjs'],
+  ['backend/xiaohuasheng-booklists.mjs', 'backend/xiaohuasheng-booklists.mjs'],
   ['backend/xiaohuasheng-import.mjs', 'backend/xiaohuasheng-import.mjs'],
   ['english/book-progress.js', 'english/book-progress.js'],
   ['english/shelf-library.js', 'english/shelf-library.js'],

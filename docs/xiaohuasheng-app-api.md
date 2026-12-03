@@ -86,3 +86,7 @@ tools/mitmproxy-venv/bin/python xhs_catalog_client.py detail 694453 --out privat
 4. `private/mac-without-phone-final-20261108-051647/final-evaluation-v2.json`（`allRequiredChecksPassed=true`）。初版汇总字段误读与固定127预期已更正，旧文件保留，不以重发请求掩盖差异。
 
 这些证据只留本机，公开仓库保存方法与能力结论。此交接不授权导入、改写个人英语进度、创建定时任务或重新发布；发布沿当前会话的独立授权，私人同步仍遵守[已读与公共素材匹配方案](xiaohuasheng-read-sync.md)。
+
+## 本人创建／收藏书单（网页可见范围）
+
+统一读取器为 `backend/xiaohuasheng-booklists.mjs`，本机 Python 和服务端共用。`POST https://www.xiaohuasheng.cn/My/QueryMyBookListMore` 使用 `visitUserId/type/offset/limit`，type 1 为创建，2 为收藏；逐页核对返回计数与唯一书单身份，满页继续读取。`GET https://m.xiaohuasheng.cn/api/mobileSite/getBooklistReviewWithUser/{id}` 核对书单身份、创建者归属、`bookCount` 与成员双ID。成员 `pk` 是关系ID，不是书目ID；书目使用 `guid` 和 `bookId`。调用不携带 App 授权或 Cookie，只代表原站可见范围，不能证明不可见或私密书单完整。原始响应仅写私有历史，输出仅保留书单及书目白名单，不传播创建者、评论或孩子字段。失败独立于书架同步处理，不清除旧专辑。

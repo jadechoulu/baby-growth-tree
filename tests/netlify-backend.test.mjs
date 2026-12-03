@@ -60,6 +60,18 @@ test('Netlify 会话过期、注销立即拒绝；失败不泄密；清理不越
   assert.equal(response.status, 503); assert.doesNotMatch(await response.text(), /CREDENTIAL/);
 });
 
+test('Netlify 接受七天会话，隔天不清理，到期失效且拒绝超期签发', async () => {
+  const store = memoryStore(), auth = createNetlifyAuth({ store });
+  const ttl = 7 * 24 * 60 * 60_000, payload = { user: { id: 42 } };
+  assert.equal((await call(auth, 'put', { kind: 'session', payload, expiresAt: NOW + ttl })).status, 200);
+  assert.deepEqual(await (await call(auth, 'get', { kind: 'session', now: NOW + 24 * 60 * 60_000 })).json(), payload);
+  assert.equal((await cleanupNetlifyAuth({ store, now: NOW + 24 * 60 * 60_000 })).deleted, 0);
+  assert.deepEqual(await (await call(auth, 'get', { kind: 'session', now: NOW + ttl - 1 })).json(), payload);
+  assert.equal(await (await call(auth, 'get', { kind: 'session', now: NOW + ttl })).json(), null);
+  assert.equal((await call(auth, 'put', { kind: 'session', key: 'b'.repeat(64), payload, expiresAt: NOW + ttl + 1 })).status, 400);
+  assert.equal((await cleanupNetlifyAuth({ store, now: NOW + ttl })).deleted, 1);
+});
+
 test('Netlify 原生 Request 入口完成 OAuth 与本人会话校验，未配置及状态库失败关闭', async () => {
   const store = memoryStore(); let exchanges = 0;
   const env = { FRONTEND_URL: 'https://example.github.io/site/', WORKER_URL: 'https://example.netlify.app', GITHUB_ALLOWED_USER_ID: '42', GITHUB_CLIENT_ID: 'test-client', GITHUB_CLIENT_SECRET: 'fake-secret', GITHUB_DATA_TOKEN: 'fake-token', GITHUB_DATA_REPO: 'example/private', GITHUB_DATA_BRANCH: 'main', GITHUB_DATA_PATH: 'records/xiaoya.json' };

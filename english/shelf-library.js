@@ -5,6 +5,7 @@
 })(typeof globalThis!=='undefined'?globalThis:this,function(BP){
 'use strict';
 const PREFIX='reading.shelf.v1:';
+const LIST='reading.booklist.v1:',MEMBER='reading.booklist-book.v1:';
 const parse=value=>{try{return JSON.parse(value);}catch{return null;}};
 const identity=value=>typeof value==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(value);
 const text=(value,max)=>typeof value==='string'&&value.trim().length>0&&value.length<=max;
@@ -109,6 +110,29 @@ function apply(records,snapshot,options={}){
   }
   for(const [key,record] of Object.entries(records||{}))if(key.startsWith(PREFIX+owner+':')&&record.status==='using'&&!active.has(key))result.changes[key]={...record,status:'not-started'};
   result.shelf={english:english.length,books:english.filter(book=>!excluded(book)&&!book.isCollection).length};
+  if(catalog.booklists){
+    if(catalog.booklists.complete!==true)result.shelf.booklists={status:'error'};
+    else{
+      const source=catalog.booklists,activeLists=new Set(),activeMembers=new Set();
+      if(source.version!==1||source.visibility!=='public'||String(source.accountId)!==owner||!Number.isFinite(Date.parse(source.fetchedAt))||!Array.isArray(source.lists))throw Error('书单身份或范围不完整，原记录保留。');
+      for(const list of source.lists){
+        if(!/^[1-9]\d{0,19}$/.test(list.id)||!text(list.title,1000)||!Array.isArray(list.kinds)||!list.kinds.length||list.kinds.some(kind=>!['created','favorite'].includes(kind))||!Array.isArray(list.books)||list.bookCount!==list.books.length)throw Error('书单目录不完整，原记录保留。');
+        const key=LIST+owner+':'+list.id;if(activeLists.has(key))throw Error('书单身份重复。');activeLists.add(key);
+        result.changes[key]={status:'using',note:JSON.stringify({version:1,accountId:owner,id:list.id,title:list.title,kinds:list.kinds,bookCount:list.bookCount,fetchedAt:source.fetchedAt,visibility:source.visibility})};
+        const seen=new Set();
+        for(const book of list.books){
+          validateBook(book);if(seen.has(book.bookId))throw Error('书单成员重复。');seen.add(book.bookId);if(!englishEdition(book))continue;
+          const memberKey=MEMBER+owner+':'+list.id+':'+book.bookId;
+          // @CfSecAICode 遵循消费金融安全编码 BE-AUTH-002 规范: 书单成员仅存书目白名单，不把书单成员关系当作已读／拥有事实。
+          const fields=Object.fromEntries(['bookId','appBookId','title','language','isCollection','cover','author','publisher','isbn','seriesTitle','catalogTags','series'].filter(field=>book[field]!==undefined).map(field=>[field,book[field]]));
+          const note=JSON.stringify({version:1,accountId:owner,listId:list.id,...fields});if(note.length>4000)throw Error('书单元信息超出保存容量。');
+          activeMembers.add(memberKey);result.changes[memberKey]={status:'using',note};
+        }
+      }
+      for(const [key,record]of Object.entries(records||{}))if((key.startsWith(LIST+owner+':')&&!activeLists.has(key)||key.startsWith(MEMBER+owner+':')&&!activeMembers.has(key))&&record.status==='using')result.changes[key]={...record,status:'not-started'};
+      result.shelf.booklists={status:'synced',lists:source.lists.length,visibility:source.visibility};
+    }
+  }
   return result;
 }
 function groups(records,options={}){
@@ -149,6 +173,24 @@ function displaySeries(book){
   if([book.title,book.series?.title].some(label=>/construction\s+site|晚安工地上的车/i.test(label||'')))return {id:'curated-construction-site',title:'Construction Site'};
   return book.series;
 }
+function booklistGroups(records,options={}){
+  const lists=Object.entries(records||{}).flatMap(([key,record])=>{
+    const list=key.startsWith(LIST)&&record.status==='using'?parse(record.note):null;
+    return list?.version===1&&key===LIST+list.accountId+':'+list.id?[list]:[];
+  });
+  return lists.flatMap(list=>{
+    const books=Object.entries(records||{}).flatMap(([key,record])=>{
+      if(!key.startsWith(MEMBER+list.accountId+':'+list.id+':')||record.status!=='using')return [];
+      const book=parse(record.note);if(book?.accountId!==list.accountId||book.listId!==list.id||key!==MEMBER+list.accountId+':'+list.id+':'+book.bookId)return [];
+      try{validateBook({...book,read:false});}catch{return [];}
+      const match=BP.matchEntry(options.plans,book,options.directory,options.catalog);
+      const publicId=match.candidates.length===1&&!match.conflicts.length?match.candidates[0].publicBookId:null;
+      return [{...book,id:publicId||'shelf-book-'+list.accountId+'-'+book.bookId,privateShelf:true,shelfGroupId:'shelf-booklist-'+list.accountId+'-'+list.id,seriesTitle:list.title}];
+    });
+    const completed=books.filter(book=>BP.bookState(records,book,options.directory,options.catalog).done).length;
+    return books.length?[{...list,booklistId:list.id,id:'shelf-booklist-'+list.accountId+'-'+list.id,series:true,books,total:books.length,completed,cover:books.find(book=>book.cover)?.cover,status:completed===books.length?'done':completed?'using':'not-started',booklist:true}]:[];
+  });
+}
 function topicIndex(options={}){
   const index=new Map();
   for(const book of [...(options.directory?.books||[]),...(options.topicDirectory?.books||[])]){
@@ -175,5 +217,5 @@ function filterGroups(groups,filters={},options={}){
     return matchingBooks.length?[{...group,matchingBooks,matchedTotal:matchingBooks.length}]:[];
   });
 }
-return {PREFIX,metadata,apply,groups,displaySeries,entries,topicIndex,filterGroups};
+return {PREFIX,metadata,apply,groups,displaySeries,entries,topicIndex,filterGroups,booklistGroups};
 });

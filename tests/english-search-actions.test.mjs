@@ -28,7 +28,7 @@ test('顶栏关键词进入公共逐册结果，非书素材继续通过同一�
 });
 
 test('顶栏搜索本人书架的单册题名，退出后不读取或展示私人匹配',()=>{
-  let reads=0;const cards=[],context={englishOwnerAuthenticated:true,S:{route:'all',age:'all',libraryTopic:'all',sharedOnly:false,type:'all',materialStatus:'all'},shelfGroups:()=>{reads++;return [{title:'Fixture Series',books:[{title:'What a Show'}]}];},shelfSeriesCard:g=>{cards.push(g);return g;},h:(tag,attrs,...children)=>({tag,attrs,children}),window:{EnglishAutomaticList:{tail:()=>null}}};
+  let reads=0;const cards=[],context={englishOwnerAuthenticated:true,S:{route:'all',age:'all',libraryTopic:'all',sharedOnly:false,type:'all',materialStatus:'all'},shelfGroups:()=>{reads++;return [{title:'Fixture Series',books:[{title:'What a Show'}]}];},shelfBooklists:()=>[],shelfSeriesCard:g=>{cards.push(g);return g;},h:(tag,attrs,...children)=>({tag,attrs,children}),window:{EnglishAutomaticList:{tail:()=>null}}};
   vm.runInNewContext(app.slice(app.indexOf('function shelfSearchResults('),app.indexOf('function librarySearchMaterials(')),renderContext(context));
   assert.ok(context.shelfSearchResults('show'));assert.equal(cards.length,1);
   context.S.type='book';assert.ok(context.shelfSearchResults('fixture'));assert.equal(cards.length,2);
@@ -96,7 +96,7 @@ test('顶栏跨集合搜索进入全部，局部集合重置不清除其他集�
 
 test('全部搜索的公共候选包含绘本、分级、动画，私人书架仅在本人验证后参与',()=>{
   const resources=[{id:'graded',appearances:[{}]},{id:'picture',liaoBookId:'liao-one',appearances:[]},{id:'animation',appearances:[{}]}];
-  let reads=0;const context={libraryCollection:'all',englishOwnerAuthenticated:true,S:{route:'all',age:'all',sharedOnly:false,records:{}},LB:{materialEntries:(_data,items)=>items},BOOKS:{},EnglishModel:{},window:{ROADMAP_RAW:{resourceVolumes:{}}},libraryResources:()=>resources,LC:{},shelfEntries:()=>{reads++;return [{id:'private'}];}};
+  let reads=0;const context={libraryGrouping:()=> 'series',libraryCollection:'all',englishOwnerAuthenticated:true,S:{route:'all',age:'all',sharedOnly:false,records:{}},LB:{materialEntries:(_data,items)=>items},BOOKS:{},EnglishModel:{},window:{ROADMAP_RAW:{resourceVolumes:{}}},libraryResources:()=>resources,LC:{},shelfSearchEntries:()=>{reads++;return [{id:'private'}];}};
   vm.runInNewContext(app.slice(app.indexOf('function libraryCollectionResources(){'),app.indexOf('function libraryResultRow(')),renderContext(context));
   assert.deepEqual(context.libraryTopicEntries().map(entry=>entry.id),['graded','picture','animation','private']);
   context.englishOwnerAuthenticated=false;

@@ -1,11 +1,11 @@
 import catalog from '../data/catalog.json' with { type: 'json' };
 import { validateBackup } from '../lib/model.mjs';
 import SyncModel from '../shared/sync-model.js';
+import { SESSION_TTL } from '../shared/auth-policy.mjs';
 
 const VALID_IDS = new Set(catalog.map((skill) => skill.id));
 const MAX_BYTES = 1_048_576;
 const STATE_TTL = 10 * 60_000;
-const SESSION_TTL = 12 * 60 * 60_000;
 const COOKIE = '__Host-xiaoya-oauth';
 const NONCE = /^[A-Za-z0-9_-]{43}$/;
 const REQUEST_NONCE = /^[A-Za-z0-9_-]{32,128}$/;
