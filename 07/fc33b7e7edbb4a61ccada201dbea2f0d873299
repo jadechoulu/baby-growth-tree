@@ -1,0 +1,21 @@
+AGENTS.md
+  s_30b03af7f6d4ce::t_53bad483a57b4c 83-84
+english/app.js
+  s_30b03af7f6d4ce::t_9a5f96f77ab092 188,192,195-197
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "07fc33b7e7edbb4a61ccada201dbea2f0d873299",
+  "prompts": {},
+  "sessions": {
+    "s_30b03af7f6d4ce": {
+      "agent_id": {
+        "tool": "antcc",
+        "id": "6da68002-3e48-4e1c-ac41-1660d6685e8f",
+        "model": "antchat/Ling-3.2-Flash"
+      },
+      "human_author": "jingyi.zl <jingyi.zl@antgroup.com>"
+    }
+  }
+}
