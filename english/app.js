@@ -2026,10 +2026,11 @@ function shelfSeriesDetail(id){
 }
 function shelfSeriesCard(group){return materialLibrary.shelfCard({cover:libraryBookCover({...group,id:group.series?null:group.books[0].id,title:group.books.find(book=>book.cover===group.cover)?.title||group.title}),title:group.title,onOpen:()=>openModal('shelf-series',group.id),completed:group.completed,total:group.total,status:P.STATUS[group.status],progressLabel:group.booklist?'书单':'书架'});}
 function shelfBooklistResults(){
-  const groups=shelfBooklists().filter(group=>LB.filter(group.books,BOOKS,{topic:otherShelfState.libraryTopic,subtopic:otherShelfState.librarySubtopic,query:otherShelfState.query,queryScope:'series'}).some(book=>otherShelfState.status==='all'||shelfBookStatus(book)===otherShelfState.status));
+  const grouped=libraryGrouping('other')==='series',groups=shelfBooklists().map(group=>({...group,matching:LB.filter(group.books,BOOKS,{topic:otherShelfState.libraryTopic,subtopic:otherShelfState.librarySubtopic,query:otherShelfState.query,queryScope:grouped?'series':'book'}).filter(book=>otherShelfState.status==='all'||shelfBookStatus(book)===otherShelfState.status)})).filter(group=>group.matching.length);
   if(!groups.length)return null;
-  const list=h('div',{class:'resource-grid library-grid library-cover-grid other-shelf-grid'},groups.slice(0,18).map(shelfSeriesCard));
-  return h('section',{},h('p',{class:'small-note'},'我的书单 · '+groups.length+' 个专辑 · 原站可见范围'),list,automaticListTail({total:groups.length,limit:18,step:18,load:(from,to)=>list.append(...groups.slice(from,to).map(shelfSeriesCard))}));
+  const result=grouped?groups:[...new Map(groups.flatMap(group=>group.matching).map(book=>[book.id,book])).values()],card=grouped?shelfSeriesCard:shelfBookCard;
+  const list=h('div',{class:grouped?'resource-grid library-grid library-cover-grid other-shelf-grid':'library-book-list library-book-cover-grid'},result.slice(0,18).map(card));
+  return h('section',{},h('p',{class:'small-note'},(grouped?'我的书单 · '+groups.length+' 个专辑':'书单成员 · '+result.length+' 本')+' · 原站可见范围'),list,automaticListTail({total:result.length,limit:18,step:18,load:(from,to)=>list.append(...result.slice(from,to).map(card))}));
 }
 function otherShelfResults(){return renderBatch(computeOtherShelfResults);}
 function computeOtherShelfResults(){

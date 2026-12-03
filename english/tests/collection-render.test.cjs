@@ -37,3 +37,12 @@ test('单本搜索不恢复已建目录的整套兜底，也不重复已匹配�
   context.librarySearchMaterials([{id:'matched-animation',resourceId:'matched-animation',entryKind:'resource'}]);
   assert.deepEqual(seen,['unlisted-animation']);
 });
+
+test('书单专辑保留完整分母，单本检索只显示匹配成员',()=>{
+  const cards=[],resource={id:'list',title:'Test album',type:'book',appearances:[]},books=[{id:'a',title:'A Garden',seriesTitle:'Test album',resource},{id:'b',title:'A Cat',seriesTitle:'Test album',resource}];
+  let grouped=true;
+  const context={h:element,libraryGrouping:()=>grouped?'series':'books',BOOKS:{},LB:require('../library-books.js'),shelfBooklists:()=>[{id:'list',title:'Test album',books,total:2}],otherShelfState:{libraryTopic:'all',librarySubtopic:'all',query:'garden',status:'all'},shelfSeriesCard:group=>{cards.push({id:group.id,total:group.total});return element('article',{});},shelfBookCard:book=>{cards.push({id:book.id});return element('article',{});},window:{EnglishAutomaticList:{tail:()=>null}}};
+  vm.runInNewContext(section('function shelfBooklistResults(){','function otherShelfResults('),renderContext(context));
+  context.shelfBooklistResults();assert.deepEqual(cards,[{id:'list',total:2}]);
+  cards.length=0;grouped=false;context.shelfBooklistResults();assert.deepEqual(cards,[{id:'a'}]);
+});
