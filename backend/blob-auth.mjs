@@ -1,5 +1,5 @@
+import { SESSION_TTL as MAX_TTL } from '../shared/auth-policy.mjs';
 const PREFIX = 'xiaoya-auth-v1/';
-const MAX_TTL = 12 * 60 * 60_000;
 const keyPattern = /^[a-f0-9]{64}$/;
 
 /** Vercel 私有 Blob 仅保存一次性 state 和短期会话哈希，不保存宝宝记录。 */

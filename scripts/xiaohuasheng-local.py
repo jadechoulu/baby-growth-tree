@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import sys
+import subprocess
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 
@@ -255,6 +256,25 @@ def run():
         snapshot = derive_snapshot(bookcase, owner)
         with contextlib.redirect_stdout(sys.stderr):
             snapshot['shelfCatalog'] = shelf_catalog(bookcase, out, detail_value, private_json, collection_books)
+        try:
+            reader = Path(__file__).resolve().parents[1] / 'backend/xiaohuasheng-booklists.mjs'
+            result = subprocess.run(['node', str(reader), str(owner), str(out)], capture_output=True, timeout=180, check=True)
+            booklists = json.loads(result.stdout)
+            for listing in booklists['lists']:
+                members = []
+                for entry in listing['books']:
+                    raw, response = detail_value(int(entry['appBookId']))
+                    if response.get('status') != 200 or response.get('M') != '1001':
+                        raise SyncFailure('INCOMPLETE')
+                    private_json(out / ('booklist-detail-' + entry['appBookId'] + '.json'), raw)
+                    metadata = catalog_metadata(raw)
+                    if metadata['bookId'] != entry['bookId'] or metadata['appBookId'] != entry['appBookId']:
+                        raise SyncFailure('INCOMPLETE')
+                    members.append({**metadata, 'read': False, 'isCollection': entry['isCollection']})
+                listing['books'] = members
+            snapshot['shelfCatalog']['booklists'] = booklists
+        except Exception:
+            snapshot['shelfCatalog']['booklists'] = {'version': 1, 'complete': False, 'visibility': 'public'}
         private_json(out / 'read-snapshot.json', snapshot)
         return snapshot
     except SyncFailure:

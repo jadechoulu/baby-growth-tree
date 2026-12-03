@@ -1698,7 +1698,7 @@ function bookCoverage(){
 function libraryQuery(){return libraryCollection==='routes'?S.libraryRouteSearch||'':S.search;}
 function libraryCollectionResources(){return libraryResources().filter(resource=>libraryCollection!=='routes'||resource.appearances?.length);}
 function libraryBooks(){return LB.entries(BOOKS,libraryResources(),EnglishModel,window.ROADMAP_RAW.resourceVolumes);}
-function libraryTopicEntries(){return renderValue('library-entries:'+libraryCollection,()=>LB.materialEntries(BOOKS,libraryCollectionResources(),EnglishModel,window.ROADMAP_RAW.resourceVolumes).concat(libraryCollection==='all'&&englishOwnerAuthenticated&&S.route==='all'&&S.age==='all'&&!S.sharedOnly?shelfEntries():[]));}
+function libraryTopicEntries(){return renderValue('library-entries:'+libraryCollection+':'+libraryGrouping(),()=>{const entries=LB.materialEntries(BOOKS,libraryCollectionResources(),EnglishModel,window.ROADMAP_RAW.resourceVolumes).concat(libraryCollection==='all'&&englishOwnerAuthenticated&&S.route==='all'&&S.age==='all'&&!S.sharedOnly?shelfSearchEntries():[]);if(libraryGrouping()!=='books')return entries;const seen=new Set();return entries.filter(book=>{if(seen.has(book.id))return false;seen.add(book.id);return true;});});}
 function libraryResultRow(entry){
   if(entry.privateShelf)return shelfBookCard(entry);
   if(entry.entryKind!=='resource')return bookRow(entry);
@@ -1743,7 +1743,7 @@ function computeLibraryBookResults({search=false}={}){
   if(!showSeries||S.librarySeries!=='all'&&!groups.some(group=>group.id===S.librarySeries)){S.librarySeries='all';S.librarySeriesScroll=0;}
   const matched=LB.filter(matching,BOOKS,{series:S.librarySeries});
   const result=grouped?LB.displayGroups(matched):matched;
-  const renderEntry=entry=>grouped?(entry.privateShelf?shelfSeriesCard(shelfGroups().find(group=>group.id===entry.id)):libraryCard(entry.resource)):libraryResultRow(entry);
+  const renderEntry=entry=>grouped?(entry.privateShelf?shelfSeriesCard([...shelfGroups(),...shelfBooklists()].find(group=>group.id===entry.id)):libraryCard(entry.resource)):libraryResultRow(entry);
   const key=JSON.stringify(['books',libraryCollection,libraryGrouping(),S.libraryTopic,S.librarySubtopic,S.librarySeries,S.route,S.age,S.libraryStageScope,S.type,libraryQuery(),S.sharedOnly,S.materialStatus]);if(key!==S.libraryKey){S.libraryKey=key;S.libraryLimit=18;}
   const bookList=h('div',{class:grouped?'resource-grid library-grid'+(S.libraryLayout==='covers'?' library-cover-grid':''):'library-book-list'+(S.libraryLayout==='covers'?' library-book-cover-grid library-cover-grid':'')});
   const visible=result.slice(0,S.libraryLimit);
@@ -1972,7 +1972,7 @@ function libraryLayoutToggle(){
 }
 function shelfSearchResults(query){
   if(!englishOwnerAuthenticated||S.route!=='all'||S.age!=='all'||S.libraryTopic!=='all'||S.sharedOnly||!['all','reader','book'].includes(S.type))return null;
-  const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean),groups=shelfGroups().filter(group=>(S.materialStatus==='all'||group.status===S.materialStatus)&&words.every(word=>[group.title,...group.books.map(book=>book.title)].join(' ').toLowerCase().includes(word)));
+  const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean),groups=[...shelfGroups(),...shelfBooklists()].filter(group=>(S.materialStatus==='all'||group.status===S.materialStatus)&&words.every(word=>[group.title,...group.books.map(book=>book.title)].join(' ').toLowerCase().includes(word)));
   if(!groups.length)return null;
   const list=h('div',{class:'resource-grid library-grid library-cover-grid other-shelf-grid'},groups.slice(0,18).map(shelfSeriesCard));
   return h('section',{class:'shelf-search-results'},h('p',{class:'result-count',role:'status'},'其他英文书架：'+groups.length+' 个匹配套系／单本'),list,automaticListTail({total:groups.length,limit:18,step:18,load:(from,to)=>list.append(...groups.slice(from,to).map(shelfSeriesCard))}));
@@ -2005,20 +2005,33 @@ function selectLibraryCollection(id){
 let shelfTitleClassifier;
 function shelfOptions(){return {plans:READING,directory:BOOKS,catalog:window.ROADMAP_RAW.resourceVolumes,liao:LIAO,resources:C.resources,collections:[window.ROADMAP_RAW.helloReading],topics:TOPICS,topicDirectory:{books:BOOKS.shelfTopicBooks||[]}};}
 function shelfGroups(){return renderValue('shelf-groups',()=>window.EnglishShelfLibrary.groups(S.records,shelfOptions()));}
+function shelfBooklists(){return renderValue('shelf-booklists',()=>window.EnglishShelfLibrary.booklistGroups(S.records,shelfOptions()).map(group=>({...group,books:group.books.map(book=>{
+  shelfTitleClassifier??=window.EnglishTitleTopics.create(window.ROADMAP_RAW.materialTopicRules,TOPICS);
+  const publicBook=renderValue('booklist-public-index',()=>new Map(BOOKS.books.map(item=>[item.id,item]))).get(book.id);
+  return {...book,resourceId:group.id,resourceIds:[group.id],edition:'小花生个人书单',level:'',appearances:[],resource:{id:group.id,title:group.title,type:'book',appearances:[]},topicRecord:publicBook?{...TOPICS.entryEvidence('book',publicBook),topics:TOPICS.entryTopics('book',publicBook),patterns:TOPICS.patterns('book',publicBook)}:shelfTitleClassifier.classify(book)};
+})})));}
 function shelfEntries(){
   shelfTitleClassifier??=window.EnglishTitleTopics.create(window.ROADMAP_RAW.materialTopicRules,TOPICS);
   return renderValue('shelf-entries',()=>window.EnglishShelfLibrary.entries(S.records,{...shelfOptions(),topics:TOPICS,titleClassifier:shelfTitleClassifier}));
 }
+function shelfSearchEntries(){return renderValue('shelf-search-entries',()=>shelfEntries().concat(shelfBooklists().flatMap(group=>group.books)));}
 function shelfBookStatus(book){return BP.bookState(S.records,book,BOOKS,window.ROADMAP_RAW.resourceVolumes).done?'done':'not-started';}
 function shelfBookCard(book){
   return materialLibrary.bookCard({cover:libraryBookCover(book),title:h('button',{type:'button',class:'text-link library-book-name',onclick:()=>openModal('shelf-series',book.shelfGroupId),'aria-haspopup':'dialog',title:'查看完整详情'},book.title),actions:[bookCompletionControl(book,'shelf-complete-'+book.bookId)],context:book.seriesTitle||book.series?.title||'私人书架',topics:h('div',{class:'library-book-topics'},topicUI.tags(TOPICS.entryTopics('book',book)),book.topicRecord?.status==='title-fallback'?h('span',{class:'small-note'},'书名兜底'):book.topicRecord?.status==='title-inferred'||book.topicStatus==='title-inferred'?h('span',{class:'small-note'},'按标题推测'):null),evidence:topicUI.evidence('book',book)});
 }
 function shelfSeriesDetail(id){
-  const books=shelfEntries().filter(book=>book.shelfGroupId===id);
+  const booklist=shelfBooklists().find(group=>group.id===id),books=booklist?.books||shelfEntries().filter(book=>book.shelfGroupId===id);
   if(!books.length)return h('p',{},'此书目已不在当前英文书架中。');
-  return h('div',{class:'shelf-series-detail'},h('h2',{},books[0].seriesTitle),h('p',{class:'small-note'},'书架 '+books.length+' 本 · 已阅读 '+books.filter(book=>shelfBookStatus(book)==='done').length+' 本'),seriesTopicBrowser(id,books,(visible,start=0)=>h('div',{class:'library-book-list library-book-cover-grid'},visible.slice(start).map(shelfBookCard))));
+  return h('div',{class:'shelf-series-detail'},h('h2',{},books[0].seriesTitle),h('p',{class:'small-note'},(booklist?'书单英文成员 ':'书架 ')+books.length+' 本 · 已阅读 '+books.filter(book=>shelfBookStatus(book)==='done').length+' 本'),booklist?h('p',{class:'small-note'},'小花生原站可见书单 · '+booklist.kinds.map(kind=>kind==='created'?'我创建的':'我收藏的').join('／')+' · 原书单 '+booklist.bookCount+' 项。书单成员不表示已拥有或已读；阅读状态复用同一单册记录。 ',h('a',{href:'https://www.xiaohuasheng.cn/read/userbooklist_'+booklist.booklistId,target:'_blank',rel:'noopener noreferrer'},'原书单 ↗')):null,seriesTopicBrowser(id,books,(visible,start=0)=>h('div',{class:'library-book-list library-book-cover-grid'},visible.slice(start).map(shelfBookCard))));
 }
-function shelfSeriesCard(group){return materialLibrary.shelfCard({cover:libraryBookCover({...group,id:group.series?null:group.books[0].id,title:group.books.find(book=>book.cover===group.cover)?.title||group.title}),title:group.title,onOpen:()=>openModal('shelf-series',group.id),completed:group.completed,total:group.total,status:P.STATUS[group.status]});}
+function shelfSeriesCard(group){return materialLibrary.shelfCard({cover:libraryBookCover({...group,id:group.series?null:group.books[0].id,title:group.books.find(book=>book.cover===group.cover)?.title||group.title}),title:group.title,onOpen:()=>openModal('shelf-series',group.id),completed:group.completed,total:group.total,status:P.STATUS[group.status],progressLabel:group.booklist?'书单':'书架'});}
+function shelfBooklistResults(){
+  const grouped=libraryGrouping('other')==='series',groups=shelfBooklists().map(group=>({...group,matching:LB.filter(group.books,BOOKS,{topic:otherShelfState.libraryTopic,subtopic:otherShelfState.librarySubtopic,query:otherShelfState.query,queryScope:grouped?'series':'book'}).filter(book=>otherShelfState.status==='all'||shelfBookStatus(book)===otherShelfState.status)})).filter(group=>group.matching.length);
+  if(!groups.length)return null;
+  const result=grouped?groups:[...new Map(groups.flatMap(group=>group.matching).map(book=>[book.id,book])).values()],card=grouped?shelfSeriesCard:shelfBookCard;
+  const list=h('div',{class:grouped?'resource-grid library-grid library-cover-grid other-shelf-grid':'library-book-list library-book-cover-grid'},result.slice(0,18).map(card));
+  return h('section',{},h('p',{class:'small-note'},(grouped?'我的书单 · '+groups.length+' 个专辑':'书单成员 · '+result.length+' 本')+' · 原站可见范围'),list,automaticListTail({total:result.length,limit:18,step:18,load:(from,to)=>list.append(...result.slice(from,to).map(card))}));
+}
 function otherShelfResults(){return renderBatch(computeOtherShelfResults);}
 function computeOtherShelfResults(){
   const matching=LB.filter(shelfEntries(),BOOKS,{topic:otherShelfState.libraryTopic,subtopic:otherShelfState.librarySubtopic,query:otherShelfState.query,queryScope:libraryGrouping('other')==='books'?'book':'series'}).filter(book=>otherShelfState.status==='all'||shelfBookStatus(book)===otherShelfState.status);
@@ -2029,10 +2042,10 @@ function computeOtherShelfResults(){
   const result=grouped?LB.displayGroups(matched):matched;
   const card=entry=>grouped?shelfSeriesCard(fullGroups.get(entry.id)):shelfBookCard(entry);
   const list=h('div',{class:grouped?'resource-grid library-grid library-cover-grid other-shelf-grid':'library-book-list library-book-cover-grid'},result.slice(0,otherShelfState.limit).map(card));
-  return h('div',{id:'other-shelf-results'},showSeries?librarySeriesTabs(groups,matching.length,{state:otherShelfState,prefix:'other',refresh:refreshOtherShelf}):null,h('p',{class:'result-count',role:'status'},(grouped?result.length+' 个套系／单本 · ':'')+matched.length+' 本 · 已读 '+matched.filter(book=>shelfBookStatus(book)==='done').length+' 本'),h('div',{id:'other-topic-books',role:showSeries?'tabpanel':null},result.length?list:h('p',{class:'empty'},'没有匹配的英文书目，可以同步进度或调整筛选。'),automaticListTail({total:result.length,limit:otherShelfState.limit,step:18,load:(from,to)=>{otherShelfState.limit=to;list.append(...result.slice(from,to).map(card));}})));
+  return h('div',{id:'other-shelf-results'},showSeries?librarySeriesTabs(groups,matching.length,{state:otherShelfState,prefix:'other',refresh:refreshOtherShelf}):null,shelfBooklistResults(),h('p',{class:'result-count',role:'status'},(grouped?result.length+' 个套系／单本 · ':'')+matched.length+' 本 · 已读 '+matched.filter(book=>shelfBookStatus(book)==='done').length+' 本'),h('div',{id:'other-topic-books',role:showSeries?'tabpanel':null},result.length?list:h('p',{class:'empty'},'没有匹配的英文书目，可以同步进度或调整筛选。'),automaticListTail({total:result.length,limit:otherShelfState.limit,step:18,load:(from,to)=>{otherShelfState.limit=to;list.append(...result.slice(from,to).map(card));}})));
 }
 let otherShelfTopicPicker;
-function otherShelfAvailableTopics(){return LB.filter(shelfEntries(),BOOKS,{query:otherShelfState.query,queryScope:libraryGrouping('other')==='books'?'book':'series'}).filter(book=>otherShelfState.status==='all'||shelfBookStatus(book)===otherShelfState.status).flatMap(book=>TOPICS.entryTopics('book',book));}
+function otherShelfAvailableTopics(){return LB.filter(shelfSearchEntries(),BOOKS,{query:otherShelfState.query,queryScope:libraryGrouping('other')==='books'?'book':'series'}).filter(book=>otherShelfState.status==='all'||shelfBookStatus(book)===otherShelfState.status).flatMap(book=>TOPICS.entryTopics('book',book));}
 function syncOtherShelfTopics(){
   if(!otherShelfTopicPicker)return;
   const normalized=otherShelfTopicPicker.sync(otherShelfState.libraryTopic,otherShelfState.librarySubtopic,otherShelfAvailableTopics());

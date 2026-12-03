@@ -242,3 +242,21 @@ test('私人单册检索优先读取已核外站主题，保留推测标记和�
   assert.equal(BP.bookState(records,derived.find(b=>b.bookId==='a').id).done,true);
   assert.deepEqual(records,before);
 });
+
+test('本人书单完整成员作为专辑，复用公共和私人单册进度，不增加拥有册数',()=>{
+  const snap=snapshot([book('a',{read:true})]);
+  snap.shelfCatalog.booklists={version:1,accountId:'owner',fetchedAt:snap.fetchedAt,complete:true,visibility:'public',lists:[{id:'10',title:'Test album',kinds:['created'],bookCount:2,books:[book('a'),book('b')]}]};
+  let records=Shelf.apply({},snap,options).changes;
+  assert.equal(Shelf.groups(records,options)[0].total,1);
+  let album=Shelf.booklistGroups(records,options)[0];assert.equal(album.total,2);assert.equal(album.completed,1);assert.equal(album.booklistId,'10');
+  records={...records,...BP.manualUpdate(records,'shelf-book-owner-b',true)};
+  assert.equal(Shelf.booklistGroups(records,options)[0].completed,2);
+  const failed=structuredClone(snap);failed.shelfCatalog.booklists={complete:false};
+  assert.equal(Shelf.booklistGroups({...records,...Shelf.apply(records,failed,options).changes},options)[0].total,2);
+  const removed=structuredClone(snap);removed.shelfCatalog.booklists.lists=[];
+  const next={...records,...Shelf.apply(records,removed,options).changes};
+  assert.equal(Shelf.booklistGroups(next,options).length,0);assert.equal(BP.bookState(next,'shelf-book-owner-b').done,true);
+  const config={...options,directory:{books:[{id:'public-a',title:'Book a',resourceId:'r',externalIds:{xiaohuasheng:['a']}}]}};
+  records=Shelf.apply({},snap,config).changes;
+  album=Shelf.booklistGroups(records,config)[0];assert.equal(album.books[0].id,'public-a');assert.equal(album.completed,1);
+});

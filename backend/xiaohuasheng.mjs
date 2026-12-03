@@ -1,5 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
+import { fetchOwnBooklists } from './xiaohuasheng-booklists.mjs';
 
 const APP = 'https://app.xiaohuasheng.cn';
 const MAX_BODY = 8 * 1024 * 1024;
@@ -122,7 +123,7 @@ async function parallel(items, operation) {
 const get = async (store, key) => (await store.getWithMetadata(key, { type: 'json', consistency: 'strong' }))?.data;
 
 /** 同一派生契约供原有逐本匹配导入；原始书架只保存在私有服务端历史。 */
-export async function fetchSnapshot({ config, client, store, history, now = Date.now, progress = async () => {} }) {
+export async function fetchSnapshot({ config, client, store, history, now = Date.now, progress = async () => {}, readBooklists }) {
   const rows = [], pages = [], ids = new Set(), guids = new Set(); let complete = false;
   for (let page = 0; page < 100; page++) {
     const offset = rows.length, batch = await client.get('/bookroom/queryBookroomBook/' + config.userId + '/-2/-1/-1/' + offset + '/30');
@@ -188,7 +189,14 @@ export async function fetchSnapshot({ config, client, store, history, now = Date
     collections.push({ ...collection, books: collection.books.map(book => ({ ...book, read: readIds.has(book.bookId), isCollection: false, series: { id: parent.bookId, appBookId: parent.appBookId, title: parent.title } })) });
     await progress({ phase: 'collections', resolved: collections.length, total: books.filter(book => book.isCollection && book.language === '英文').length });
   }
-  return { schemaVersion: 1, sourceKind: 'xiaohuasheng_bookcase_read', sourceUrl: APP + '//bookroom/queryBookroomBook/' + config.userId + '/-2/-1/-1/0/30', transport: 'xiaohuasheng-app-api', predicate: 'readedFlag=1', accountId: config.userId, snapshotId: 'xiaohuasheng-app-' + config.userId + '-' + fetchedAt, fetchedAt, complete: true, authenticated: true, advertisedCount: read.length, actualUniqueCount: read.length, wholeBookcaseCount: rows.length, pages, books: read, shelfCatalog: { version: 1, complete: true, total: books.length, books, collections } };
+  let booklists;
+  if (readBooklists) {
+    try {
+      booklists = await readBooklists();
+      for (const list of booklists.lists) list.books = await parallel(list.books, async book => ({ ...await detail(book.appBookId, book.bookId), read: false, isCollection: book.isCollection }));
+    } catch { booklists = { version: 1, complete: false, visibility: 'public' }; }
+  }
+  return { schemaVersion: 1, sourceKind: 'xiaohuasheng_bookcase_read', sourceUrl: APP + '//bookroom/queryBookroomBook/' + config.userId + '/-2/-1/-1/0/30', transport: 'xiaohuasheng-app-api', predicate: 'readedFlag=1', accountId: config.userId, snapshotId: 'xiaohuasheng-app-' + config.userId + '-' + fetchedAt, fetchedAt, complete: true, authenticated: true, advertisedCount: read.length, actualUniqueCount: read.length, wholeBookcaseCount: rows.length, pages, books: read, shelfCatalog: { version: 1, complete: true, total: books.length, books, collections, ...(booklists ? { booklists } : {}) } };
 }
 
 /** 私有任务状态与缓存；仅由通过既有本人鉴权的API及一次性后台能力调用。 */
@@ -236,7 +244,8 @@ export function createXhsService({ env, store, network = fetch, now = Date.now, 
       try {
         const settings = config(), client = createAppClient({ config: settings, network, now });
         await client.refresh();
-        const snapshot = await fetchSnapshot({ config: settings, client, store, history, now, progress: async progress => store.setJSON(current, { ...job, status: 'running', progress }) });
+        let booklistResponse = 0;
+        const snapshot = await fetchSnapshot({ config: settings, client, store, history, now, progress: async progress => store.setJSON(current, { ...job, status: 'running', progress }), readBooklists: () => fetchOwnBooklists({ owner: settings.userId, network, now, history: value => store.setJSON(history + '/booklists/' + booklistResponse++, value) }) });
         await store.setJSON(history + '/snapshot', snapshot);
         let imported;
         if (importSnapshot) {

@@ -141,7 +141,8 @@ test('Vercel 未配置时健康检查可用，数据接口关闭；每日清理�
   assert.equal((await t.request('/api/cron/auth-cleanup')).status, 401);
   t.blob.entries.set('records/growth.json', { pathname: 'records/growth.json', uploadedAt: new Date(0), url: 'records/growth.json' });
   await internal(createBlobAuth({ blob: t.blob }), 'put', 'session', { payload: {}, expiresAt: TIME + 1000 });
-  const result = await cleanupBlobAuth({ blob: t.blob, now: TIME + 13 * 60 * 60_000 });
+  assert.equal((await cleanupBlobAuth({ blob: t.blob, now: TIME + 24 * 60 * 60_000 })).deleted, 0);
+  const result = await cleanupBlobAuth({ blob: t.blob, now: TIME + 8 * 24 * 60 * 60_000 });
   assert.equal(result.deleted, 1); assert.equal(t.blob.entries.has('records/growth.json'), true);
 });
 

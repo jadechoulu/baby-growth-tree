@@ -319,13 +319,17 @@ test('无效资料、未知技能、缺失 revision、超限内容不会写入',
   assert.equal(app.calls.filter((call) => call.options.method === 'PUT').length, 0);
 });
 
-test('注销即撤销，12 小时到期后不能读写，旧配置身份也不能沿用', async () => {
+test('注销即撤销，会话隔天和七天内可复用，到期后不能读写，旧配置身份也不能沿用', async () => {
   const app = setup();
   const token = await app.login();
   assert.deepEqual(await (await app.api('/api/logout', token, { method: 'POST' })).json(), { ok: true, revoked: true });
   assert.equal((await app.api('/api/records', token)).status, 401);
   const second = await app.login();
-  app.advance(12 * 60 * 60_000);
+  app.advance(24 * 60 * 60_000);
+  assert.equal((await app.api('/api/session', second)).status, 200);
+  app.advance(6 * 24 * 60 * 60_000 - 1);
+  assert.equal((await app.api('/api/session', second)).status, 200);
+  app.advance(1);
   assert.equal((await app.api('/api/records', second)).status, 401);
   const third = await app.login();
   app.env.GITHUB_ALLOWED_USER_ID = '43';
@@ -438,7 +442,7 @@ test('找书账号仅限本人有效会话与允许来源，匿名、异人、�
   assert.equal(app.calls.length, before);
   await app.api('/api/logout', token, { method: 'POST' });
   assert.equal((await app.api(path, token)).status, 401);
-  const next = await app.login(); app.advance(13 * 60 * 60_000);
+  const next = await app.login(); app.advance(8 * 24 * 60 * 60_000);
   assert.equal((await app.api(path, next)).status, 401);
   const other = setup(); other.identity({ id: 99, login: 'other' });
   assert.equal((await other.finish(await other.begin())).status, 400);
