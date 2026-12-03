@@ -1,0 +1,54 @@
+AGENTS.md
+  h_c836a884b9f50f 3-4,85-86
+backend/blob-auth.mjs
+  h_c836a884b9f50f 1
+backend/netlify-auth.mjs
+  h_c836a884b9f50f 1
+backend/xiaohuasheng-booklists.mjs
+  h_c836a884b9f50f 1-53
+backend/xiaohuasheng.mjs
+  h_c836a884b9f50f 3,126,192-199,247-248
+docs/sync.md
+  h_c836a884b9f50f 5-8,136-139
+docs/xiaohuasheng-app-api.md
+  h_c836a884b9f50f 89-92
+english/app.js
+  h_c836a884b9f50f 1690,1735,1964,1997-2001,2006,2012,2014-2021,2033,2036
+english/shelf-library.js
+  h_c836a884b9f50f 8,113-135,176-193,220
+english/tests/collection-render.test.cjs
+  h_c836a884b9f50f 13
+english/tests/shelf-library.test.cjs
+  h_c836a884b9f50f 245-262
+scripts/build-sync-backend.mjs
+  h_c836a884b9f50f 17,30
+scripts/xiaohuasheng-local.py
+  h_c836a884b9f50f 9,259-277
+shared/auth-policy.mjs
+  h_c836a884b9f50f 1-2
+shared/material-library.js
+  h_c836a884b9f50f 18,23
+tests/english-search-actions.test.mjs
+  h_c836a884b9f50f 31,99
+tests/netlify-backend.test.mjs
+  h_c836a884b9f50f 63-74
+tests/vercel-backend.test.mjs
+  h_c836a884b9f50f 144-145
+tests/worker.test.mjs
+  h_c836a884b9f50f 322,328-332,445
+tests/xiaohuasheng-booklists.test.mjs
+  h_c836a884b9f50f 1-28
+worker/index.mjs
+  h_c836a884b9f50f 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "21febfbd17ee31e69015f8fb4357b7748f27f7bf",
+  "prompts": {},
+  "humans": {
+    "h_c836a884b9f50f": {
+      "author": "jingyi.zl <jingyi.zl@antgroup.com>"
+    }
+  }
+}
