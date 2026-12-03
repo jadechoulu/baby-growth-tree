@@ -10,9 +10,9 @@ const count=(id,filters={})=>B.seriesCount(data,catalog.resources.find(r=>r.id==
 
 test('套系数量按版本与分项去重，不能用部分逐册目录代替总范围',()=>{
   const cat=count('resource-g7xvo5');
-  assert.equal(cat.total,409);
-  assert.equal(cat.allBooks.length,254); // 新增5–9级有据的分辑目录；不改变出版总量。
-  assert.equal(cat.parts.length,36);
+  assert.equal(cat.total,486);
+  assert.equal(cat.allBooks.length,331); // 新增5–9级有据的分辑目录；不改变出版总量。
+  assert.equal(cat.parts.length,39);
   assert.equal(cat.partial,true);
   assert.ok(!cat.unknown.includes('7-9'));
   const bands=B.levelGroups(cat.parts).find(e=>e.edition==='Collins英版 Readers · 2019年44本套装资料');
@@ -35,6 +35,21 @@ test('同一路线与阶段限定先取交集，再按所用级别范围累加',
   const pre=count('resource-g7xvo5',{route:'xu',stageIds:['xu-current-300']});
   assert.equal(pre.total,18);
   assert.equal(pre.parts.length,2);
+  const scope=volumes.series.find(s=>s.resourceId==='resource-g7xvo5').scopes.find(s=>s.id==='big-cat-red-band-set-48');
+  const selected=count('resource-g7xvo5',{route:'xu',stageIds:['xu-current-500'],selections:[{routeId:'xu',stageId:'xu-current-500',parts:scope.parts.map(part=>({...part,edition:scope.edition,unit:'本'}))}]});
+  assert.equal(selected.total,48);
+  assert.equal(selected.books.length,48);
+  assert.ok(selected.books.every(book=>book.edition===scope.edition));
+  const entry=volumes.series.find(s=>s.resourceId==='resource-g7xvo5');
+  const option=entry.recordingEditionGroups[0].recordingEditions.find(e=>e.default);
+  const parts=option.scopeIds.flatMap(id=>{
+    const scope=entry.scopes.find(s=>s.id===id);
+    return scope.parts.map(part=>({...part,edition:scope.edition,unit:'本'}));
+  });
+  const combined=count(entry.resourceId,{route:'xu',stageIds:['xu-current-500'],selections:[{routeId:'xu',stageId:'xu-current-500',parts}]});
+  assert.equal(combined.total,77);
+  assert.equal(combined.books.length,77);
+  assert.deepEqual(combined.parts.map(part=>part.count),[23,25,29]);
 });
 
 test('已核虚构书目保留作者选版边界，采用公共范围后图鉴与阶段同为22本',()=>{
@@ -85,7 +100,7 @@ test('筛选时读取进度页实际选版，切换Pink与外研预备范围即�
   const old=count(id,{route:'xu',stageIds:['xu-current-300'],selections:selected('big-cat-pre-2023')});
   assert.equal(old.total,18);
   assert.equal(old.books.length,18);
-  assert.equal(count(id,{selections:selected('big-cat-pink-44')}).total,409); // 未筛选仍汇总各具名出版快照，不把版本合计称作故事去重总量。
+  assert.equal(count(id,{selections:selected('big-cat-pink-44')}).total,486); // 未筛选仍汇总各具名出版快照，不把版本合计称作故事去重总量。
   assert.equal(JSON.stringify({data,volumes,catalog}),before);
 });
 

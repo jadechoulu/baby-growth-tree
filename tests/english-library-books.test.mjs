@@ -281,6 +281,10 @@ test('每套查证记录可直接呈现，分类配图存在且不公开浏览�
           assert.ok(book.catalogIdentityNote,book.title);
           assert.ok(data.books.some(other=>other.id!==book.id&&other.externalIds?.xiaohuasheng?.includes(publicId)),book.title);
         }
+      }else if(book.coverSource.provider==='Collins'){
+        assert.equal(cover.hostname,'cdn.shopify.com');
+        assert.ok(book.isbn,book.title);
+        assert.equal(book.coverSource.sourceUrl,'https://collins.co.uk/products/'+book.isbn);
       }else{
         assert.equal(cover.hostname,'public.lovereadingbooks.com');
         assert.ok(book.externalIds?.piyo?.length,book.title);

@@ -1249,11 +1249,22 @@ function practiceCatalogLinks(unit){
 }
 function practiceEditionControls(units){
   const groups=new Map();
-  for(const unit of units)if(unit.editionOptions?.length&&!groups.has(unit.parentKey))groups.set(unit.parentKey,unit);
+  for(const unit of units){
+    if(!unit.editionOptions?.length)continue;
+    const key=P.sharedEditionKey(unit.resourceId,unit.editionOptions);
+    if(!groups.has(key))groups.set(key,unit);
+  }
   return [...groups.values()].map(unit=>{
     return h('div',{class:'practice-edition-choice'},h('div',{class:'practice-edition-switch',role:'group','aria-label':unit.item.resource.title+'的选读版本'},h('span',{},'选读版本'),unit.editionOptions.map(option=>h('button',{
       type:'button',id:'practice-edition-'+unit.parentKey+'-'+option.id,'aria-pressed':String(unit.editionId===option.id),title:option.label+'；切换后显示该版本各辑与本数',
-      onclick:()=>{if(unit.editionId!==option.id&&savePracticeRecords({[unit.parentKey]:P.unitEditionUpdate(option.id,S.records[unit.parentKey]),...P.sharedEditionUpdate(unit.resourceId,unit.editionOptions,option.id)}))render();}
+      onclick:e=>{
+        if(unit.editionId===option.id)return;
+        const id=e.currentTarget.id;
+        if(savePracticeRecords({[unit.parentKey]:P.unitEditionUpdate(option.id,S.records[unit.parentKey]),...P.sharedEditionUpdate(unit.resourceId,unit.editionOptions,option.id)})){
+          render();
+          document.getElementById(id)?.focus({preventScroll:true});
+        }
+      }
     },option.shortLabel||option.label))));
   });
 }
@@ -1510,7 +1521,7 @@ function practicePartForm(unit){
   const form=h('form',{class:'practice-form',oninput:e=>{e.currentTarget.dataset.dirty='true';},onsubmit:e=>{
     e.preventDefault();
     if(JSON.stringify(S.records[unit.parentKey]||null)!==base){form.querySelector('[role=alert]').textContent='这份记录刚刚发生变化，请重新打开后修改。';return;}
-    if(savePracticeRecords({[unit.parentKey]:P.unitEditionUpdate(form.elements.edition.value,S.records[unit.parentKey])})){form.dataset.dirty='false';closeModal();render();const next=practiceUnits(stages.get(unit.stageId)).find(u=>u.parentKey===unit.parentKey);if(next)document.getElementById('book-scope-'+next.key)?.focus({preventScroll:true});}
+    if(savePracticeRecords({[unit.parentKey]:P.unitEditionUpdate(form.elements.edition.value,S.records[unit.parentKey]),...P.sharedEditionUpdate(unit.resourceId,unit.editionOptions,form.elements.edition.value)})){form.dataset.dirty='false';closeModal();render();const next=practiceUnits(stages.get(unit.stageId)).find(u=>u.parentKey===unit.parentKey);if(next)document.getElementById('book-scope-'+next.key)?.focus({preventScroll:true});}
   }},h('h2',{},unit.label),unit.partScope?h('p',{},unit.partScope.edition+' · '+unit.partScope.total+(unit.partScope.unit||'本')):h('p',{class:'small-note'},'按本级分别记录完成数量；版本或总量未确定时不计算百分比。'),unit.recordingNote?h('p',{class:'small-note'},unit.recordingNote):null,h('details',{class:'practice-book-sources'},h('summary',{},'本阶段原文范围'),unit.item.materials.map(m=>h('div',{},h('p',{},m.original||unit.item.resource.title),src(m.sourceId)?sourceBtn(m.sourceId,m.page||1,'核对路线原图'):null))));
   const base=JSON.stringify(S.records[unit.parentKey]||null);
   if(unit.editionOptions?.length)form.append(h('label',{class:'form-row'},'手头版本',h('select',{name:'edition','aria-label':'素材版本'},unit.editionOptions.map(e=>h('option',{value:e.id,selected:unit.editionId===e.id},e.label)))),h('p',{class:'small-note'},'所选版本的各辑同时平铺，分别记录。切换版本保留各自记录，不换算分辑进度。'),h('p',{role:'alert',class:'form-error'}),h('button',{type:'submit',class:'button primary'},'保存版本'));
@@ -1749,7 +1760,7 @@ function librarySeriesCount(resource){
     if(!units.some(u=>u.editionId||practiceBookScope(u)?.automaticDefault||P.unitBooks(practiceRawRecord(u))?.mode==='count'&&P.unitBooks(practiceRawRecord(u)).total!==null))return [];
     const parts=units.flatMap(u=>{
       const scope=practiceBookScope(u);if(!scope)return [];
-      const recording=entry?.recordingEditions?.find(e=>e.id===u.editionId),sourceScope=entry?.scopes.find(s=>s.id===recording?.scopeId),source=sourceScope?.parts.find(p=>p.label===scope.label);
+      const sourceScope=entry?.scopes.find(s=>s.id===u.publicationScopeId),source=sourceScope?.parts.find(p=>p.label===scope.label);
       const components=source?[source]:scope.parts?.length?scope.parts:[{label:scope.label,count:scope.total}];
       return components.map(part=>({...part,edition:scope.edition,unit:scope.unit||practiceQuantityUnit(u),group:part.group||sourceScope?.displayGroup||''}));
     });
