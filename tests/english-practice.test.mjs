@@ -537,7 +537,7 @@ test('进度按阶段所列级别和出版分辑平铺，旧版三辑与新版�
   assert.ok(revised.every(u=>!old.some(v=>v.key===u.key)));
   const after=flatUnits('xu-current-500');
   const cat=after.filter(u=>u.resourceId==='resource-g7xvo5');
-  assert.deepEqual(cat.map(u=>u.partScope.total),[30,31,25]);
+  assert.deepEqual(cat.map(u=>u.partScope.total),[23,25,29]);
   const stars=after.filter(u=>u.resourceId==='resource-1mx6gx6');
   assert.deepEqual(stars.map(u=>u.partScope.total),[44,41,42]);
   for(const st of catalog.stages){const units=flatUnits(st.id);assert.equal(new Set(units.map(u=>u.key)).size,units.length);assert.ok(units.every(u=>u.key.length<=160));}
@@ -619,7 +619,7 @@ test('歌单未完成在前、已完成在后，同状态保留原顺序且不�
   assert.deepEqual(P.sortSongsByCompletion(songs,records).map(s=>s.id),['a','d','b','c']);
 });
 
-test('大猫粉色44本只在明确的预备级引用提供选版，不改后续阶段分母或原文级别',()=>{
+test('大猫预备级和500词选版独立，默认Red＋Yellow复用红带记录并兼容旧选版',()=>{
   const pink=flatUnits('xu-current-300').filter(u=>u.resourceId==='resource-g7xvo5');
   assert.deepEqual(pink.map(u=>[u.editionId,u.partScope.label,u.partScope.total]),[['big-cat-pink-44','Pink 1A',22],['big-cat-pink-44','Pink 1B',22]]);
   assert.ok(pink.every(u=>u.item.materials.every(m=>m.level==='预备级')));
@@ -631,9 +631,49 @@ test('大猫粉色44本只在明确的预备级引用提供选版，不改后续
   const base={...old[0],key:parent,bookScopes:P.bookScopes(old[0].resourceId,['预备级'],previousVolumes)};
   const legacyUnits=P.expandBookUnits(base,M.getMaterialLevels(base.item),previousVolumes);
   assert.deepEqual(old.map(u=>u.key),legacyUnits.map(u=>u.key));
-  const later=flatUnits('xu-current-500',{[parent]:P.unitEditionUpdate('big-cat-pink-44')}).filter(u=>u.resourceId==='resource-g7xvo5');
+  const defaultLater=flatUnits('xu-current-500',{[parent]:P.unitEditionUpdate('big-cat-pink-44')}).filter(u=>u.resourceId==='resource-g7xvo5');
+  assert.deepEqual(defaultLater.map(u=>[u.editionId,u.partScope.label,u.partScope.total]),[
+    ['big-cat-collins-red-yellow','Red 2A',23],['big-cat-collins-red-yellow','Red 2B',25],['big-cat-collins-red-yellow','Yellow',29]
+  ]);
+  const oldChoice=P.unitEditionUpdate('big-cat-fltrp-1-3-2023');
+  const later=flatUnits('xu-current-500',{[defaultLater[0].parentKey]:oldChoice}).filter(u=>u.resourceId==='resource-g7xvo5');
   assert.deepEqual(later.map(u=>u.partScope.total),[30,31,25]);
-  assert.ok(later.every(u=>!u.editionOptions.length));
+  assert.ok(later.every(u=>u.item.materials.every(m=>m.level==='1–3')));
+  assert.ok(later.every(u=>!u.editionOptions.some(option=>option.id==='big-cat-pink-44')));
+  const group=previousEntry.recordingEditionGroups;
+  delete previousEntry.recordingEditionGroups;
+  const parentKey=later[0].parentKey;
+  const laterBase={...later[0],key:parentKey,parentKey:undefined,bookScopes:P.bookScopes(later[0].resourceId,['1–3'],previousVolumes)};
+  assert.deepEqual(P.expandBookUnits(laterBase,M.getMaterialLevels(laterBase.item),previousVolumes).map(unit=>unit.key),later.map(unit=>unit.key));
+  const activeStage=M.getRoutePlan(catalog,'xu','listening').stages.find(stage=>stage.title==='500词');
+  const activeParents=M.getStageMaterials(catalog,activeStage).filter(item=>item.resource.id===later[0].resourceId).map(item=>({
+    item,key:P.unitKey(activeStage,item),stageId:activeStage.id,resourceId:item.resource.id,
+    bookScopes:P.bookScopes(item.resource.id,item.materials.map(material=>M.formatLevel(material.level,item.resource)),volumes,item.material.recordStageId),
+  }));
+  assert.equal(activeParents.length,2);
+  const previousOptions=group[0].recordingEditions.filter(option=>option.id!=='big-cat-collins-red-yellow');
+  const activeSelection=P.sharedEditionUpdate(later[0].resourceId,previousOptions,'big-cat-collins-red-48');
+  for(const unit of activeParents){
+    const levels=M.getMaterialLevels(unit.item);
+    const original=P.expandBookUnits(unit,levels,previousVolumes);
+    assert.deepEqual(P.expandBookUnits(unit,levels,volumes,oldChoice).map(part=>part.key),original.map(part=>part.key));
+    const selected=P.expandBookUnits(unit,levels,volumes,P.sharedEditionRecord(activeSelection,unit,volumes));
+    assert.deepEqual(selected.map(part=>part.partScope.total),[23,25]);
+    const defaults=P.expandBookUnits(unit,levels,volumes);
+    assert.deepEqual(defaults.map(part=>part.partScope.total),[23,25,29]);
+    assert.deepEqual(defaults.slice(0,2).map(part=>part.key),selected.map(part=>part.key));
+  }
+  const saved=P.unitBookProgressUpdate(6,later[0].partScope);
+  const preserved={[later[0].key]:saved};
+  const red44=flatUnits('xu-current-500',{...preserved,[parentKey]:P.unitEditionUpdate('big-cat-collins-red-44')}).filter(unit=>unit.resourceId===later[0].resourceId);
+  assert.deepEqual(red44.map(unit=>unit.partScope.total),[44]);
+  const red48=flatUnits('xu-current-500',{...preserved,[parentKey]:P.unitEditionUpdate('big-cat-collins-red-48')}).filter(unit=>unit.resourceId===later[0].resourceId);
+  assert.deepEqual(red48.map(unit=>[unit.partScope.label,unit.partScope.total]),[['Red 2A',23],['Red 2B',25]]);
+  assert.equal(P.materialRecord(preserved,red48[0]),undefined);
+  assert.equal(P.materialRecord(preserved,later[0]),saved);
+  const records=P.sharedEditionUpdate(later[0].resourceId,group[0].recordingEditions,'big-cat-collins-red-48');
+  assert.equal(JSON.parse(P.sharedEditionRecord(records,laterBase,volumes).note).recordingEdition,'big-cat-collins-red-48');
+  assert.equal(P.sharedEditionRecord(records,{...base,stageId:'xu-current-300'},volumes),undefined);
 });
 
 test('大猫英版与外研社记录隔离，切换刷新及备份往返保留各版独立本数',()=>{

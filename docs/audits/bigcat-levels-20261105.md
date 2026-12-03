@@ -26,7 +26,37 @@
 |外研社大猫点读版，2023大众图书目录|15级 · 第1辑|5|
 |外研社大猫点读版，2023大众图书目录|17级 · 第1辑|6|
 
-## 现售版研究记录（按用户要求不采用）
+## 2026-12-03 核对许密杉 500 词的大猫版次
+
+| 外研社点读版 | Collins 原版逐册核对 |
+|---|---|
+| 一级 30 本 | Pink 1A 2 本、Pink 1B 20 本、Red 2A 8 本 |
+| 二级 31 本 | Red 2A 10 本、Red 2B 21 本 |
+| 三级 25 本 | 21 本按题名对应常规读本 Yellow。2 本找到 Collins Phonics 同题名原版候选，另 2 本的原版待核。 |
+
+外研一级、二级按外研目录和站内已核逐册英文题名与 Collins 官网的 [Pink 1A](https://collins.co.uk/products/9780007981151.json)、[Pink 1B](https://collins.co.uk/products/9780007981168.json)、[Red 2A](https://collins.co.uk/products/9780008597948.json)、[Red 2B](https://collins.co.uk/products/9780008597955.json) 逐本核对。三级按 [Collins 单册检索](https://collins.co.uk/search?q=The+New+Kite) 核对，包括 [The Wind](https://collins.co.uk/products/9780007185771) 和 [Rat-a-tat-tat](https://collins.co.uk/products/9780007185733)。
+
+外研社目录确认三级第 2 辑和第 3 辑分别有 9 本和 7 本读物。套装简介列出了以下五册的中文书名。 [外研社目录](https://www.fltrp.com/ebook/zhcb/zhcb_dz2023/files/basic-html/page136.html) · [第 2 辑简介](https://m.dangdang.com/product.php?pid=23781241&ac=content&cat=book) · [第 3 辑简介](https://m.dangdang.com/product.php?pid=29225261&ac=content&cat=book)
+
+| 外研社书名 | Collins 对照 |
+|---|---|
+| *Hands*（巧手多能干！） | 按题名对应常规读本 Yellow（Band 03），ISBN 9780007185870。[Collins 官网](https://collins.co.uk/products/9780007185870.json) |
+| *Nests*（鸟巢） | 同题名候选为 Phonics Red 2A，ISBN 9780007507931。外研版单册版权页待核。[Collins 官网](https://collins.co.uk/products/9780007507931.json) |
+| *This Is Me and This Is Pip*（我和皮普真快乐） | 同题名候选为 Phonics Red 2B，ISBN 9780007507955。外研版单册版权页待核。[Collins 官网](https://collins.co.uk/products/9780007507955.json) |
+| *Trees*（我们身边的朋友——树） | 外研套装确认收录。Collins 单册 ISBN 和色带尚无可确认的对应记录。 |
+| *Africa*（非洲） | 外研套装确认收录。Collins 单册 ISBN 和色带尚无可确认的对应记录。 |
+
+两本 Phonics 原版均列在 Phonics Practice Set 的书单中。[Collins 官网套装书单](https://collins.co.uk/products/9780007938032.json)
+
+500 词默认采用「Collins 原版 · Red＋Yellow」替代路线，共 77 本。小花生 Yellow Band 3 完整集合有 32 条，逐册详情排除外研社《This Is Me and This Is Pip》《Africa》及 Usborne《Trees》后，保留 29 本 Collins 读物。该范围以小花生收录书目为准。Red 2A／2B 用小花生 Red Band 2 的 44 条书目按 ISBN 匹配，再按单册 ISBN 补 3 本 Paddington。其余 1 本保留逐册手工进度，待核小花生身份。仍可选择外研社 86 本或 Collins 红带 44 本、48 本。2019 年 44 本只核实了套装总量，因此提供整套数量记录。官网 48 本按两个 ISBN 分组，可逐本勾选。以下 39 本是按作品题名查出的重合，记录仍按各版单册保存。
+
+| Collins 红带 | 外研级别 | 重合书名 |
+|---|---|---|
+| Red 2A | 1 级 | *Tec and the Cake*、*A Day Out*、*Cat and Dog Play Hide and Seek*、*Shapes on the Seashore*、*How to Make a Sock Puppet*、*Weather Report*、*What's Inside?*、*My Bike Ride* |
+| Red 2A | 2 级 | *The Beach*、*The Magic Egg*、*Tec and the Hole*、*A Night at the Gallery*、*Snap*、*In the Dark*、*Animal Coats*、*World of Football*、*Homes*、*How to Make a Camp* |
+| Red 2B | 2 级 | *Tec and the Litter*、*Ben and Bobo*、*Super Ben*、*Where is the Wind?*、*Pirates*、*Woody's Week*、*What's for Breakfast?*、*The Lion and the Mouse*、*Bad Bat*、*Jack and the Beanstalk*、*Meg, Mum and the Donkey*、*Best Bird*、*At The Dump*、*The Oak Tree*、*Let's go Shopping*、*What Do You Like?*、*My Exercise Diary*、*River Journey*、*All in a Month*、*Our World*、*Art in the Woods* |
+
+## 2026-11-05 现售版快照（当时未采用）
 
 下表及其官网来源仅存档，不进入页面汇总、选版或进度分母。
 
