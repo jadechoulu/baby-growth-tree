@@ -185,14 +185,16 @@ function readingSyncDetail(){
     busy?h('p',{role:'status'},progressText):null,
     error?h('p',{role:'alert'},error.message):null,
     error?h('p',{class:'small-note'},'未完成导入，原进度保留。'+(error.code==='AUTH_REQUIRED'?'本机 App 授权需要重新核对；登录小花生网页不能修复此授权。':'')):null,
-    ['local','cloud-live'].includes(result?.mode)?h('p',{role:'status'},'已'+(result.mode==='cloud-live'?'通过云端':'')+'实时读取完整书架 '+meta.wholeBookcaseCount+' 本，其中已读 '+meta.total+' 本；匹配 '+meta.matched+' 本，待核对 '+(meta.unmatched+meta.ambiguous)+' 本。共用素材进度已保存。'+(meta.shelf?'其他书架同步 '+meta.shelf.books+' 本英文书。':'')):null,
+    ['local','cloud-live'].includes(result?.mode)?h('p',{role:'status'},'已'+(result.mode==='cloud-live'?'通过云端':'')+'实时读取完整书架 '+meta.wholeBookcaseCount+' 本，其中已读 '+meta.total+' 本；已关联进度 '+meta.matched+' 本，未找到对应书目 '+meta.unmatched+' 本，匹配有歧义 '+meta.ambiguous+' 本。已关联的共用素材进度已保存到本机。'+(meta.shelf?'其他书架同步 '+meta.shelf.books+' 本英文书。':'')):null,
     result?.mode==='cloud'&&result.cloud.ok?h('p',{role:'status'},meta?'已获取云端快照并合入共用进度。此次未实时访问小花生。':'已完成私人记录同步，但云端尚无 App 已读快照。'):null,
     meta?h('p',{class:'small-note'},'小花生抓取时间：'+new Date(meta.fetchedAt).toLocaleString('zh-CN')+' · 已读 '+meta.total+' 本 · 匹配 '+meta.matched+' 本'):null,
     result?.cloud&&!result.cloud.ok?h('p',{role:'status'},cloudMessages[result.cloud.status]||'云端尚未确认，已保存的本机记录保留。'):null,
+    result?.cloud?.status==='conflict'?h('p',{class:'small-note'},'这是本机与云端同一记录的修改冲突，与书目匹配数量无关。请点击下方“核对同步冲突”，在英语记录中选择保留本机或云端值，再点击“确认选择并继续同步”；完成后重新获取小花生。'):null,
     ['local','cloud-live'].includes(result?.mode)&&result.cloud.ok?h('p',{class:'small-note'},'私人云端已确认，其他设备可同步获取。'):null,
     h('p',{class:'small-note'},'登录并连接私人英语记录后，每次打开英语启蒙自动同步一次；云端另在北京时间每天 03:00、10:00 同步书架、阅读状态与次数。无需打开网站或让 Mac 开机；失败保留原进度。'+(local?'未连接私人同步时仍可使用本机授权读取。':'')),
-    ['local','cloud-live'].includes(result?.mode)&&(result.unmatched.length||result.ambiguous.length)?h('details',{},h('summary',{},'待核对书目'),h('ul',{},[...result.ambiguous,...result.unmatched].map(book=>h('li',{},book.title)))):null,
-    h('div',{class:'form-actions'},h('button',{type:'button',class:'button',disabled:busy,onclick:()=>siteSync.open()},'打开记录同步'),h('button',{type:'button',class:'button primary',disabled:busy,onclick:syncXiaohuashengRead},busy?'同步中…':'重新获取小花生')));
+    ['local','cloud-live'].includes(result?.mode)&&result.unmatched.length?h('details',{},h('summary',{},'未找到对应书目 · '+result.unmatched.length+' 本'),h('p',{class:'small-note'},'这些书已从小花生读取，但未能关联到英语公共目录或“其他”英文书架的单册进度；也可能是中文、双语书或尚未收录的版本。不代表抓取失败，无需回小花生重新标记已读。若某本应出现在英语素材中，可打开原站核对具体版本；系统不会按同名强行关联。'),h('ul',{},result.unmatched.map(book=>h('li',{},h('a',{href:'https://www.xiaohuasheng.cn/book/'+encodeURIComponent(book.bookId),target:'_blank',rel:'noopener noreferrer'},book.title+' ↗'))))):null,
+    ['local','cloud-live'].includes(result?.mode)&&result.ambiguous.length?h('details',{},h('summary',{},'匹配有歧义 · '+result.ambiguous.length+' 本'),h('p',{class:'small-note'},'存在多个候选书目，或外站身份／旧映射不一致；为避免串版，本次未自动关联新的单册进度，原有记录保留。可打开原站确认版本，后续需核对目录映射；这里不要求你选择本机或云端记录。'),h('ul',{},result.ambiguous.map(book=>h('li',{},h('a',{href:'https://www.xiaohuasheng.cn/book/'+encodeURIComponent(book.bookId),target:'_blank',rel:'noopener noreferrer'},book.title+' ↗'),' · '+({'multiple-books':'多个候选书目','public-app-id-conflict':'公共目录的外站身份不一致','existing-app-id-conflict':'外站身份与已有记录不一致','existing-mapping-conflict':'新旧书目映射不一致'}[book.reason]||'版本或书目身份待核对'))))):null,
+    h('div',{class:'form-actions'},h('button',{type:'button',class:'button',disabled:busy,onclick:()=>siteSync.open()},result?.cloud?.status==='conflict'?'核对同步冲突':'打开记录同步'),h('button',{type:'button',class:'button primary',disabled:busy,onclick:syncXiaohuashengRead},busy?'同步中…':'重新获取小花生')));
 }
 function focusEnglishSearch(){document.getElementById('library-search')?.focus();}
 function askEnglishSearch(event){
