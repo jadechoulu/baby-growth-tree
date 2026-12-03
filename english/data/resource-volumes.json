@@ -277,6 +277,28 @@
           "url": "https://www.fltrp.com/ebook/zhcb/zhcb_dz2023/files/basic-html/page138.html",
           "checkedAt": "2026-11-05",
           "evidence": "十七级第1辑6册读物。十五级第2辑、十六级第2辑、十七级第2辑及十八至二十级各辑标“即将出版”；十六级第1辑未列读物册数，不能补猜。"
+        },
+        {
+          "title": "Collins 官方 · Red 2A Band Set",
+          "url": "https://collins.co.uk/products/9780008597948",
+          "evidence": "Collins 官网 ISBN 9780008597948 的完整套装书单及虚构／非虚构分组，共23本。",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "title": "Collins 官方 · Red 2B Band Set",
+          "url": "https://collins.co.uk/products/9780008597955",
+          "evidence": "Collins 官网 ISBN 9780008597955 的完整套装书单及虚构／非虚构分组，共25本。",
+          "checkedAt": "2026-12-03"
+        },
+        {
+          "title": "Collins 官方 · Pink 1A 和 1B 书目",
+          "url": "https://collins.co.uk/products/9780007981168",
+          "evidence": "外研一级有 Pink 1A、Pink 1B 及 Red 2A 的选书。"
+        },
+        {
+          "title": "Collins 官方 · Rat-a-tat-tat",
+          "url": "https://collins.co.uk/products/9780007185733",
+          "evidence": "外研三级同题名作品列为 Band 03/Yellow。"
         }
       ],
       "scopes": [
@@ -340,6 +362,75 @@
           "default": false,
           "referenceOnly": true,
           "note": "沿用2019套装介绍明确的红色2级Readers44册组合；未确认2A、2B分别册数，不拆摊，不用现售23＋25代替旧版。"
+        },
+        {
+          "id": "big-cat-red-band-set-48",
+          "label": "Red 2A＋2B（48本）",
+          "level": "Red 2A＋2B",
+          "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+          "displayGroup": "Red 2A＋2B",
+          "parts": [
+            {
+              "label": "Red 2A",
+              "count": 23,
+              "directoryMatch": {
+                "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+                "level": "Red 2A"
+              }
+            },
+            {
+              "label": "Red 2B",
+              "count": 25,
+              "directoryMatch": {
+                "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+                "level": "Red 2B"
+              }
+            }
+          ],
+          "sources": [
+            {
+              "title": "Collins 官方 · Red 2A Band Set",
+              "url": "https://collins.co.uk/products/9780008597948",
+              "evidence": "Collins 官网 ISBN 9780008597948 的完整套装书单及虚构／非虚构分组，共23本。",
+              "checkedAt": "2026-12-03"
+            },
+            {
+              "title": "Collins 官方 · Red 2B Band Set",
+              "url": "https://collins.co.uk/products/9780008597955",
+              "evidence": "Collins 官网 ISBN 9780008597955 的完整套装书单及虚构／非虚构分组，共25本。",
+              "checkedAt": "2026-12-03"
+            }
+          ],
+          "default": false,
+          "referenceOnly": true,
+          "note": "48本按 Collins 现售两个 ISBN 的完整目录记录。2019 年另有44本套装，按组合记录数量。"
+        },
+        {
+          "id": "big-cat-yellow-band-set-29",
+          "label": "Yellow",
+          "level": "Yellow",
+          "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+          "parts": [
+            {
+              "label": "Yellow",
+              "count": 29,
+              "directoryMatch": {
+                "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+                "level": "Yellow"
+              }
+            }
+          ],
+          "sources": [
+            {
+              "title": "小花生 · 大猫 Yellow Band 3",
+              "url": "https://www.xiaohuasheng.cn/series/9a6c68259257ef40",
+              "evidence": "逐册核对公开套装32条，保留具Collins出版信息及ISBN的29本，排除2条外研社及1条Usborne。",
+              "checkedAt": "2026-12-03"
+            }
+          ],
+          "default": false,
+          "referenceOnly": true,
+          "note": "按小花生目录筛选的29本 Collins 原版读物。"
         },
         {
           "id": "big-cat-starter-2023",
@@ -911,7 +1002,7 @@
           "note": "仅覆盖当前具名外研1级目录的虚构单册，不冒称全部版次或作者逐册指定；原单册ID与完成事实共用。"
         }
       ],
-      "versionNote": "外研社引进版与柯林斯英版使用不同的分级和选书范围。英版粉色44本套装按Pink 1A、1B各22本记录；不表示外研社预备级1、2与Pink 1A、1B逐项等价。 沿用2019年英版套装资料，不采用现售Band Set数量更新；红色2级44本仅记录有据组合，不均分2A、2B。外研社各级仍按2023目录快照单列，版本之间不互相等价。",
+      "versionNote": "外研社版和 Collins 原版按各自书目及级别记录。按英文题名逐册对照，外研一级30本中有 Pink 1A 2本、Pink 1B 20本、Red 2A 8本。外研二级31本中有 Red 2A 10本、Red 2B 21本。外研三级有21本按题名对应 Yellow。2019 年红带44本保留组合总量，Collins 官网 Red 2A 23本、Red 2B 25本作为单独一版。",
       "recordingNote": "这里切换个人选读版本，不修改路线原图“大猫预备级”的范围。粉色44本册数来自2019年英版套装介绍，不包含另售自然拼读读本，也不代表现行全部粉色书目。",
       "recordingLevels": [
         "预备级"
@@ -937,6 +1028,51 @@
           "edition": "外研社大猫点读版，2023大众图书目录",
           "label": "15级第2辑、16级、17级第2辑、18–20级",
           "note": "2023目录中相应后续辑标“即将出版”；16级第1辑列品种但未列读物册数。本版快照只计已明确读物数量的15级第1辑5本、17级第1辑6本，不把未出版或未列数写成0本，也不代表2026出版现状。"
+        }
+      ],
+      "recordingEditionGroups": [
+        {
+          "stageIds": [
+            "xu-node-500",
+            "xu-current-500"
+          ],
+          "levels": [
+            "第 1-2 级",
+            "2-3 级别",
+            "1–3"
+          ],
+          "recordingNote": "Red＋Yellow 是 500 词阶段的替代阅读路线。Red 2A、Red 2B 和 Yellow 均可逐册勾选。Yellow 使用小花生目录核对后的29本。",
+          "recordingEditions": [
+            {
+              "id": "big-cat-collins-red-yellow",
+              "default": true,
+              "extendsGroup": true,
+              "label": "Collins 原版 · Red＋Yellow",
+              "scopeIds": [
+                "big-cat-red-band-set-48",
+                "big-cat-yellow-band-set-29"
+              ]
+            },
+            {
+              "id": "big-cat-fltrp-1-3-2023",
+              "label": "外研社点读版 · 1–3级（86本）",
+              "shortLabel": "外研社 1–3级",
+              "scopeId": "big-cat-1-3-2023",
+              "keepReferenceLevels": true
+            },
+            {
+              "id": "big-cat-collins-red-44",
+              "label": "Collins 原版 · 红带44本套装",
+              "shortLabel": "Collins Red 44本",
+              "scopeId": "big-cat-red-44-2019"
+            },
+            {
+              "id": "big-cat-collins-red-48",
+              "label": "Collins 原版 · Red 2A 23本＋Red 2B 25本",
+              "shortLabel": "Collins Red 48本",
+              "scopeId": "big-cat-red-band-set-48"
+            }
+          ]
         }
       ]
     },

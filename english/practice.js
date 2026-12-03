@@ -125,19 +125,28 @@ function bookScope(record,scopes=[],unit='个'){
   return scope;
 }
 function partKey(key,identity){let hash=2166136261;for(const c of identity)hash=Math.imul(hash^c.charCodeAt(0),16777619);return key+':p'+(hash>>>0).toString(36);}
+function recordingEditionGroup(entry,unit){
+  const levels=(unit.item?.materials||[]).map(material=>material.level).filter(Boolean);
+  const matchesLevels=allowed=>allowed?levels.length>0&&levels.every(level=>allowed.includes(level)):!levels.length;
+  const scoped=entry?.recordingEditionGroups?.find(group=>group.stageIds.includes(unit.stageId)&&matchesLevels(group.levels));
+  const settings=scoped||((!unit.item||matchesLevels(entry?.recordingLevels))?entry:null);
+  return {options:settings?.recordingEditions||[],note:settings?.recordingNote||''};
+}
 function expandBookUnits(unit,levels,catalog,record){
   const model=typeof module==='object'&&module.exports?require('./model.js'):root.EnglishModel;
   const entry=model.publicationEntry(catalog,unit.resourceId),meta=json(record?.note),old=unitBooks(record);
-  const sourceLevels=unit.item.materials.map(m=>m.level).filter(Boolean);
-  const canChooseEdition=entry?.recordingLevels?sourceLevels.length>0&&sourceLevels.every(level=>entry.recordingLevels.includes(level)):!sourceLevels.length;
-  const editions=canChooseEdition?entry?.recordingEditions:[];
+  const {options:editions,note}=recordingEditionGroup(entry,unit);
   const edition=editions?.find(e=>e.id===meta?.recordingEdition)||(old?.edition&&editions?.find(e=>{const scope=entry.scopes.find(s=>s.id===e.scopeId);return scope&&(scope.edition||entry.edition)===old.edition;}))||editions?.find(e=>e.default)||editions?.[0];
-  const scope=edition?bookScopes(unit.resourceId,[],catalog,unit.stageId).find(s=>s.id===edition.scopeId):unit.bookScopes.find(s=>s.default);
-  if(scope&&!scope.recordByLevel&&(scope.parts.length>1||edition))return scope.parts.map(part=>{
+  const scopeIds=edition?.scopeIds||[edition?.scopeId];
+  const scopes=edition&&!edition.keepReferenceLevels
+    ?bookScopes(unit.resourceId,[],catalog,unit.stageId).filter(scope=>scopeIds.includes(scope.id))
+    :unit.bookScopes.filter(s=>s.default).slice(0,1);
+  const splitScopes=scopes.filter(scope=>!scope.recordByLevel&&(scope.parts.length>1||edition));
+  if(splitScopes.length)return splitScopes.flatMap(scope=>scope.parts.map(part=>{
     const title=scope.title||unit.item.resource.title,identity=JSON.stringify([scope.edition,part.label]);
     const partScope={id:partKey('part',identity),label:part.label,total:part.count,edition:scope.edition,origin:'catalog'};
-    return {...unit,key:partKey(unit.key,identity),parentKey:unit.key,label:title+' · '+part.label,partTitle:title,partScope,editionId:edition?.id,editionOptions:editions||[],recordingNote:edition?entry.recordingNote:'',bookScopes:[]};
-  });
+    return {...unit,key:partKey(unit.key,identity),parentKey:unit.key,label:title+' · '+part.label,partTitle:title,partScope,publicationScopeId:scope.id,editionId:edition?.id,editionOptions:editions,recordingNote:edition?note:'',bookScopes:[]};
+  }));
   if(levels.length>1)return levels.map(level=>({...unit,key:partKey(unit.key,level.id),parentKey:unit.key,label:unit.item.resource.title+' · '+level.label,partLevel:level,bookScopes:bookScopes(unit.resourceId,[level.label],catalog,unit.stageId)}));
   return [unit];
 }
@@ -178,7 +187,8 @@ function sharedQuantityUpdate(records,resourceId,scope,completed,unit='个'){
   return key?{[key]:unitQuantityProgressUpdate(completed,scope,records[key],unit)}:{};
 }
 function sharedEditionKey(resourceId,options){
-  return partKey('material.edition.v1:'+resourceId,JSON.stringify(options.map(option=>option.id).sort()));
+  // 扩充既有选版组时，沿用原组的记录键。
+  return partKey('material.edition.v1:'+resourceId,JSON.stringify(options.filter(option=>!option.extendsGroup).map(option=>option.id).sort()));
 }
 function sharedEditionUpdate(resourceId,options,editionId){
   if(!options.some(option=>option.id===editionId))throw new Error('请选择有效的素材版本。');
@@ -186,7 +196,7 @@ function sharedEditionUpdate(resourceId,options,editionId){
 }
 function sharedEditionRecord(records,unit,catalog){
   const model=typeof module==='object'&&module.exports?require('./model.js'):root.EnglishModel;
-  const options=model.publicationEntry(catalog,unit.resourceId)?.recordingEditions||[],record=materialRecord(records,unit);
+  const {options}=recordingEditionGroup(model.publicationEntry(catalog,unit.resourceId),unit),record=materialRecord(records,unit);
   if(unit.parentKey||!options.length)return record;
   let selected=json(records[sharedEditionKey(unit.resourceId,options)]?.note)?.recordingEdition;
   if(!selected&&json(record?.note)?.recordingEdition)return record;

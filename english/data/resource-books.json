@@ -389,6 +389,22 @@
   ],
   "sources": [
     {
+      "id": "collins-big-cat-red-2a-band-set-20261203",
+      "title": "Collins 官方 · Red 2A Band Set",
+      "url": "https://collins.co.uk/products/9780008597948",
+      "kind": "publisher",
+      "checkedAt": "2026-12-03",
+      "note": "Collins 官网 ISBN 9780008597948 的完整套装书单及虚构／非虚构分组，共23本。"
+    },
+    {
+      "id": "collins-big-cat-red-2b-band-set-20261203",
+      "title": "Collins 官方 · Red 2B Band Set",
+      "url": "https://collins.co.uk/products/9780008597955",
+      "kind": "publisher",
+      "checkedAt": "2026-12-03",
+      "note": "Collins 官网 ISBN 9780008597955 的完整套装书单及虚构／非虚构分组，共25本。"
+    },
+    {
       "id": "pearson-list",
       "title": "培生词汇妙趣屋三辑逐册目录（第三方整理）",
       "url": "https://www.meipian.cn/284q3wyz",
@@ -6719,9 +6735,2461 @@
       "url": "https://www.xiaohuasheng.cn/series/34b64ae43d5d4540",
       "checkedAt": "2026-11-18",
       "note": "22份单册详情ISBN与已有Collins官方产品URL的ISBN逐本精确一致，题名和Pink级别吻合；仅补外站GUID/App ID/ISBN，不改变公共稳定ID、原版次或封面。个别小花生出版社描述与ISBN所属原版不同，保留证据但不改成外研另版；集合本数不用于推算44册全集。"
+    },
+    {
+      "id": "xhs-bigcat-red-20261203",
+      "title": "小花生 · 大猫 Red Band 2",
+      "url": "https://www.xiaohuasheng.cn/series/d7965e8cdf729de0",
+      "kind": "catalog",
+      "checkedAt": "2026-12-03",
+      "note": "套装44本。按单册ISBN对接Collins Red 2A／2B；另按ISBN补3本Paddington。"
+    },
+    {
+      "id": "xhs-bigcat-yellow-20261203",
+      "title": "小花生 · 大猫 Yellow Band 3",
+      "url": "https://www.xiaohuasheng.cn/series/9a6c68259257ef40",
+      "kind": "catalog",
+      "checkedAt": "2026-12-03",
+      "note": "套装32条，逐册排除2条外研社及1条Usborne，保留29本Collins读物。"
     }
   ],
   "books": [
+    {
+      "id": "book-ffda465e1a9bbc9f",
+      "resourceId": "resource-g7xvo5",
+      "title": "The Beach",
+      "number": 1,
+      "level": "Red 2A",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2a-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2a-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597948",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007185474",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/cd36ab9389fc1cc0",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/61MC6Y8Q5HL._SX258_BO1,204,203,200_QL70_.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/cd36ab9389fc1cc0",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/61MC6Y8Q5HL._SX258_BO1,204,203,200_QL70_.jpg",
+        "title": "大猫英语分级阅读 ·二级 1-07:The Beach",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "cd36ab9389fc1cc0"
+        ]
+      },
+      "appBookId": 210109,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/cd36ab9389fc1cc0",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读 ·二级 1-07:The Beach",
+        "isbn": "9780007185474",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-9b2b5821633b51ab",
+      "resourceId": "resource-g7xvo5",
+      "title": "The Magic Egg",
+      "number": 2,
+      "level": "Red 2A",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2a-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2a-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597948",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007329182",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/f944b2a07eaa9740",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/516C55IiWSL._SX258_BO1,204,203,200_QL70_.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/f944b2a07eaa9740",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/516C55IiWSL._SX258_BO1,204,203,200_QL70_.jpg",
+        "title": "大猫英语分级阅读 ·二级 1-06:The Magic Egg",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "f944b2a07eaa9740"
+        ]
+      },
+      "appBookId": 210108,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/f944b2a07eaa9740",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读 ·二级 1-06:The Magic Egg",
+        "isbn": "9780007329182",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-627d6621fad715ec",
+      "resourceId": "resource-g7xvo5",
+      "title": "Have You Ever?",
+      "number": 3,
+      "level": "Red 2A",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2a-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2a-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597948",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007186549",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/a9db157fa66d4000",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/517OUdRNYML._SX258_BO1,204,203,200_QL70_.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/a9db157fa66d4000",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/517OUdRNYML._SX258_BO1,204,203,200_QL70_.jpg",
+        "title": "Have You Ever?",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "a9db157fa66d4000"
+        ]
+      },
+      "appBookId": 210110,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/a9db157fa66d4000",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Have You Ever?",
+        "isbn": "9780007186549",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-6f7ee7648caf6d23",
+      "resourceId": "resource-g7xvo5",
+      "title": "Tec and the Cake",
+      "number": 4,
+      "level": "Red 2A",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2a-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2a-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597948",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007185450",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/41feac758421aa8",
+      "cover": "https://img.xiaohuasheng.cn/2413020/Book/20260503182618.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/41feac758421aa8",
+        "imageUrl": "https://img.xiaohuasheng.cn/2413020/Book/20260503182618.jpg",
+        "title": "Tec and the Cake",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "41feac758421aa8"
+        ]
+      },
+      "appBookId": 210111,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/41feac758421aa8",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Tec and the Cake",
+        "isbn": "9780007185450",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-2a5a898daf1fc9cf",
+      "resourceId": "resource-g7xvo5",
+      "title": "Tec and the Hole",
+      "number": 5,
+      "level": "Red 2A",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2a-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2a-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597948",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007185542",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/d988d34208d45158",
+      "cover": "https://img.xiaohuasheng.cn/1752294/Book/20230907214211.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/d988d34208d45158",
+        "imageUrl": "https://img.xiaohuasheng.cn/1752294/Book/20230907214211.jpg",
+        "title": "大猫英语分级阅读 ·一级 1-03:Tec and the Hole",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "d988d34208d45158"
+        ]
+      },
+      "appBookId": 210112,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/d988d34208d45158",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读 ·一级 1-03:Tec and the Hole",
+        "isbn": "9780007185542",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-7b52a715e4f33940",
+      "resourceId": "resource-g7xvo5",
+      "title": "A Day Out",
+      "number": 6,
+      "level": "Red 2A",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2a-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2a-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597948",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007185559",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/8344d8d86ee8fd60",
+      "cover": "https://img.xiaohuasheng.cn/1752294/Book/20230907214232.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/8344d8d86ee8fd60",
+        "imageUrl": "https://img.xiaohuasheng.cn/1752294/Book/20230907214232.jpg",
+        "title": "A Day Out",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "8344d8d86ee8fd60"
+        ]
+      },
+      "appBookId": 210106,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/8344d8d86ee8fd60",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "A Day Out",
+        "isbn": "9780007185559",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-952be888cbbb2cd4",
+      "resourceId": "resource-g7xvo5",
+      "title": "Cat and Dog Play Hide and Seek",
+      "number": 7,
+      "level": "Red 2A",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2a-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2a-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597948",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007186600",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/e88bcf328c66fb96",
+      "cover": "https://img.xiaohuasheng.cn/2413020/Book/20260503182401.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/e88bcf328c66fb96",
+        "imageUrl": "https://img.xiaohuasheng.cn/2413020/Book/20260503182401.jpg",
+        "title": "大猫英语分级第一级 Cat and Dog Play Hide and Seek",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "e88bcf328c66fb96"
+        ]
+      },
+      "appBookId": 210107,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/e88bcf328c66fb96",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级第一级 Cat and Dog Play Hide and Seek",
+        "isbn": "9780007186600",
+        "publisher": "外语教学与研究出版社",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-3e6e944fbd9b1385",
+      "resourceId": "resource-g7xvo5",
+      "title": "A Night at the Gallery",
+      "number": 8,
+      "level": "Red 2A",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2a-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2a-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597948",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007412846",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/eea2374b94de827f",
+      "cover": "https://img.xiaohuasheng.cn/2413020/Book/20260503183323.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/eea2374b94de827f",
+        "imageUrl": "https://img.xiaohuasheng.cn/2413020/Book/20260503183323.jpg",
+        "title": "A Night at the Gallery:  Band 02A/Red A",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "eea2374b94de827f"
+        ]
+      },
+      "appBookId": 425911,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/eea2374b94de827f",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "A Night at the Gallery:  Band 02A/Red A",
+        "isbn": "9780007412846",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-c7d130fe7c925568",
+      "resourceId": "resource-g7xvo5",
+      "title": "Snap",
+      "number": 9,
+      "level": "Red 2A",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2a-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2a-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597948",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007512706",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/20c44154b077a03e",
+      "cover": "https://img.xiaohuasheng.cn/149/Book/20161218205815.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/20c44154b077a03e",
+        "imageUrl": "https://img.xiaohuasheng.cn/149/Book/20161218205815.jpg",
+        "title": "大猫英语分级阅读·2级 4-01:Snap!",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/20c44154b077a03e",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读·2级 4-01:Snap!",
+        "isbn": "9780007512706",
+        "publisher": "Collins Educational",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      },
+      "catalogMetadata": {
+        "sourcePublicGuid": "20c44154b077a03e"
+      },
+      "catalogIdentityNote": "该公开 GUID 由原书目保留，按显式同 ISBN 关系共用进度。"
+    },
+    {
+      "id": "book-7a465ce43450208d",
+      "resourceId": "resource-g7xvo5",
+      "title": "The Fox and the Stork",
+      "number": 10,
+      "level": "Red 2A",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2a-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2a-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597948",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007512713",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/c068a3195296e0bd",
+      "cover": "https://img.xiaohuasheng.cn/149/Book/20161129175012.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/c068a3195296e0bd",
+        "imageUrl": "https://img.xiaohuasheng.cn/149/Book/20161129175012.jpg",
+        "title": "The Fox and the Stork",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "c068a3195296e0bd"
+        ]
+      },
+      "appBookId": 425900,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/c068a3195296e0bd",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "The Fox and the Stork",
+        "isbn": "9780007512713",
+        "publisher": "HarperCollins UK",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-ee4a359633fda846",
+      "resourceId": "resource-g7xvo5",
+      "title": "Paddington Wants a Job",
+      "number": 11,
+      "level": "Red 2A",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2a-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2a-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597948",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780008285906",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/4fc62e381755060",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/20210405154126444_fc327f477a30855153fbcb8771e64dd5.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/4fc62e381755060",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/20210405154126444_fc327f477a30855153fbcb8771e64dd5.jpg",
+        "title": "Paddington: Paddington Wants a Job: Band 2A/Red A (Collins Big Cat Paddington)",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "4fc62e381755060"
+        ]
+      },
+      "appBookId": 4873936,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/4fc62e381755060",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Paddington: Paddington Wants a Job: Band 2A/Red A (Collins Big Cat Paddington)",
+        "isbn": "9780008285906",
+        "publisher": "",
+        "basis": "小花生逐册ISBN及公开书目身份。"
+      }
+    },
+    {
+      "id": "book-d8f9c648e6ae61ff",
+      "resourceId": "resource-g7xvo5",
+      "title": "Paddington: Let's Go Shopping",
+      "number": 12,
+      "level": "Red 2A",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2a-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2a-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597948",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780008285852",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/259cbcbb66332acb",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/20210412191718567_5e6840a247a23a464815acc0152762f3.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/259cbcbb66332acb",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/20210412191718567_5e6840a247a23a464815acc0152762f3.jpg",
+        "title": "Paddington: Let's Go Shopping: Band 2A/Red A (Collins Big Cat Paddington)",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "259cbcbb66332acb"
+        ]
+      },
+      "appBookId": 4894880,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/259cbcbb66332acb",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Paddington: Let's Go Shopping: Band 2A/Red A (Collins Big Cat Paddington)",
+        "isbn": "9780008285852",
+        "publisher": "",
+        "basis": "小花生逐册ISBN及公开书目身份。"
+      }
+    },
+    {
+      "id": "book-af9e935d6a6fc378",
+      "resourceId": "resource-g7xvo5",
+      "title": "Shapes on the Seashore",
+      "number": 13,
+      "level": "Red 2A",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2a-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "nonfiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2a-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597948",
+        "field": "Collins Band Set",
+        "quote": "Non-fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007185566",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/b498467444c9f4a5",
+      "cover": "https://img.xiaohuasheng.cn/2413020/Book/20260503182904.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/b498467444c9f4a5",
+        "imageUrl": "https://img.xiaohuasheng.cn/2413020/Book/20260503182904.jpg",
+        "title": "Shapes on the Seashore",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "b498467444c9f4a5"
+        ]
+      },
+      "appBookId": 90524,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/b498467444c9f4a5",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Shapes on the Seashore",
+        "isbn": "9780007185566",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-630b002808302f97",
+      "resourceId": "resource-g7xvo5",
+      "title": "How to Make a Sock Puppet",
+      "number": 14,
+      "level": "Red 2A",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2a-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "nonfiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2a-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597948",
+        "field": "Collins Band Set",
+        "quote": "Non-fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007329199",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/ece3477c59d12da6",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/511G4taqsaL._SX258_BO1,204,203,200_QL70_.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/ece3477c59d12da6",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/511G4taqsaL._SX258_BO1,204,203,200_QL70_.jpg",
+        "title": "How to Make a Sock Puppet",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "ece3477c59d12da6"
+        ]
+      },
+      "appBookId": 210113,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/ece3477c59d12da6",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "How to Make a Sock Puppet",
+        "isbn": "9780007329199",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-c68bd5c45f820175",
+      "resourceId": "resource-g7xvo5",
+      "title": "Weather Report",
+      "number": 15,
+      "level": "Red 2A",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2a-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "nonfiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2a-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597948",
+        "field": "Collins Band Set",
+        "quote": "Non-fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007186556",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/5744bdd77b81ac3",
+      "cover": "https://img.xiaohuasheng.cn/2413020/Book/20260503182803.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/5744bdd77b81ac3",
+        "imageUrl": "https://img.xiaohuasheng.cn/2413020/Book/20260503182803.jpg",
+        "title": "Weather Report",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "5744bdd77b81ac3"
+        ]
+      },
+      "appBookId": 126269,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/5744bdd77b81ac3",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Weather Report",
+        "isbn": "9780007186556",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-7e76e24f47b675f0",
+      "resourceId": "resource-g7xvo5",
+      "title": "In the Dark",
+      "number": 16,
+      "level": "Red 2A",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2a-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "nonfiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2a-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597948",
+        "field": "Collins Band Set",
+        "quote": "Non-fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007185528",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/320471ba09f0bd0",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/61qtPzQbLSL._SX258_BO1,204,203,200_QL70_.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/320471ba09f0bd0",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/61qtPzQbLSL._SX258_BO1,204,203,200_QL70_.jpg",
+        "title": "大猫英语分级阅读 ·二级 1-02:In the Dark",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "320471ba09f0bd0"
+        ]
+      },
+      "appBookId": 210114,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/320471ba09f0bd0",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读 ·二级 1-02:In the Dark",
+        "isbn": "9780007185528",
+        "publisher": "外语教学与研究出版社",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-4d563dd669736a2b",
+      "resourceId": "resource-g7xvo5",
+      "title": "What's Inside?",
+      "number": 17,
+      "level": "Red 2A",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2a-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "nonfiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2a-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597948",
+        "field": "Collins Band Set",
+        "quote": "Non-fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007185429",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/a99a9b4ba6f7ca8",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/51VNASKX5KL._SX218_BO1,204,203,200_QL40_.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/a99a9b4ba6f7ca8",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/51VNASKX5KL._SX218_BO1,204,203,200_QL40_.jpg",
+        "title": "大猫英语分级阅读 ·一级4-07:What's Inside?",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/a99a9b4ba6f7ca8",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读 ·一级4-07:What's Inside?",
+        "isbn": "9780007185429",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      },
+      "catalogMetadata": {
+        "sourcePublicGuid": "a99a9b4ba6f7ca8"
+      },
+      "catalogIdentityNote": "该公开 GUID 由原书目保留，按显式同 ISBN 关系共用进度。"
+    },
+    {
+      "id": "book-aa4c2ce6399459e1",
+      "resourceId": "resource-g7xvo5",
+      "title": "Up, Up and Away",
+      "number": 18,
+      "level": "Red 2A",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2a-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "nonfiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2a-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597948",
+        "field": "Collins Band Set",
+        "quote": "Non-fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007185597",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/5e797c600fcd3d50",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/51DNDXBS6CL._SX258_BO1,204,203,200_QL70_.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/5e797c600fcd3d50",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/51DNDXBS6CL._SX258_BO1,204,203,200_QL70_.jpg",
+        "title": "Up, Up and Away",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "5e797c600fcd3d50"
+        ]
+      },
+      "appBookId": 210115,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/5e797c600fcd3d50",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Up, Up and Away",
+        "isbn": "9780007185597",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-5c21336aacc42eae",
+      "resourceId": "resource-g7xvo5",
+      "title": "My Bike Ride",
+      "number": 19,
+      "level": "Red 2A",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2a-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "nonfiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2a-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597948",
+        "field": "Collins Band Set",
+        "quote": "Non-fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007186617",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/c48df7e5de791400",
+      "cover": "https://img.xiaohuasheng.cn/2413020/Book/20260503183012.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/c48df7e5de791400",
+        "imageUrl": "https://img.xiaohuasheng.cn/2413020/Book/20260503183012.jpg",
+        "title": "My Bike Ride",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "c48df7e5de791400"
+        ]
+      },
+      "appBookId": 210116,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/c48df7e5de791400",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "My Bike Ride",
+        "isbn": "9780007186617",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-dde6d694ac62e8f7",
+      "resourceId": "resource-g7xvo5",
+      "title": "Animal Coats",
+      "number": 20,
+      "level": "Red 2A",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2a-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "nonfiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2a-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597948",
+        "field": "Collins Band Set",
+        "quote": "Non-fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007412860",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/2f446d930265c2ac",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/s11104064.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/2f446d930265c2ac",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/s11104064.jpg",
+        "title": "大猫英语分级阅读 ·二级 1-04:Animal Coats",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "2f446d930265c2ac"
+        ]
+      },
+      "appBookId": 425913,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/2f446d930265c2ac",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读 ·二级 1-04:Animal Coats",
+        "isbn": "9780007412860",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-1937f1d34a3d75a2",
+      "resourceId": "resource-g7xvo5",
+      "title": "World of Football",
+      "number": 21,
+      "level": "Red 2A",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2a-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "nonfiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2a-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597948",
+        "field": "Collins Band Set",
+        "quote": "Non-fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007412877",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/930ffa51ef78e8a7",
+      "cover": "https://img.xiaohuasheng.cn/1752294/Book/20251011210622.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/930ffa51ef78e8a7",
+        "imageUrl": "https://img.xiaohuasheng.cn/1752294/Book/20251011210622.jpg",
+        "title": "大猫英语分级阅读 ·二级 1-08:World of football",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "930ffa51ef78e8a7"
+        ]
+      },
+      "appBookId": 425929,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/930ffa51ef78e8a7",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读 ·二级 1-08:World of football",
+        "isbn": "9780007412877",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-3a64c62ac69e1796",
+      "resourceId": "resource-g7xvo5",
+      "title": "Homes",
+      "number": 22,
+      "level": "Red 2A",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2a-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "nonfiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2a-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597948",
+        "field": "Collins Band Set",
+        "quote": "Non-fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007512737",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/2e3384d35edb251a",
+      "cover": "https://img.xiaohuasheng.cn/149/Book/20161201164130.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/2e3384d35edb251a",
+        "imageUrl": "https://img.xiaohuasheng.cn/149/Book/20161201164130.jpg",
+        "title": "大猫英语分级阅读·2级 4-02:Homes",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/2e3384d35edb251a",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读·2级 4-02:Homes",
+        "isbn": "9780007512737",
+        "publisher": "HarperCollins UK",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      },
+      "catalogMetadata": {
+        "sourcePublicGuid": "2e3384d35edb251a"
+      },
+      "catalogIdentityNote": "该公开 GUID 由原书目保留，按显式同 ISBN 关系共用进度。"
+    },
+    {
+      "id": "book-0df716c46e779a04",
+      "resourceId": "resource-g7xvo5",
+      "title": "How to Make a Camp",
+      "number": 23,
+      "level": "Red 2A",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2a-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "nonfiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2a-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597948",
+        "field": "Collins Band Set",
+        "quote": "Non-fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007512744",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/3be77ce5e8f5b262",
+      "cover": "https://img.xiaohuasheng.cn/162329/Book/20170130192340.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/3be77ce5e8f5b262",
+        "imageUrl": "https://img.xiaohuasheng.cn/162329/Book/20170130192340.jpg",
+        "title": "大猫英语分级阅读·2级 4-04:How to Make a Camp",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/3be77ce5e8f5b262",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读·2级 4-04:How to Make a Camp",
+        "isbn": "9780007512744",
+        "publisher": "HarperCollins UK",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      },
+      "catalogMetadata": {
+        "sourcePublicGuid": "3be77ce5e8f5b262"
+      },
+      "catalogIdentityNote": "该公开 GUID 由原书目保留，按显式同 ISBN 关系共用进度。"
+    },
+    {
+      "id": "book-a5332af95edfa626",
+      "resourceId": "resource-g7xvo5",
+      "title": "Tec and the Litter",
+      "number": 1,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007185658",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/98228729059ea510",
+      "cover": "https://img.xiaohuasheng.cn/2413020/Book/20260614035441.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/98228729059ea510",
+        "imageUrl": "https://img.xiaohuasheng.cn/2413020/Book/20260614035441.jpg",
+        "title": "大猫英语分级阅读 ·二级 2-01:Tec and the Litter(Collins Big Cat)",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "98228729059ea510"
+        ]
+      },
+      "appBookId": 119940,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/98228729059ea510",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读 ·二级 2-01:Tec and the Litter(Collins Big Cat)",
+        "isbn": "9780007185658",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-6cd2201e72b1a936",
+      "resourceId": "resource-g7xvo5",
+      "title": "Ben and Bobo",
+      "number": 2,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007329205",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/3b43509fa10be1d5",
+      "cover": "https://img.xiaohuasheng.cn/149/Book/20161130170317.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/3b43509fa10be1d5",
+        "imageUrl": "https://img.xiaohuasheng.cn/149/Book/20161130170317.jpg",
+        "title": "大猫英语分级阅读 ·二级 2-03:Ben and Bobo",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "3b43509fa10be1d5"
+        ]
+      },
+      "appBookId": 377053,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/3b43509fa10be1d5",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读 ·二级 2-03:Ben and Bobo",
+        "isbn": "9780007329205",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-6ef25b372b4c9d3b",
+      "resourceId": "resource-g7xvo5",
+      "title": "Super Ben",
+      "number": 3,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007186563",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/91e214dda5509113",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/s11232642.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/91e214dda5509113",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/s11232642.jpg",
+        "title": "大猫英语分级阅读 ·二级 2-07:Super Ben",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "91e214dda5509113"
+        ]
+      },
+      "appBookId": 119919,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/91e214dda5509113",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读 ·二级 2-07:Super Ben",
+        "isbn": "9780007186563",
+        "publisher": "外语教学与研究出版社",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-44418ff80544711d",
+      "resourceId": "resource-g7xvo5",
+      "title": "Where is the Wind?",
+      "number": 4,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007185665",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/4fe115f1b3402eac",
+      "cover": "https://img.xiaohuasheng.cn/1/Book/20161227164909507.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/4fe115f1b3402eac",
+        "imageUrl": "https://img.xiaohuasheng.cn/1/Book/20161227164909507.jpg",
+        "title": "大猫英语分级阅读·2级 3-05:Where is the Wind?",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/4fe115f1b3402eac",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读·2级 3-05:Where is the Wind?",
+        "isbn": "9780007185665",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      },
+      "catalogMetadata": {
+        "sourcePublicGuid": "4fe115f1b3402eac"
+      },
+      "catalogIdentityNote": "该公开 GUID 由原书目保留，按显式同 ISBN 关系共用进度。"
+    },
+    {
+      "id": "book-0418faa583b72cf0",
+      "resourceId": "resource-g7xvo5",
+      "title": "Pirates",
+      "number": 5,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007185610",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/f03b4b305e7a272b",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/61Q3JFNMM3L._SX258_BO1,204,203,200_QL70_.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/f03b4b305e7a272b",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/61Q3JFNMM3L._SX258_BO1,204,203,200_QL70_.jpg",
+        "title": "大猫英语分级阅读·2级 3-06:Pirates",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/f03b4b305e7a272b",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读·2级 3-06:Pirates",
+        "isbn": "9780007185610",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      },
+      "catalogMetadata": {
+        "sourcePublicGuid": "f03b4b305e7a272b"
+      },
+      "catalogIdentityNote": "该公开 GUID 由原书目保留，按显式同 ISBN 关系共用进度。"
+    },
+    {
+      "id": "book-9c0619cf8f8c632e",
+      "resourceId": "resource-g7xvo5",
+      "title": "Woody's Week",
+      "number": 6,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007185603",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/36b5ba9228fbff0",
+      "cover": "https://img.xiaohuasheng.cn/1752294/Book/20251011213459.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/36b5ba9228fbff0",
+        "imageUrl": "https://img.xiaohuasheng.cn/1752294/Book/20251011213459.jpg",
+        "title": "大猫英语分级阅读 ·二级 2-05:Woody's Week",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "36b5ba9228fbff0"
+        ]
+      },
+      "appBookId": 117489,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/36b5ba9228fbff0",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读 ·二级 2-05:Woody's Week",
+        "isbn": "9780007185603",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-1a6b65111bf69dac",
+      "resourceId": "resource-g7xvo5",
+      "title": "What's for Breakfast?",
+      "number": 7,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007186686",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/7d4956970304f37a",
+      "cover": "https://img.xiaohuasheng.cn/1752294/Book/20241019173109.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/7d4956970304f37a",
+        "imageUrl": "https://img.xiaohuasheng.cn/1752294/Book/20241019173109.jpg",
+        "title": "大猫英语分级阅读 ·二级 3-02:What's for Breakfast?",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "7d4956970304f37a"
+        ]
+      },
+      "appBookId": 119914,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/7d4956970304f37a",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读 ·二级 3-02:What's for Breakfast?",
+        "isbn": "9780007186686",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-c134afef0210fd6b",
+      "resourceId": "resource-g7xvo5",
+      "title": "The Lion and the Mouse",
+      "number": 8,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007412884",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/73eafaf238a4237f",
+      "cover": "https://img.xiaohuasheng.cn/2413020/Book/20260514015501.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/73eafaf238a4237f",
+        "imageUrl": "https://img.xiaohuasheng.cn/2413020/Book/20260514015501.jpg",
+        "title": "大猫英语分级阅读·2级3-04:The Lion and the Mouse",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/73eafaf238a4237f",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读·2级3-04:The Lion and the Mouse",
+        "isbn": "9780007412884",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      },
+      "catalogMetadata": {
+        "sourcePublicGuid": "73eafaf238a4237f"
+      },
+      "catalogIdentityNote": "该公开 GUID 由原书目保留，按显式同 ISBN 关系共用进度。"
+    },
+    {
+      "id": "book-a690c080f3e4cc53",
+      "resourceId": "resource-g7xvo5",
+      "title": "Bad Bat",
+      "number": 9,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007412891",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/8739f32c9ffd837d",
+      "cover": "https://img.xiaohuasheng.cn/2413020/Book/20260614035526.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/8739f32c9ffd837d",
+        "imageUrl": "https://img.xiaohuasheng.cn/2413020/Book/20260614035526.jpg",
+        "title": "大猫英语分级阅读 ·二级 1-05:Bad Bat",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "8739f32c9ffd837d"
+        ]
+      },
+      "appBookId": 425930,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/8739f32c9ffd837d",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读 ·二级 1-05:Bad Bat",
+        "isbn": "9780007412891",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-7f11c2b341648555",
+      "resourceId": "resource-g7xvo5",
+      "title": "Jack and the Beanstalk",
+      "number": 10,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007512751",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/d3b369357253c52d",
+      "cover": "https://img.xiaohuasheng.cn/124244/Book/20161226181314.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/d3b369357253c52d",
+        "imageUrl": "https://img.xiaohuasheng.cn/124244/Book/20161226181314.jpg",
+        "title": "大猫英语分级阅读·2级 4-05:Jack and the Beanstalk",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/d3b369357253c52d",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读·2级 4-05:Jack and the Beanstalk",
+        "isbn": "9780007512751",
+        "publisher": "Collins Educational",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      },
+      "catalogMetadata": {
+        "sourcePublicGuid": "d3b369357253c52d"
+      },
+      "catalogIdentityNote": "该公开 GUID 由原书目保留，按显式同 ISBN 关系共用进度。"
+    },
+    {
+      "id": "book-c2f2660bd39220a4",
+      "resourceId": "resource-g7xvo5",
+      "title": "Meg, Mum and the Donkey",
+      "number": 11,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007512768",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/a33d78ce38cfb147",
+      "cover": "https://img.xiaohuasheng.cn/1160301/Book/20200319194711.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/a33d78ce38cfb147",
+        "imageUrl": "https://img.xiaohuasheng.cn/1160301/Book/20200319194711.jpg",
+        "title": "大猫英语分级阅读·2级 4-03:Meg, Mum and the Donkey",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/a33d78ce38cfb147",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读·2级 4-03:Meg, Mum and the Donkey",
+        "isbn": "9780007512768",
+        "publisher": "HarperCollins UK",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      },
+      "catalogMetadata": {
+        "sourcePublicGuid": "a33d78ce38cfb147"
+      },
+      "catalogIdentityNote": "该公开 GUID 由原书目保留，按显式同 ISBN 关系共用进度。"
+    },
+    {
+      "id": "book-cbc4aea8ceabde30",
+      "resourceId": "resource-g7xvo5",
+      "title": "Best Bird",
+      "number": 12,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007412853",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/ecbae1c0d17c4778",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/s11110933.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/ecbae1c0d17c4778",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/s11110933.jpg",
+        "title": "大猫英语分级阅读·2级 3-08:Best Bird",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/ecbae1c0d17c4778",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读·2级 3-08:Best Bird",
+        "isbn": "9780007412853",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      },
+      "catalogMetadata": {
+        "sourcePublicGuid": "ecbae1c0d17c4778"
+      },
+      "catalogIdentityNote": "该公开 GUID 由原书目保留，按显式同 ISBN 关系共用进度。"
+    },
+    {
+      "id": "book-5a1264507e3c71c4",
+      "resourceId": "resource-g7xvo5",
+      "title": "Paddington: The Missing Sandwich",
+      "number": 13,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780008285876",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/517a47e9731e334d",
+      "cover": "https://img.xiaohuasheng.cn/1359622/Book/20200219095654.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/517a47e9731e334d",
+        "imageUrl": "https://img.xiaohuasheng.cn/1359622/Book/20200219095654.jpg",
+        "title": "The missing sandwich",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "517a47e9731e334d"
+        ]
+      },
+      "appBookId": 3198285,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/517a47e9731e334d",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "The missing sandwich",
+        "isbn": "9780008285876",
+        "publisher": "",
+        "basis": "小花生逐册ISBN及公开书目身份。"
+      }
+    },
+    {
+      "id": "book-4f9b90d1d595aa9f",
+      "resourceId": "resource-g7xvo5",
+      "title": "Paddington: My Favourite Weather",
+      "number": 14,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "fiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "detailUrl": "https://collins.co.uk/products/9780008597955"
+    },
+    {
+      "id": "book-7fa2b329508670d1",
+      "resourceId": "resource-g7xvo5",
+      "title": "At The Dump",
+      "number": 15,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "nonfiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Non-fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007185634",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/6701d0bd45c69113",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/s11240736.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/6701d0bd45c69113",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/s11240736.jpg",
+        "title": "大猫英语分级阅读 ·二级 2-04:At the Dump",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "6701d0bd45c69113"
+        ]
+      },
+      "appBookId": 119917,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/6701d0bd45c69113",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读 ·二级 2-04:At the Dump",
+        "isbn": "9780007185634",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-5e1d3f0b7996d45a",
+      "resourceId": "resource-g7xvo5",
+      "title": "Bones",
+      "number": 16,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "nonfiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Non-fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007329212",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/99df2a38b6729113",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/s11091064.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/99df2a38b6729113",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/s11091064.jpg",
+        "title": "Bones",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "99df2a38b6729113"
+        ]
+      },
+      "appBookId": 119918,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/99df2a38b6729113",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Bones",
+        "isbn": "9780007329212",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-f0b770ba9c100bc3",
+      "resourceId": "resource-g7xvo5",
+      "title": "What Are You Making?",
+      "number": 17,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "nonfiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Non-fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007186570",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/3913adabfb402eac",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/s11196416.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/3913adabfb402eac",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/s11196416.jpg",
+        "title": "What Are You Making?",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "3913adabfb402eac"
+        ]
+      },
+      "appBookId": 119922,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/3913adabfb402eac",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "What Are You Making?",
+        "isbn": "9780007186570",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-60a1c5bc1b4974f3",
+      "resourceId": "resource-g7xvo5",
+      "title": "The Oak Tree",
+      "number": 18,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "nonfiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Non-fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007185627",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/7aaa2d7344022eac",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/s11196383.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/7aaa2d7344022eac",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/s11196383.jpg",
+        "title": "大猫英语分级阅读 ·二级 3-01:The Oak Tree",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "7aaa2d7344022eac"
+        ]
+      },
+      "appBookId": 119921,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/7aaa2d7344022eac",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读 ·二级 3-01:The Oak Tree",
+        "isbn": "9780007185627",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-888331554a3ceccc",
+      "resourceId": "resource-g7xvo5",
+      "title": "Let's go Shopping",
+      "number": 19,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "nonfiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Non-fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007185672",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/68b02d25f4d90777",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/s11242913.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/68b02d25f4d90777",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/s11242913.jpg",
+        "title": "大猫英语分级阅读 ·二级 2-02:Let's Go Shopping",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "68b02d25f4d90777"
+        ]
+      },
+      "appBookId": 119937,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/68b02d25f4d90777",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读 ·二级 2-02:Let's Go Shopping",
+        "isbn": "9780007185672",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-0ab0a6e7a0c843fd",
+      "resourceId": "resource-g7xvo5",
+      "title": "What Do You Like?",
+      "number": 20,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "nonfiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Non-fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007185641",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/ef43f2a295a02eac",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/s11216534.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/ef43f2a295a02eac",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/s11216534.jpg",
+        "title": "大猫英语分级阅读·2级 3-07:What Do You Like?",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/ef43f2a295a02eac",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读·2级 3-07:What Do You Like?",
+        "isbn": "9780007185641",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      },
+      "catalogMetadata": {
+        "sourcePublicGuid": "ef43f2a295a02eac"
+      },
+      "catalogIdentityNote": "该公开 GUID 由原书目保留，按显式同 ISBN 关系共用进度。"
+    },
+    {
+      "id": "book-3a9cddc0410ffd84",
+      "resourceId": "resource-g7xvo5",
+      "title": "My Exercise Diary",
+      "number": 21,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "nonfiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Non-fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007186693",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/c09acfa44510777",
+      "cover": "https://img.xiaohuasheng.cn/149/Book/20161130170242.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/c09acfa44510777",
+        "imageUrl": "https://img.xiaohuasheng.cn/149/Book/20161130170242.jpg",
+        "title": "大猫英语分级阅读 ·二级 2-06: My Exercise Diary",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "c09acfa44510777"
+        ]
+      },
+      "appBookId": 119939,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/c09acfa44510777",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读 ·二级 2-06: My Exercise Diary",
+        "isbn": "9780007186693",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-9f7537bb671d6f0d",
+      "resourceId": "resource-g7xvo5",
+      "title": "River Journey",
+      "number": 22,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "nonfiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Non-fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007412907",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/59e649c308223eef",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/s11099578.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/59e649c308223eef",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/s11099578.jpg",
+        "title": "大猫英语分级阅读 ·二级 3-03:River Journey",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "59e649c308223eef"
+        ]
+      },
+      "appBookId": 425904,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/59e649c308223eef",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读 ·二级 3-03:River Journey",
+        "isbn": "9780007412907",
+        "publisher": "HarperCollins UK",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-e38d3c184b5b79b0",
+      "resourceId": "resource-g7xvo5",
+      "title": "All in a Month",
+      "number": 23,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "nonfiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Non-fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007412914",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/e0474aca5df28afb",
+      "cover": "https://img.xiaohuasheng.cn/2347103/Book/20260403103211.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/e0474aca5df28afb",
+        "imageUrl": "https://img.xiaohuasheng.cn/2347103/Book/20260403103211.jpg",
+        "title": "大猫英语分级阅读 ·二级 2-08:All in a Month",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIds": {
+        "xiaohuasheng": [
+          "e0474aca5df28afb"
+        ]
+      },
+      "appBookId": 425903,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/e0474aca5df28afb",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读 ·二级 2-08:All in a Month",
+        "isbn": "9780007412914",
+        "publisher": "外语教学与研究出版社",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      }
+    },
+    {
+      "id": "book-ca64d5841c16761d",
+      "resourceId": "resource-g7xvo5",
+      "title": "Our World",
+      "number": 24,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "nonfiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Non-fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007512775",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/57521cd5945eb0c8",
+      "cover": "https://img.xiaohuasheng.cn/162329/Book/20170126114123.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/57521cd5945eb0c8",
+        "imageUrl": "https://img.xiaohuasheng.cn/162329/Book/20170126114123.jpg",
+        "title": "大猫英语分级阅读·2级 4-07:Our World",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/57521cd5945eb0c8",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读·2级 4-07:Our World",
+        "isbn": "9780007512775",
+        "publisher": "HarperCollins UK",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      },
+      "catalogMetadata": {
+        "sourcePublicGuid": "57521cd5945eb0c8"
+      },
+      "catalogIdentityNote": "该公开 GUID 由原书目保留，按显式同 ISBN 关系共用进度。"
+    },
+    {
+      "id": "book-dbc9a6fa449fbeb1",
+      "resourceId": "resource-g7xvo5",
+      "title": "Art in the Woods",
+      "number": 25,
+      "level": "Red 2B",
+      "edition": "Collins Big Cat 原版 Readers · Red Band Set（48本）",
+      "sourceIds": [
+        "collins-big-cat-red-2b-band-set-20261203",
+        "xhs-bigcat-red-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "Collins 官方套装提供单册题名和文体。",
+      "editionMatch": "reference-only",
+      "genre": "nonfiction",
+      "genreEvidence": {
+        "sourceId": "collins-big-cat-red-2b-band-set-20261203",
+        "url": "https://collins.co.uk/products/9780008597955",
+        "field": "Collins Band Set",
+        "quote": "Non-fiction",
+        "checkedAt": "2026-12-03"
+      },
+      "isbn": "9780007512782",
+      "detailUrl": "https://www.xiaohuasheng.cn/book/fe7aa05cd2d3e6e3",
+      "cover": "https://img.xiaohuasheng.cn/2008750/Book/20231215005419.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/fe7aa05cd2d3e6e3",
+        "imageUrl": "https://img.xiaohuasheng.cn/2008750/Book/20231215005419.jpg",
+        "title": "大猫英语分级阅读·二级 4-06:Art in the Woods",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/fe7aa05cd2d3e6e3",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "大猫英语分级阅读·二级 4-06:Art in the Woods",
+        "isbn": "9780007512782",
+        "publisher": "HarperCollins UK",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "d7965e8cdf729de0",
+        "seriesAppBookId": 3748844
+      },
+      "catalogMetadata": {
+        "sourcePublicGuid": "fe7aa05cd2d3e6e3"
+      },
+      "catalogIdentityNote": "该公开 GUID 由原书目保留，按显式同 ISBN 关系共用进度。"
+    },
     {
       "id": "book-49d7dd0d7aa2c280",
       "resourceId": "resource-1nuqi5t",
@@ -71808,7 +74276,8 @@
       },
       "sourceIds": [
         "xhs-bigcat-fltrp-cn1full-20261108",
-        "xhs-book-fiction-20261109"
+        "xhs-book-fiction-20261109",
+        "xhs-bigcat-red-20261203"
       ],
       "topics": [],
       "topicStatus": "description-derived",
@@ -71845,7 +74314,9 @@
         "field": "虚构",
         "quote": "非虚构",
         "checkedAt": "2026-11-09"
-      }
+      },
+      "isbn": "9780007185429",
+      "appBookId": 186085
     },
     {
       "id": "book-7b83b050e5eacf61",
@@ -72936,7 +75407,8 @@
         ]
       },
       "sourceIds": [
-        "xhs-bigcat-fltrp-cn2c-20261108"
+        "xhs-bigcat-fltrp-cn2c-20261108",
+        "xhs-bigcat-red-20261203"
       ],
       "topics": [],
       "topicStatus": "description-derived",
@@ -72973,7 +75445,9 @@
         "sourceUrl": "https://img.xiaohuasheng.cn/2413020/Book/20260514015501.jpg?imageView2/1/w/160/h/240",
         "checkedAt": "2026-11-20",
         "note": "按原单册封面核读英文题名；原中文保留为检索别名。"
-      }
+      },
+      "isbn": "9780007412884",
+      "appBookId": 425931
     },
     {
       "id": "book-06cb18462eb8b2c9",
@@ -72991,7 +75465,8 @@
         ]
       },
       "sourceIds": [
-        "xhs-bigcat-fltrp-cn2c-20261108"
+        "xhs-bigcat-fltrp-cn2c-20261108",
+        "xhs-bigcat-red-20261203"
       ],
       "topics": [],
       "topicStatus": "description-derived",
@@ -73028,7 +75503,9 @@
         "sourceUrl": "https://img.xiaohuasheng.cn/1/Book/20161227164909507.jpg?imageView2/1/w/160/h/240",
         "checkedAt": "2026-11-20",
         "note": "按原单册封面核读英文题名；原中文保留为检索别名。"
-      }
+      },
+      "isbn": "9780007185665",
+      "appBookId": 119920
     },
     {
       "id": "book-b85b7d15388ab89f",
@@ -73046,7 +75523,8 @@
         ]
       },
       "sourceIds": [
-        "xhs-bigcat-fltrp-cn2c-20261108"
+        "xhs-bigcat-fltrp-cn2c-20261108",
+        "xhs-bigcat-red-20261203"
       ],
       "topics": [],
       "topicStatus": "description-derived",
@@ -73083,7 +75561,9 @@
         "sourceUrl": "https://img.xiaohuasheng.cn/Douban/Book/61Q3JFNMM3L._SX258_BO1,204,203,200_QL70_.jpg?imageView2/1/w/160/h/240",
         "checkedAt": "2026-11-20",
         "note": "按原单册封面核读英文题名；原中文保留为检索别名。"
-      }
+      },
+      "isbn": "9780007185610",
+      "appBookId": 205698
     },
     {
       "id": "book-0bf792df9fa9ca80",
@@ -73101,7 +75581,8 @@
         ]
       },
       "sourceIds": [
-        "xhs-bigcat-fltrp-cn2c-20261108"
+        "xhs-bigcat-fltrp-cn2c-20261108",
+        "xhs-bigcat-red-20261203"
       ],
       "topics": [],
       "topicStatus": "pending",
@@ -73138,7 +75619,9 @@
         "sourceUrl": "https://img.xiaohuasheng.cn/Douban/Book/s11216534.jpg?imageView2/1/w/160/h/240",
         "checkedAt": "2026-11-20",
         "note": "按原单册封面核读英文题名；原中文保留为检索别名。"
-      }
+      },
+      "isbn": "9780007185641",
+      "appBookId": 119923
     },
     {
       "id": "book-df1f48f7bb1e89f3",
@@ -73156,7 +75639,8 @@
         ]
       },
       "sourceIds": [
-        "xhs-bigcat-fltrp-cn2c-20261108"
+        "xhs-bigcat-fltrp-cn2c-20261108",
+        "xhs-bigcat-red-20261203"
       ],
       "topics": [],
       "topicStatus": "description-derived",
@@ -73193,7 +75677,9 @@
         "sourceUrl": "https://img.xiaohuasheng.cn/Douban/Book/s11110933.jpg?imageView2/1/w/160/h/240",
         "checkedAt": "2026-11-20",
         "note": "按原单册封面核读英文题名；原中文保留为检索别名。"
-      }
+      },
+      "isbn": "9780007412853",
+      "appBookId": 221933
     },
     {
       "id": "book-7624506069e15324",
@@ -73211,7 +75697,8 @@
         ]
       },
       "sourceIds": [
-        "xhs-bigcat-fltrp-cn2d-20261108"
+        "xhs-bigcat-fltrp-cn2d-20261108",
+        "xhs-bigcat-red-20261203"
       ],
       "topics": [],
       "topicStatus": "pending",
@@ -73248,7 +75735,9 @@
         "sourceUrl": "https://img.xiaohuasheng.cn/149/Book/20161218205815.jpg?imageView2/1/w/160/h/240",
         "checkedAt": "2026-11-20",
         "note": "按原单册封面核读英文题名；原中文保留为检索别名。"
-      }
+      },
+      "isbn": "9780007512706",
+      "appBookId": 425912
     },
     {
       "id": "book-f6091a8280981737",
@@ -73266,7 +75755,8 @@
         ]
       },
       "sourceIds": [
-        "xhs-bigcat-fltrp-cn2d-20261108"
+        "xhs-bigcat-fltrp-cn2d-20261108",
+        "xhs-bigcat-red-20261203"
       ],
       "topics": [],
       "topicStatus": "description-derived",
@@ -73303,7 +75793,9 @@
         "sourceUrl": "https://img.xiaohuasheng.cn/149/Book/20161201164130.jpg?imageView2/1/w/160/h/240",
         "checkedAt": "2026-11-20",
         "note": "按原单册封面核读英文题名；原中文保留为检索别名。"
-      }
+      },
+      "isbn": "9780007512737",
+      "appBookId": 425926
     },
     {
       "id": "book-266b2c4cdf3dd864",
@@ -73321,7 +75813,8 @@
         ]
       },
       "sourceIds": [
-        "xhs-bigcat-fltrp-cn2d-20261108"
+        "xhs-bigcat-fltrp-cn2d-20261108",
+        "xhs-bigcat-red-20261203"
       ],
       "topics": [],
       "topicStatus": "description-derived",
@@ -73358,7 +75851,9 @@
         "sourceUrl": "https://img.xiaohuasheng.cn/1160301/Book/20200319194711.jpg?imageView2/1/w/160/h/240",
         "checkedAt": "2026-11-20",
         "note": "按原单册封面核读英文题名；原中文保留为检索别名。"
-      }
+      },
+      "isbn": "9780007512768",
+      "appBookId": 472936
     },
     {
       "id": "book-aa67eb20051d11f9",
@@ -73376,7 +75871,8 @@
         ]
       },
       "sourceIds": [
-        "xhs-bigcat-fltrp-cn2d-20261108"
+        "xhs-bigcat-fltrp-cn2d-20261108",
+        "xhs-bigcat-red-20261203"
       ],
       "topics": [],
       "topicStatus": "description-derived",
@@ -73413,7 +75909,9 @@
         "sourceUrl": "https://img.xiaohuasheng.cn/162329/Book/20170130192340.jpg?imageView2/1/w/160/h/240",
         "checkedAt": "2026-11-20",
         "note": "按原单册封面核读英文题名；原中文保留为检索别名。"
-      }
+      },
+      "isbn": "9780007512744",
+      "appBookId": 425927
     },
     {
       "id": "book-758a8774082d38cb",
@@ -73431,7 +75929,8 @@
         ]
       },
       "sourceIds": [
-        "xhs-bigcat-fltrp-cn2d-20261108"
+        "xhs-bigcat-fltrp-cn2d-20261108",
+        "xhs-bigcat-red-20261203"
       ],
       "topics": [],
       "topicStatus": "title-fallback",
@@ -73468,7 +75967,9 @@
         "sourceUrl": "https://img.xiaohuasheng.cn/124244/Book/20161226181314.jpg?imageView2/1/w/160/h/240",
         "checkedAt": "2026-11-20",
         "note": "按原单册封面核读英文题名；原中文保留为检索别名。"
-      }
+      },
+      "isbn": "9780007512751",
+      "appBookId": 425910
     },
     {
       "id": "book-5949072deab2e4d9",
@@ -73486,7 +75987,8 @@
         ]
       },
       "sourceIds": [
-        "xhs-bigcat-fltrp-cn2d-20261108"
+        "xhs-bigcat-fltrp-cn2d-20261108",
+        "xhs-bigcat-red-20261203"
       ],
       "topics": [],
       "topicStatus": "description-derived",
@@ -73515,7 +76017,9 @@
         "checkedAt": "2026-11-08",
         "retrievedAt": "2026-11-08",
         "edition": "外研社大猫 · 预备至4级（2023目录对应选本）"
-      }
+      },
+      "isbn": "9780007512782",
+      "appBookId": 425901
     },
     {
       "id": "book-9c5f5b11f16328e6",
@@ -73533,7 +76037,8 @@
         ]
       },
       "sourceIds": [
-        "xhs-bigcat-fltrp-cn2d-20261108"
+        "xhs-bigcat-fltrp-cn2d-20261108",
+        "xhs-bigcat-red-20261203"
       ],
       "topics": [],
       "topicStatus": "pending",
@@ -73570,7 +76075,9 @@
         "sourceUrl": "https://img.xiaohuasheng.cn/162329/Book/20170126114123.jpg?imageView2/1/w/160/h/240",
         "checkedAt": "2026-11-20",
         "note": "按原单册封面核读英文题名；原中文保留为检索别名。"
-      }
+      },
+      "isbn": "9780007512775",
+      "appBookId": 425902
     },
     {
       "id": "book-7c67b423b8aa2ee4",
@@ -74515,7 +77022,8 @@
         ]
       },
       "sourceIds": [
-        "xhs-bigcat-fltrp-cn3c-20261108"
+        "xhs-bigcat-fltrp-cn3c-20261108",
+        "xhs-bigcat-yellow-20261203"
       ],
       "topics": [],
       "topicStatus": "description-derived",
@@ -74544,7 +77052,9 @@
         "checkedAt": "2026-11-08",
         "retrievedAt": "2026-11-08",
         "edition": "外研社大猫 · 预备至4级（2023目录对应选本）"
-      }
+      },
+      "isbn": "9780007378128",
+      "appBookId": 105276
     },
     {
       "id": "book-1b1f463a80c02b53",
@@ -75808,7 +78318,8 @@
         ]
       },
       "sourceIds": [
-        "xhs-bigcat-fltrp-cn4full-20261108"
+        "xhs-bigcat-fltrp-cn4full-20261108",
+        "xhs-bigcat-yellow-20261203"
       ],
       "topics": [],
       "topicStatus": "description-derived",
@@ -75837,7 +78348,9 @@
         "checkedAt": "2026-11-08",
         "retrievedAt": "2026-11-08",
         "edition": "外研社大猫 · 预备至4级（2023目录对应选本）"
-      }
+      },
+      "isbn": "9780007186594",
+      "appBookId": 108675
     },
     {
       "id": "book-68121ec6d8022531",
@@ -75855,7 +78368,8 @@
         ]
       },
       "sourceIds": [
-        "xhs-bigcat-fltrp-cn4full-20261108"
+        "xhs-bigcat-fltrp-cn4full-20261108",
+        "xhs-bigcat-yellow-20261203"
       ],
       "topics": [],
       "topicStatus": "description-derived",
@@ -75884,7 +78398,9 @@
         "checkedAt": "2026-11-08",
         "retrievedAt": "2026-11-08",
         "edition": "外研社大猫 · 预备至4级（2023目录对应选本）"
-      }
+      },
+      "isbn": "9780007512812",
+      "appBookId": 566622
     },
     {
       "id": "book-7684a933b0c7750c",
@@ -75902,7 +78418,8 @@
         ]
       },
       "sourceIds": [
-        "xhs-bigcat-fltrp-cn4full-20261108"
+        "xhs-bigcat-fltrp-cn4full-20261108",
+        "xhs-bigcat-yellow-20261203"
       ],
       "topics": [],
       "topicStatus": "description-derived",
@@ -75931,7 +78448,9 @@
         "checkedAt": "2026-11-08",
         "retrievedAt": "2026-11-08",
         "edition": "外研社大猫 · 预备至4级（2023目录对应选本）"
-      }
+      },
+      "isbn": "9780007538492",
+      "appBookId": 566626
     },
     {
       "id": "book-afaf9cccad9cb58b",
@@ -75949,7 +78468,8 @@
         ]
       },
       "sourceIds": [
-        "xhs-bigcat-fltrp-cn4full-20261108"
+        "xhs-bigcat-fltrp-cn4full-20261108",
+        "xhs-bigcat-yellow-20261203"
       ],
       "topics": [],
       "topicStatus": "description-derived",
@@ -75978,7 +78498,9 @@
         "checkedAt": "2026-11-08",
         "retrievedAt": "2026-11-08",
         "edition": "外研社大猫 · 预备至4级（2023目录对应选本）"
-      }
+      },
+      "isbn": "9780007538508",
+      "appBookId": 566629
     },
     {
       "id": "book-b26f853c235d3186",
@@ -75996,7 +78518,8 @@
         ]
       },
       "sourceIds": [
-        "xhs-bigcat-fltrp-cn4full-20261108"
+        "xhs-bigcat-fltrp-cn4full-20261108",
+        "xhs-bigcat-yellow-20261203"
       ],
       "topics": [],
       "topicStatus": "description-derived",
@@ -76025,7 +78548,9 @@
         "checkedAt": "2026-11-08",
         "retrievedAt": "2026-11-08",
         "edition": "外研社大猫 · 预备至4级（2023目录对应选本）"
-      }
+      },
+      "isbn": "9780007412952",
+      "appBookId": 566631
     },
     {
       "id": "book-9254ce331326b590",
@@ -226665,6 +229190,1241 @@
         "retrievedAt": "2026-11-18",
         "checkedAt": "2026-11-18"
       }
+    },
+    {
+      "id": "book-ae73f6b8f29d2f39",
+      "resourceId": "resource-g7xvo5",
+      "title": "Milo's Moustache",
+      "number": 1,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007378128",
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/73b4bbe0c1f49ba7",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Milo's Moustache",
+        "isbn": "9780007378128",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/73b4bbe0c1f49ba7",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/s11104004.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/73b4bbe0c1f49ba7",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/s11104004.jpg",
+        "title": "Milo's Moustache",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "catalogMetadata": {
+        "sourcePublicGuid": "73b4bbe0c1f49ba7"
+      },
+      "catalogIdentityNote": "该公开 GUID 由原书目保留，按显式同 ISBN 关系共用进度。"
+    },
+    {
+      "id": "book-62269aee024a886c",
+      "resourceId": "resource-g7xvo5",
+      "title": "Hands",
+      "number": 2,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007185870",
+      "externalIds": {
+        "xiaohuasheng": [
+          "443c229817112ab0"
+        ]
+      },
+      "appBookId": 108671,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/443c229817112ab0",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Hands",
+        "isbn": "9780007185870",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/443c229817112ab0",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/s11232630.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/443c229817112ab0",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/s11232630.jpg",
+        "title": "Hands",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      }
+    },
+    {
+      "id": "book-234f4f4611ac5ab6",
+      "resourceId": "resource-g7xvo5",
+      "title": "It Was a Cold Dark Night",
+      "number": 3,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007329229",
+      "externalIds": {
+        "xiaohuasheng": [
+          "75c67986d212ab0"
+        ]
+      },
+      "appBookId": 108672,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/75c67986d212ab0",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "It Was a Cold Dark Night",
+        "isbn": "9780007329229",
+        "publisher": "Collins Educational",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/75c67986d212ab0",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/s11088827.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/75c67986d212ab0",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/s11088827.jpg",
+        "title": "It Was a Cold Dark Night",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      }
+    },
+    {
+      "id": "book-10d1fecea91e8319",
+      "resourceId": "resource-g7xvo5",
+      "title": "The New Kite",
+      "number": 4,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007185689",
+      "externalIds": {
+        "xiaohuasheng": [
+          "6f6f186c3d712ab0"
+        ]
+      },
+      "appBookId": 108673,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/6f6f186c3d712ab0",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "The New Kite",
+        "isbn": "9780007185689",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/6f6f186c3d712ab0",
+      "cover": "https://img.xiaohuasheng.cn/1/Book/20161227165457868.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/6f6f186c3d712ab0",
+        "imageUrl": "https://img.xiaohuasheng.cn/1/Book/20161227165457868.jpg",
+        "title": "The New Kite",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      }
+    },
+    {
+      "id": "book-731c62ecbc28af20",
+      "resourceId": "resource-g7xvo5",
+      "title": "Around the World",
+      "number": 5,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007186587",
+      "externalIds": {
+        "xiaohuasheng": [
+          "8da68a17efb12ab0"
+        ]
+      },
+      "appBookId": 108674,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/8da68a17efb12ab0",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Around the World",
+        "isbn": "9780007186587",
+        "publisher": "Collins Educational",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/8da68a17efb12ab0",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/s11236679.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/8da68a17efb12ab0",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/s11236679.jpg",
+        "title": "Around the World",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      }
+    },
+    {
+      "id": "book-75d2db534d017bea",
+      "resourceId": "resource-g7xvo5",
+      "title": "The Baby Turtle",
+      "number": 6,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007186594",
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/87539fb7e0012ab0",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "The Baby Turtle",
+        "isbn": "9780007186594",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/87539fb7e0012ab0",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/s11216535.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/87539fb7e0012ab0",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/s11216535.jpg",
+        "title": "The Baby Turtle",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "catalogMetadata": {
+        "sourcePublicGuid": "87539fb7e0012ab0"
+      },
+      "catalogIdentityNote": "该公开 GUID 由原书目保留，按显式同 ISBN 关系共用进度。"
+    },
+    {
+      "id": "book-ebe8c99aee484831",
+      "resourceId": "resource-g7xvo5",
+      "title": "How to Have a Party",
+      "number": 7,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007185740",
+      "externalIds": {
+        "xiaohuasheng": [
+          "762941f5bc212ab0"
+        ]
+      },
+      "appBookId": 108676,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/762941f5bc212ab0",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "How to Have a Party",
+        "isbn": "9780007185740",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/762941f5bc212ab0",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/s11240738.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/762941f5bc212ab0",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/s11240738.jpg",
+        "title": "How to Have a Party",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      }
+    },
+    {
+      "id": "book-cec91ff64289337d",
+      "resourceId": "resource-g7xvo5",
+      "title": "Lights",
+      "number": 8,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007186808",
+      "externalIds": {
+        "xiaohuasheng": [
+          "52d8bb766c39037b"
+        ]
+      },
+      "appBookId": 108688,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/52d8bb766c39037b",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Lights",
+        "isbn": "9780007186808",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/52d8bb766c39037b",
+      "cover": "https://img.xiaohuasheng.cn/1752294/Book/20251201213509.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/52d8bb766c39037b",
+        "imageUrl": "https://img.xiaohuasheng.cn/1752294/Book/20251201213509.jpg",
+        "title": "Lights",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      }
+    },
+    {
+      "id": "book-9bdab5c6b1563e2c",
+      "resourceId": "resource-g7xvo5",
+      "title": "Sam the Big, Bad Cat",
+      "number": 9,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007185726",
+      "externalIds": {
+        "xiaohuasheng": [
+          "ac31906b44ea037b"
+        ]
+      },
+      "appBookId": 108689,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/ac31906b44ea037b",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Sam the Big, Bad Cat",
+        "isbn": "9780007185726",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/ac31906b44ea037b",
+      "cover": "https://img.xiaohuasheng.cn/1/Book/20161227164953616.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/ac31906b44ea037b",
+        "imageUrl": "https://img.xiaohuasheng.cn/1/Book/20161227164953616.jpg",
+        "title": "Sam the Big, Bad Cat",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      }
+    },
+    {
+      "id": "book-b0abfd21735c0e92",
+      "resourceId": "resource-g7xvo5",
+      "title": "Rat-a-tat-tat",
+      "number": 10,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007185733",
+      "externalIds": {
+        "xiaohuasheng": [
+          "acee24a4d6c0a114"
+        ]
+      },
+      "appBookId": 108690,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/acee24a4d6c0a114",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Rat-a-tat-tat",
+        "isbn": "9780007185733",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/acee24a4d6c0a114",
+      "cover": "https://img.xiaohuasheng.cn/1/Book/20180426131231964.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/acee24a4d6c0a114",
+        "imageUrl": "https://img.xiaohuasheng.cn/1/Book/20180426131231964.jpg",
+        "title": "Rat-a-tat-tat",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      }
+    },
+    {
+      "id": "book-830321585c61f3f3",
+      "resourceId": "resource-g7xvo5",
+      "title": "Percy and the Rabbit",
+      "number": 11,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007185702",
+      "externalIds": {
+        "xiaohuasheng": [
+          "740a754aa9aaa114"
+        ]
+      },
+      "appBookId": 108691,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/740a754aa9aaa114",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Percy and the Rabbit",
+        "isbn": "9780007185702",
+        "publisher": "HarperCollins UK",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/740a754aa9aaa114",
+      "cover": "https://img.xiaohuasheng.cn/1/Book/20161227165521977.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/740a754aa9aaa114",
+        "imageUrl": "https://img.xiaohuasheng.cn/1/Book/20161227165521977.jpg",
+        "title": "Percy and the Rabbit",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      }
+    },
+    {
+      "id": "book-c526bda87587d0cf",
+      "resourceId": "resource-g7xvo5",
+      "title": "The Little Egg",
+      "number": 12,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007186778",
+      "externalIds": {
+        "xiaohuasheng": [
+          "4d5597be823ba114"
+        ]
+      },
+      "appBookId": 108692,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/4d5597be823ba114",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "The Little Egg",
+        "isbn": "9780007186778",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/4d5597be823ba114",
+      "cover": "https://img.xiaohuasheng.cn/1/Book/20161227164957132.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/4d5597be823ba114",
+        "imageUrl": "https://img.xiaohuasheng.cn/1/Book/20161227164957132.jpg",
+        "title": "The Little Egg",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      }
+    },
+    {
+      "id": "book-0ef8e2e3dc26cfea",
+      "resourceId": "resource-g7xvo5",
+      "title": "The Dancing Dog",
+      "number": 13,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007378111",
+      "externalIds": {
+        "xiaohuasheng": [
+          "222f28978960a114"
+        ]
+      },
+      "appBookId": 108693,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/222f28978960a114",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "The Dancing Dog",
+        "isbn": "9780007378111",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/222f28978960a114",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/s11104006.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/222f28978960a114",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/s11104006.jpg",
+        "title": "The Dancing Dog",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      }
+    },
+    {
+      "id": "book-32b515ed94d7b7de",
+      "resourceId": "resource-g7xvo5",
+      "title": "Dance to the Beat",
+      "number": 14,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007185764",
+      "externalIds": {
+        "xiaohuasheng": [
+          "7a6dfed6b7a0a114"
+        ]
+      },
+      "appBookId": 108694,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/7a6dfed6b7a0a114",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Dance to the Beat",
+        "isbn": "9780007185764",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/7a6dfed6b7a0a114",
+      "cover": "https://img.xiaohuasheng.cn/206261/Book/20220415233610.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/7a6dfed6b7a0a114",
+        "imageUrl": "https://img.xiaohuasheng.cn/206261/Book/20220415233610.jpg",
+        "title": "Dance to the Beat",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      }
+    },
+    {
+      "id": "book-5cb161ae9446ae45",
+      "resourceId": "resource-g7xvo5",
+      "title": "Water Bears",
+      "number": 15,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007329236",
+      "externalIds": {
+        "xiaohuasheng": [
+          "eaf42947845e3ead"
+        ]
+      },
+      "appBookId": 108695,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/eaf42947845e3ead",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Water Bears",
+        "isbn": "9780007329236",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/eaf42947845e3ead",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/s11091058.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/eaf42947845e3ead",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/s11091058.jpg",
+        "title": "Water Bears",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      }
+    },
+    {
+      "id": "book-56bfc2e02cd737a3",
+      "resourceId": "resource-g7xvo5",
+      "title": "The Wind",
+      "number": 16,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007185771",
+      "externalIds": {
+        "xiaohuasheng": [
+          "30f59d56f533ead"
+        ]
+      },
+      "appBookId": 108696,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/30f59d56f533ead",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "The Wind",
+        "isbn": "9780007185771",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/30f59d56f533ead",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/s4507687.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/30f59d56f533ead",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/s4507687.jpg",
+        "title": "The Wind",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      }
+    },
+    {
+      "id": "book-5ecd2b58af7d65b0",
+      "resourceId": "resource-g7xvo5",
+      "title": "Where is My School?",
+      "number": 17,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007185696",
+      "externalIds": {
+        "xiaohuasheng": [
+          "a1e7481f37e53ead"
+        ]
+      },
+      "appBookId": 108697,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/a1e7481f37e53ead",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Where is My School?",
+        "isbn": "9780007185696",
+        "publisher": "HarperCollins UK",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/a1e7481f37e53ead",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/s11196390.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/a1e7481f37e53ead",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/s11196390.jpg",
+        "title": "Where is My School?",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      }
+    },
+    {
+      "id": "book-bf1ab479ee393f0d",
+      "resourceId": "resource-g7xvo5",
+      "title": "Rebecca at the Funfair",
+      "number": 18,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007185757",
+      "externalIds": {
+        "xiaohuasheng": [
+          "5dd3e1ff98cb3ead"
+        ]
+      },
+      "appBookId": 108698,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/5dd3e1ff98cb3ead",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Rebecca at the Funfair",
+        "isbn": "9780007185757",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/5dd3e1ff98cb3ead",
+      "cover": "https://img.xiaohuasheng.cn/1/Book/20161227165533070.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/5dd3e1ff98cb3ead",
+        "imageUrl": "https://img.xiaohuasheng.cn/1/Book/20161227165533070.jpg",
+        "title": "Rebecca at the Funfair",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      }
+    },
+    {
+      "id": "book-077b2c3a8b548c9a",
+      "resourceId": "resource-g7xvo5",
+      "title": "Doing Nothing",
+      "number": 19,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007412938",
+      "externalIds": {
+        "xiaohuasheng": [
+          "f83c78d5ad47f77d"
+        ]
+      },
+      "appBookId": 566619,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/f83c78d5ad47f77d",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Doing Nothing",
+        "isbn": "9780007412938",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/f83c78d5ad47f77d",
+      "cover": "https://img.xiaohuasheng.cn/1752294/Book/20260110184445.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/f83c78d5ad47f77d",
+        "imageUrl": "https://img.xiaohuasheng.cn/1752294/Book/20260110184445.jpg",
+        "title": "Doing Nothing",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      }
+    },
+    {
+      "id": "book-6a56b30f7884221e",
+      "resourceId": "resource-g7xvo5",
+      "title": "Time for School",
+      "number": 20,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007512799",
+      "externalIds": {
+        "xiaohuasheng": [
+          "8b18f5f0506e996d"
+        ]
+      },
+      "appBookId": 566620,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/8b18f5f0506e996d",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Time for School",
+        "isbn": "9780007512799",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/8b18f5f0506e996d",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/20170607171801447.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/8b18f5f0506e996d",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/20170607171801447.jpg",
+        "title": "Time for School",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      }
+    },
+    {
+      "id": "book-b6755b1ce5f74eee",
+      "resourceId": "resource-g7xvo5",
+      "title": "Baby Dragon and the Animal Olympics",
+      "number": 21,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007494255",
+      "externalIds": {
+        "xiaohuasheng": [
+          "d4d7e715ad5c6dcd"
+        ]
+      },
+      "appBookId": 566621,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/d4d7e715ad5c6dcd",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Baby Dragon and the Animal Olympics",
+        "isbn": "9780007494255",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/d4d7e715ad5c6dcd",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/20170607171804994.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/d4d7e715ad5c6dcd",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/20170607171804994.jpg",
+        "title": "Baby Dragon and the Animal Olympics",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      }
+    },
+    {
+      "id": "book-70a287cfa34ac57f",
+      "resourceId": "resource-g7xvo5",
+      "title": "Discover Mars",
+      "number": 22,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007512812",
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/cee759183e37e505",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Discover Mars",
+        "isbn": "9780007512812",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/cee759183e37e505",
+      "cover": "https://img.xiaohuasheng.cn/1558600/Book/20221129092156.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/cee759183e37e505",
+        "imageUrl": "https://img.xiaohuasheng.cn/1558600/Book/20221129092156.jpg",
+        "title": "Discover Mars",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "catalogMetadata": {
+        "sourcePublicGuid": "cee759183e37e505"
+      },
+      "catalogIdentityNote": "该公开 GUID 由原书目保留，按显式同 ISBN 关系共用进度。"
+    },
+    {
+      "id": "book-a24fbc8749cd6794",
+      "resourceId": "resource-g7xvo5",
+      "title": "My Pet Worm",
+      "number": 23,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007512829",
+      "externalIds": {
+        "xiaohuasheng": [
+          "6697199d1b268675"
+        ]
+      },
+      "appBookId": 566624,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/6697199d1b268675",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "My Pet Worm",
+        "isbn": "9780007512829",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/6697199d1b268675",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/20170607171844509.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/6697199d1b268675",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/20170607171844509.jpg",
+        "title": "My Pet Worm",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      }
+    },
+    {
+      "id": "book-63cddd14a7ad5d5e",
+      "resourceId": "resource-g7xvo5",
+      "title": "Elephant's Ears",
+      "number": 24,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007538492",
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/9cdc62a4db1b54e5",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Elephant's Ears",
+        "isbn": "9780007538492",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/9cdc62a4db1b54e5",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/20170607171905868.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/9cdc62a4db1b54e5",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/20170607171905868.jpg",
+        "title": "Elephant's Ears",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "catalogMetadata": {
+        "sourcePublicGuid": "9cdc62a4db1b54e5"
+      },
+      "catalogIdentityNote": "该公开 GUID 由原书目保留，按显式同 ISBN 关系共用进度。"
+    },
+    {
+      "id": "book-80045dde48b95465",
+      "resourceId": "resource-g7xvo5",
+      "title": "The Hare and the Tortoise",
+      "number": 25,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007512805",
+      "externalIds": {
+        "xiaohuasheng": [
+          "8e913563c49c0b5d"
+        ]
+      },
+      "appBookId": 566627,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/8e913563c49c0b5d",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "The Hare and the Tortoise",
+        "isbn": "9780007512805",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/8e913563c49c0b5d",
+      "cover": "https://img.xiaohuasheng.cn/2331036/Book/20260524084911.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/8e913563c49c0b5d",
+        "imageUrl": "https://img.xiaohuasheng.cn/2331036/Book/20260524084911.jpg",
+        "title": "The Hare and the Tortoise",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      }
+    },
+    {
+      "id": "book-a2c5ebd9016b500d",
+      "resourceId": "resource-g7xvo5",
+      "title": "Bob's Secret Hideaway",
+      "number": 26,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007538508",
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/aa84ef4f228fe4d",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Bob's Secret Hideaway",
+        "isbn": "9780007538508",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/aa84ef4f228fe4d",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/20170607171940258.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/aa84ef4f228fe4d",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/20170607171940258.jpg",
+        "title": "Bob's Secret Hideaway",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "catalogMetadata": {
+        "sourcePublicGuid": "aa84ef4f228fe4d"
+      },
+      "catalogIdentityNote": "该公开 GUID 由原书目保留，按显式同 ISBN 关系共用进度。"
+    },
+    {
+      "id": "book-69c20cf1cb1c482c",
+      "resourceId": "resource-g7xvo5",
+      "title": "Rolling",
+      "number": 27,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007412921",
+      "externalIds": {
+        "xiaohuasheng": [
+          "e7e9dddbda20ec3d"
+        ]
+      },
+      "appBookId": 566630,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/e7e9dddbda20ec3d",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Rolling",
+        "isbn": "9780007412921",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/e7e9dddbda20ec3d",
+      "cover": "https://img.xiaohuasheng.cn/1752294/Book/20260112202948.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/e7e9dddbda20ec3d",
+        "imageUrl": "https://img.xiaohuasheng.cn/1752294/Book/20260112202948.jpg",
+        "title": "Rolling",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      }
+    },
+    {
+      "id": "book-7dd7bc0c26863932",
+      "resourceId": "resource-g7xvo5",
+      "title": "Night Animals",
+      "number": 28,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007412952",
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/c612329094957245",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "Night Animals",
+        "isbn": "9780007412952",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/c612329094957245",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/20170607171951305.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/c612329094957245",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/20170607171951305.jpg",
+        "title": "Night Animals",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      },
+      "catalogMetadata": {
+        "sourcePublicGuid": "c612329094957245"
+      },
+      "catalogIdentityNote": "该公开 GUID 由原书目保留，按显式同 ISBN 关系共用进度。"
+    },
+    {
+      "id": "book-29e9ee1c3dc4da8e",
+      "resourceId": "resource-g7xvo5",
+      "title": "The Helper Bird",
+      "number": 29,
+      "level": "Yellow",
+      "edition": "Collins Big Cat 原版 Readers · Yellow（小花生29本选录）",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "topics": [],
+      "topicStatus": "pending",
+      "topicBasis": "小花生套装和单册资料核对题名、ISBN和封面。",
+      "editionMatch": "reference-only",
+      "isbn": "9780007412945",
+      "externalIds": {
+        "xiaohuasheng": [
+          "13ae569e3074311b"
+        ]
+      },
+      "appBookId": 566632,
+      "externalIdentityEvidence": {
+        "provider": "小花生",
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/13ae569e3074311b",
+        "checkedAt": "2026-12-03",
+        "sourceTitle": "The Helper Bird",
+        "isbn": "9780007412945",
+        "publisher": "HarperCollins",
+        "basis": "小花生逐册ISBN及公开书目身份。",
+        "seriesGuid": "9a6c68259257ef40",
+        "seriesAppBookId": 3748925
+      },
+      "detailUrl": "https://www.xiaohuasheng.cn/book/13ae569e3074311b",
+      "cover": "https://img.xiaohuasheng.cn/Douban/Book/20170607172057087.jpg",
+      "coverSource": {
+        "sourceUrl": "https://www.xiaohuasheng.cn/book/13ae569e3074311b",
+        "imageUrl": "https://img.xiaohuasheng.cn/Douban/Book/20170607172057087.jpg",
+        "title": "The Helper Bird",
+        "provider": "小花生",
+        "kind": "individual-book",
+        "checkedAt": "2026-12-03"
+      }
     }
   ],
   "coverage": [
@@ -233749,6 +237509,247 @@
         "book-f83e1e7870bc5d93"
       ],
       "checkedAt": "2026-11-18"
+    },
+    {
+      "bookIds": [
+        "book-7624506069e15324",
+        "book-c7d130fe7c925568"
+      ],
+      "kind": "same-isbn",
+      "isbn": "9780007512706",
+      "sourceIds": [
+        "xhs-bigcat-red-20261203",
+        "collins-big-cat-red-2a-band-set-20261203"
+      ],
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "bookIds": [
+        "book-1146c72804cab241",
+        "book-4d563dd669736a2b"
+      ],
+      "kind": "same-isbn",
+      "isbn": "9780007185429",
+      "sourceIds": [
+        "xhs-bigcat-red-20261203",
+        "collins-big-cat-red-2a-band-set-20261203"
+      ],
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "bookIds": [
+        "book-f6091a8280981737",
+        "book-3a64c62ac69e1796"
+      ],
+      "kind": "same-isbn",
+      "isbn": "9780007512737",
+      "sourceIds": [
+        "xhs-bigcat-red-20261203",
+        "collins-big-cat-red-2a-band-set-20261203"
+      ],
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "bookIds": [
+        "book-aa67eb20051d11f9",
+        "book-0df716c46e779a04"
+      ],
+      "kind": "same-isbn",
+      "isbn": "9780007512744",
+      "sourceIds": [
+        "xhs-bigcat-red-20261203",
+        "collins-big-cat-red-2a-band-set-20261203"
+      ],
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "bookIds": [
+        "book-06cb18462eb8b2c9",
+        "book-44418ff80544711d"
+      ],
+      "kind": "same-isbn",
+      "isbn": "9780007185665",
+      "sourceIds": [
+        "xhs-bigcat-red-20261203",
+        "collins-big-cat-red-2b-band-set-20261203"
+      ],
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "bookIds": [
+        "book-b85b7d15388ab89f",
+        "book-0418faa583b72cf0"
+      ],
+      "kind": "same-isbn",
+      "isbn": "9780007185610",
+      "sourceIds": [
+        "xhs-bigcat-red-20261203",
+        "collins-big-cat-red-2b-band-set-20261203"
+      ],
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "bookIds": [
+        "book-6cea12eee2330fcd",
+        "book-c134afef0210fd6b"
+      ],
+      "kind": "same-isbn",
+      "isbn": "9780007412884",
+      "sourceIds": [
+        "xhs-bigcat-red-20261203",
+        "collins-big-cat-red-2b-band-set-20261203"
+      ],
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "bookIds": [
+        "book-758a8774082d38cb",
+        "book-7f11c2b341648555"
+      ],
+      "kind": "same-isbn",
+      "isbn": "9780007512751",
+      "sourceIds": [
+        "xhs-bigcat-red-20261203",
+        "collins-big-cat-red-2b-band-set-20261203"
+      ],
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "bookIds": [
+        "book-266b2c4cdf3dd864",
+        "book-c2f2660bd39220a4"
+      ],
+      "kind": "same-isbn",
+      "isbn": "9780007512768",
+      "sourceIds": [
+        "xhs-bigcat-red-20261203",
+        "collins-big-cat-red-2b-band-set-20261203"
+      ],
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "bookIds": [
+        "book-df1f48f7bb1e89f3",
+        "book-cbc4aea8ceabde30"
+      ],
+      "kind": "same-isbn",
+      "isbn": "9780007412853",
+      "sourceIds": [
+        "xhs-bigcat-red-20261203",
+        "collins-big-cat-red-2b-band-set-20261203"
+      ],
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "bookIds": [
+        "book-0bf792df9fa9ca80",
+        "book-0ab0a6e7a0c843fd"
+      ],
+      "kind": "same-isbn",
+      "isbn": "9780007185641",
+      "sourceIds": [
+        "xhs-bigcat-red-20261203",
+        "collins-big-cat-red-2b-band-set-20261203"
+      ],
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "bookIds": [
+        "book-9c5f5b11f16328e6",
+        "book-ca64d5841c16761d"
+      ],
+      "kind": "same-isbn",
+      "isbn": "9780007512775",
+      "sourceIds": [
+        "xhs-bigcat-red-20261203",
+        "collins-big-cat-red-2b-band-set-20261203"
+      ],
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "bookIds": [
+        "book-5949072deab2e4d9",
+        "book-dbc9a6fa449fbeb1"
+      ],
+      "kind": "same-isbn",
+      "isbn": "9780007512782",
+      "sourceIds": [
+        "xhs-bigcat-red-20261203",
+        "collins-big-cat-red-2b-band-set-20261203"
+      ],
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "bookIds": [
+        "book-7bf1dd5b472d3883",
+        "book-ae73f6b8f29d2f39"
+      ],
+      "kind": "same-isbn",
+      "isbn": "9780007378128",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "bookIds": [
+        "book-46f560065c02ac39",
+        "book-75d2db534d017bea"
+      ],
+      "kind": "same-isbn",
+      "isbn": "9780007186594",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "bookIds": [
+        "book-68121ec6d8022531",
+        "book-70a287cfa34ac57f"
+      ],
+      "kind": "same-isbn",
+      "isbn": "9780007512812",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "bookIds": [
+        "book-7684a933b0c7750c",
+        "book-63cddd14a7ad5d5e"
+      ],
+      "kind": "same-isbn",
+      "isbn": "9780007538492",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "bookIds": [
+        "book-afaf9cccad9cb58b",
+        "book-a2c5ebd9016b500d"
+      ],
+      "kind": "same-isbn",
+      "isbn": "9780007538508",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "checkedAt": "2026-12-03"
+    },
+    {
+      "bookIds": [
+        "book-b26f853c235d3186",
+        "book-7dd7bc0c26863932"
+      ],
+      "kind": "same-isbn",
+      "isbn": "9780007412952",
+      "sourceIds": [
+        "xhs-bigcat-yellow-20261203"
+      ],
+      "checkedAt": "2026-12-03"
     }
   ]
 }

@@ -182,7 +182,10 @@ function seriesCount(data,resource,model,volumes,filters={}){
   const levels=level=>model.getMaterialLevels({resource,materials:[{level}]}).map(x=>x.id);
   const parts=new Map(),covered=new Set(),selectionByAppearance=new Map();
   if(narrowed)for(const selection of filters.selections||[])for(const a of appearances){
-    if(a.routeId===selection.routeId&&a.stageId===selection.stageId)selectionByAppearance.set(a,selection);
+    if(a.routeId===selection.routeId&&a.stageId===selection.stageId){
+      const previous=selectionByAppearance.get(a);
+      selectionByAppearance.set(a,previous?{parts:[...previous.parts,...selection.parts]}:selection);
+    }
   }
   const scopes=entry?.scopes||[];
   for(const scope of scopes){
