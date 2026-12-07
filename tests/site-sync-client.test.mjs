@@ -362,3 +362,20 @@ test('网络或身份响应异常保留缓存，不误报过期；重试共用�
   assert.equal(anonymous.client.getSessionState().sessionStatus, 'signed-out');
   assert.equal(anonymous.client.getSessionState().canLogin, true);
 });
+
+test('视力入口兼容已有本机缓存，暂时核验失败仍可见，过期则移除', async () => {
+  const key = 'xiaoya-cloud-session-v2:https://sync.example.test', token = 'k'.repeat(43);
+  const cached = { loggedIn: false, localTokens: [[key, token]] };
+  const offline = harness({ ...cached, sessionResponses: [() => { throw new Error('offline'); }] });
+  await offline.client.ready;
+  assert.equal(offline.client.getSessionState().authenticated, false);
+  assert.equal(offline.client.canSeeVision(), true);
+  await assert.rejects(offline.client.visionPhoto('vision-test', null, {}), /本人 GitHub/);
+  const expired = harness({ ...cached, expired: true }); await expired.client.ready;
+  assert.equal(expired.client.canSeeVision(), false);
+  assert.equal(expired.persistent.has(key), false);
+  const visitor = harness({ loggedIn: false }); await visitor.client.ready;
+  assert.equal(visitor.client.canSeeVision(), false);
+  const owner = harness(); await owner.client.ready;
+  assert.equal(owner.client.canSeeVision(), true);
+});

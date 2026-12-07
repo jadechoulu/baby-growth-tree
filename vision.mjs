@@ -1,9 +1,10 @@
-import { emptyVision, EYES, METHODS, METRICS, KNOWLEDGE, TEMPLATE_IMAGES, SOURCE_SITES, NHC_URL, RESEARCH_URL, visits, points, references, referenceWindow, referenceNote, referenceSources, metricInputNote, comparison, ageYears, equivalentSphere, acuityDecimal, acuityLabel, signed } from './lib/vision-model.mjs?v=20261117-source-picker';
+import { emptyVision, EYES, METHODS, METRICS, SEXES, AGENTS, BIOMETRY, axialRatio, checkInsights, KNOWLEDGE, TEMPLATE_IMAGES, SOURCE_SITES, NHC_URL, RESEARCH_URL, visits, points, references, referenceWindow, referenceNote, referenceSources, metricInputNote, comparison, ageYears, equivalentSphere, acuityDecimal, acuityLabel, signed } from './lib/vision-model.mjs?v=20261207-vision';
 import { localDateString } from './lib/model.mjs';
 
 const M = window.XiaoyaSyncModel;
 const profile = window.XiaoyaBabyProfile.createClient();
 const state = { view: new URLSearchParams(location.hash.slice(1)).get('view') === 'chart' ? 'chart' : 'table', metric: 'se', sex: 'none', range: 'young', eye: 'both', notation: 'decimal', reference: true, referenceSources: {}, date: '' };
+let accessRevision = 0;
 let store, sync, shell, snapshot = null, writing = false, dialog = null, errorMessage = '', notice = '';
 const n = (tag, cls = '', text) => { const el = document.createElement(tag); el.className = cls; if (text !== undefined) el.textContent = text; return el; };
 const button = (label, action, cls = 'vision-button') => { const el = n('button', cls, label); el.type = 'button'; el.addEventListener('click', action); return el; };
@@ -21,6 +22,7 @@ function navigate(id) {
   state.view = id; render();
 }
 function render() {
+  if (!sync?.canSeeVision()) return;
   const focusLabel = document.activeElement?.getAttribute('aria-label');
   if (!shell) { shell = window.XiaoyaSite.createShell({ sectionId: 'growth', siteRoot: './', onNavigate: navigate }); document.querySelector('#app').replaceChildren(shell.element); }
   shell.update({ title: '视力档案', activeId: state.view, navigation: [
@@ -37,18 +39,68 @@ function render() {
   const status = n('p', 'vision-notice', errorMessage || notice); status.setAttribute('role', 'status'); status.dataset.error = Boolean(errorMessage); status.hidden = !status.textContent; main.append(status);
   const summary = n('div', 'vision-summary'); summary.append(summaryItem('检查记录', `${all.length} 次`), summaryItem('最近检查', latest?.date || '尚未记录'));
   main.append(summary);
+  if (latest) {
+    const hints = checkInsights(latest, snapshot, profile.get().birthDate);
+    if (hints.length) main.append(visitHints(hints, '最近检查怎么看'));
+  } else main.append(n('p', 'vision-help', '左右眼分别记录。判断远视储备优先看散瞳验光，眼轴和角膜曲率用于观察发育变化。'));
   const toolbar = n('div', 'vision-toolbar'), switcher = n('div', 'vision-view-switch'); switcher.setAttribute('role', 'group'); switcher.setAttribute('aria-label', '记录展示方式');
   for (const [key, label] of [['table', '记录表'], ['chart', '趋势图']]) { const b = button(label, () => { state.view = key; render(); }); b.setAttribute('aria-pressed', state.view === key); switcher.append(b); }
   toolbar.append(switcher);
   toolbar.append(icon('source', '导入导出与已删除记录', openBackup), icon('info', '视力指标与参考说明', openKnowledge));
   main.append(toolbar);
   if (state.view === 'table') main.append(recordTable()); else main.append(chartView());
-  const footer = n('p', 'vision-help', '检查数据保存在独立视力档案中；设置内连接私人同步后可跨设备保存。参考资料可随时查看，不自动生成检查或诊断。'); main.append(footer);
+  const footer = n('p', 'vision-help', '设置内连接视力记录同步后，可在其他设备查看检查和报告图片。'); main.append(footer);
   shell.content.replaceChildren(main);
   history.replaceState(null, '', '#view=' + state.view);
   if (focusLabel) [...main.querySelectorAll('[aria-label]')].find(el => el.getAttribute('aria-label') === focusLabel)?.focus({ preventScroll: true });
 }
 function summaryItem(label, value, extra = '') { const el = n('div'); el.append(n('span', '', label), n('strong', '', value)); if (extra) el.append(n('small', '', extra)); return el; }
+function visitHints(hints, title) {
+  const block = n('section', 'vision-insights'), list = n('ul');
+  block.append(n('strong', '', title), list);
+  for (const hint of hints) list.append(n('li', '', hint));
+  return block;
+}
+
+function openVisitDetails(visit) {
+  const opened = modal('检查详情 · ' + visit.date);
+  if (!opened) return;
+  const { body, el } = opened;
+  const hints = checkInsights(visit, snapshot, profile.get().birthDate);
+  if (hints.length) body.append(visitHints(hints, '这次检查怎么看'));
+  const context = [METHODS[visit.cycloplegia], AGENTS[visit.cycloplegicAgent], SEXES[visit.sex], visit.device].filter(Boolean).join(' · ');
+  body.append(n('p', '', context));
+  for (const [eye, label] of EYES) {
+    const data = visit[eye], values = BIOMETRY.filter(([key]) => Number.isFinite(data[key])).map(([key, name]) => name + ' ' + data[key]);
+    if (axialRatio(data) !== null) values.push('轴率比 ' + axialRatio(data).toFixed(2));
+    if (values.length) body.append(n('p', '', label + ' · ' + values.join(' · ')));
+  }
+  if (EYES.some(([eye]) => Number.isFinite(visit[eye].lensThickness) || Number.isFinite(visit[eye].lensPower))) {
+    body.append(n('p', 'vision-help', '晶状体也影响眼睛聚焦。厚度和屈光力可以随发育变化，可带上历次报告请医生对照。'));
+  }
+  if (!visit.photos?.length) return;
+  const gallery = n('div', 'vision-photo-gallery');
+  body.append(n('h3', '', '检查报告'), gallery);
+  const urls = [];
+  el.addEventListener('close', () => urls.forEach(url => URL.revokeObjectURL(url)), { once: true });
+  for (const [index, photo] of visit.photos.entries()) {
+    const open = button('查看第 ' + (index + 1) + ' 张', async () => {
+      open.disabled = true;
+      try {
+        const image = await sync.visionPhoto(visit.id, photo);
+        if (!el.open || !sync.canSeeVision()) return;
+        const url = URL.createObjectURL(image); urls.push(url);
+        const picture = n('img'); picture.alt = '第 ' + (index + 1) + ' 张检查报告'; picture.src = url;
+        const full = link('', url); full.setAttribute('aria-label', picture.alt + '，查看原图'); full.append(picture);
+        open.replaceWith(full);
+      } catch (error) { open.title = error.message; open.textContent = '第 ' + (index + 1) + ' 张未打开，点此重试'; status.textContent = error.message; open.disabled = false; }
+    });
+    gallery.append(open);
+  }
+  const status = n('p', 'vision-help');
+  status.setAttribute('role', 'status'); body.append(status);
+}
+
 function recordTable() {
   const section = n('section', 'vision-panel'); section.setAttribute('aria-label', '视力检查记录表');
   const bar = n('div', 'vision-panel-bar'); bar.append(n('h2', '', '每一次检查，都留在这里'), picker('视力显示记录法', [['decimal', '小数记录法'], ['logarithmic', '五分记录法']], state.notation, value => { state.notation = value; render(); })); section.append(bar);
@@ -60,7 +112,7 @@ function recordTable() {
   const scroll = n('div', 'vision-table-scroll'); scroll.tabIndex = 0; scroll.setAttribute('role', 'region'); scroll.setAttribute('aria-label', '检查明细，可横向滚动查看左右眼全部指标');
   const table = n('table', 'vision-table'); table.append(n('caption', 'vision-sr-only', '左右眼检查数据；屈光度单位D，眼轴单位mm，空白显示为未测。'));
   const head = n('thead'), header = n('tr');
-  for (const text of ['检查日期／年龄', '眼别', '裸眼视力', '戴镜视力', '球镜 S / D', '柱镜 C / D', '轴位 / °', '等效球镜 / D', '眼轴 / mm', '检查信息']) { const th = n('th', '', text); th.scope = 'col'; header.append(th); } head.append(header); table.append(head);
+  for (const text of ['检查日期／年龄', '眼别', '裸眼视力', '戴镜视力', '球镜 S / D', '柱镜 C / D', '轴位 / °', '等效球镜 / D', '眼轴 / mm', '轴率比', '检查信息']) { const th = n('th', '', text); th.scope = 'col'; header.append(th); } head.append(header); table.append(head);
   const body = n('tbody');
   for (const visit of items) for (const [index, [eye, label]] of EYES.entries()) {
     const row = n('tr'); row.dataset.eye = eye;
@@ -72,11 +124,11 @@ function recordTable() {
         remove.disabled = true;
         await removeVisit(visit.id); render();
       }, 'vision-record-delete'); remove.setAttribute('aria-label', '删除检查 ' + visit.date); remove.disabled = writing;
-      actions.append(edit, remove); cell.append(n('strong', 'vision-record-date', visit.date), n('small', '', age === null ? '年龄未设置' : `${age.toFixed(2)}岁`), actions); row.append(cell);
+      actions.append(edit, remove, button(visit.photos?.length ? '详情 · ' + visit.photos.length + ' 图' : '详情', () => openVisitDetails(visit), 'vision-date-link')); cell.append(n('strong', 'vision-record-date', visit.date), n('small', '', age === null ? '年龄未设置' : `${age.toFixed(2)}岁`), actions); row.append(cell);
     }
     row.append(n('th', 'vision-eye', label));
     const data = visit[eye];
-    for (const value of [acuityLabel(data.acuity, state.notation), acuityLabel(data.correctedAcuity, state.notation), signed(data.sphere), signed(data.cylinder), data.axis ?? '—', signed(equivalentSphere(data)), Number.isFinite(data.axialLength) ? data.axialLength.toFixed(2) : '—']) row.append(n('td', '', value));
+    for (const value of [acuityLabel(data.acuity, state.notation), acuityLabel(data.correctedAcuity, state.notation), signed(data.sphere), signed(data.cylinder), data.axis ?? '—', signed(equivalentSphere(data)), Number.isFinite(data.axialLength) ? data.axialLength.toFixed(2) : '—', axialRatio(data)?.toFixed(2) ?? '—']) row.append(n('td', '', value));
     if (!index) { const cell = n('td', 'vision-table-meta'); cell.rowSpan = 2; cell.append(n('span', '', METHODS[visit.cycloplegia]), n('small', '', visit.institution || '机构未填')); if (visit.correction) cell.append(n('small', '', visit.correction)); if (visit.note) cell.append(n('small', '', visit.note)); row.append(cell); }
     body.append(row);
   }
@@ -93,12 +145,12 @@ function chartView() {
   controls.append(picker('趋势指标', Object.entries(METRICS).map(([key, item]) => [key, (key === 'se' ? '远视储备' : item.label) + ' · ' + item.unit]), state.metric, value => { state.metric = value; render(); }),
     ...(!METRICS[state.metric].referenceOnly ? [picker('显示眼别', [['both', '双眼'], ...EYES], state.eye, value => { state.eye = value; render(); })] : []),
     picker('年龄范围', [['all', '全部年龄'], ['young', '0～6岁'], ['school', '6～15岁']], state.range, value => { state.range = value; render(); }));
-  if (state.metric === 'axialLength') controls.append(picker('眼轴参考人群', [['none', '选择参考人群'], ['female', '中国女孩 · 6～15岁'], ['male', '中国男孩 · 6～15岁']], state.sex, value => { state.sex = value; render(); }));
+  if (['axialLength', 'axialRatio'].includes(state.metric)) controls.append(picker('生物测量参考人群', [['none', '选择参考人群'], ['female', '中国女孩 · 4～18岁'], ['male', '中国男孩 · 4～18岁']], state.sex, value => { state.sex = value; render(); }));
   const refLabel = n('label', 'vision-check-label'), ref = n('input'); ref.type = 'checkbox'; ref.checked = state.reference; ref.addEventListener('change', () => { state.reference = ref.checked; render(); }); refLabel.append(ref, document.createTextNode('参考')); section.append(controls);
   const add = button('＋', () => editVisit(), 'icon-button vision-chart-add'); add.disabled = writing; add.title = '新增检查'; add.setAttribute('aria-label', '新增检查');
   controls.append(add); section.append(n('p', 'vision-help vision-input-note', metricInputNote(state.metric)));
   const metric = METRICS[state.metric], all = points(snapshot, profile.get().birthDate, state.metric).filter(p => state.eye === 'both' || state.eye === p.eye);
-  const bounds = state.range === 'young' ? [0, 6] : state.range === 'school' ? [6, 15] : [Math.min(0, ...all.map(p => Math.floor(p.age))), Math.max(16, ...all.map(p => Math.ceil(p.age)))];
+  const bounds = state.range === 'young' ? [0, 6] : state.range === 'school' ? [6, 15] : [Math.min(0, ...all.map(p => Math.floor(p.age))), Math.max(18, ...all.map(p => Math.ceil(p.age)))];
   const visible = all.filter(p => p.age >= bounds[0] && p.age <= bounds[1]);
   const sourceOptions = referenceSources(state.metric, state.sex);
   const selectedSources = sourceOptions.length ? (state.referenceSources[state.metric] ||= [sourceOptions[0].source]) : [];
@@ -191,11 +243,17 @@ function chartView() {
     const hit = document.createElementNS(svg.namespaceURI, 'circle'); hit.setAttribute('cx', x(age)); hit.setAttribute('cy', y(value)); hit.setAttribute('r', 12); hit.setAttribute('class', 'vision-point-hit'); group.append(dot, hit);
     activate(group, `${reference.label}，${reference.ageLabel || ageLabel(age)}，${value} ${metric.unit}，查看参考点`, trigger => showReference(reference, age, value, trigger));
   }
-  for (const [eye] of EYES) for (const method of Object.keys(METHODS)) {
-    const series = visible.filter(p => p.eye === eye && p.method === method);
-    // 不连接不同散瞳条件；缺测点不补0，也不把参考年龄范围外推。
-    if (method !== 'unknown' && series.length > 1) create('polyline', { points: series.map(p => `${x(p.age)},${y(p.value)}`).join(' '), class: `vision-data-line eye-${eye}`, 'stroke-dasharray': method === 'yes' ? '' : '5 5' });
-    for (const p of series) {
+  for (const [eye] of EYES) {
+    const eyePoints = visible.filter(p => p.eye === eye);
+    for (const group of new Set(eyePoints.map(p => p.group))) {
+      const series = eyePoints.filter(p => p.group === group);
+      if (group !== 'unknown' && series.length > 1) create('polyline', {
+        points: series.map(p => `${x(p.age)},${y(p.value)}`).join(' '), class: `vision-data-line eye-${eye}`,
+        'stroke-dasharray': group === 'no' ? '5 5' : '',
+      });
+    }
+    for (const p of eyePoints) {
+      const method = p.method;
       const attrs = eye === 'right' ? { cx: x(p.age), cy: y(p.value), r: 5.5 } : { x: x(p.age) - 5, y: y(p.value) - 5, width: 10, height: 10, rx: 1 };
       const group = create('g', { class: 'vision-personal-point' });
       const dot = create(eye === 'right' ? 'circle' : 'rect', { ...attrs, class: `vision-data-dot eye-${eye}` });
@@ -205,7 +263,7 @@ function chartView() {
         for (const [key, label] of EYES) { const eye = visit[key]; content.push(n('p', '', `${label} · 裸眼 ${acuityLabel(eye.acuity)} · 戴镜 ${acuityLabel(eye.correctedAcuity)} · 球镜 ${signed(eye.sphere)} D · 柱镜 ${signed(eye.cylinder)} D · 轴位 ${eye.axis ?? '—'}° · 等效球镜 ${signed(equivalentSphere(eye))} D · 眼轴 ${Number.isFinite(eye.axialLength) ? eye.axialLength.toFixed(2) : '—'} mm`)); }
         if (visit.institution) content.push(n('p', '', visit.institution));
         if (visit.note) content.push(n('p', '', visit.note));
-        content.push(button('编辑这次检查', () => editVisit(p.id)));
+        content.push(button('解读与报告图片', () => openVisitDetails(visit)), button('编辑这次检查', () => editVisit(p.id)));
         showDetail(`${p.date} · ${eye === 'right' ? '右眼' : '左眼'} ${metric.label} ${signed(p.value)} ${metric.unit}`, content, trigger);
       });
     }
@@ -225,7 +283,7 @@ function chartView() {
   section.append(changes);
   section.append(n('p', 'vision-help', referenceNote(state.metric)));
   if (state.reference && !selectedSources.length) section.append(n('p', 'vision-help', '未选参考资料，仅显示个人检查。'));
-  if (state.reference && selectedSources.length && !activeRefs.length) section.append(n('p', 'vision-help', state.metric === 'axialLength' && state.sex === 'none' ? '请选择眼轴参考人群；已核定的参考数据从6岁开始。' : '当前年龄范围没有适用的参考线，不向范围外延伸。'));
+  if (state.reference && selectedSources.length && !activeRefs.length) section.append(n('p', 'vision-help', ['axialLength', 'axialRatio'].includes(state.metric) && state.sex === 'none' ? '请选择参考人群。中国儿童研究参考值从4岁开始。' : '当前年龄范围没有适用的参考线，不向范围外延伸。'));
   const referenceList = n('div', 'vision-reference-summary');
   for (const reference of activeRefs) {
     const values = referenceWindow(reference, bounds);
@@ -244,7 +302,7 @@ function chartView() {
 function modal(title) {
   if (dialog) return null;
   const previousFocus = document.activeElement, el = n('dialog', 'vision-dialog'), head = n('header'), body = n('div', 'vision-dialog-body'); el.setAttribute('aria-label', title);
-  const close = () => { if (el.isDirty?.() && !confirm('内容尚未保存，放弃这次编辑吗？')) return; el.finish(); };
+  const close = () => { if (writing) return; if (el.isDirty?.() && !confirm('内容尚未保存，放弃这次编辑吗？')) return; el.finish(); };
   head.append(n('h2', '', title), icon('close', '关闭弹窗', close)); el.append(head, body); document.body.append(el); dialog = el;
   const before = event => { if (el.isDirty?.()) { event.preventDefault(); event.returnValue = ''; } };
   window.addEventListener('beforeunload', before);
@@ -254,7 +312,7 @@ function modal(title) {
   document.body.classList.add('vision-modal-open'); el.showModal(); return { el, body };
 }
 async function persist(next, base) {
-  if (writing) return false;
+  if (writing || !sync?.canSeeVision()) return false;
   writing = true;
   try { snapshot = await store.apply(M.normalize('vision', next), base); errorMessage = ''; notice = '已保存到本机；云端确认请查看设置内同步状态。'; void sync.changed('vision').catch(() => { notice = '已保存到本机，云端同步待重试。'; if (!dialog) render(); }); return true; }
   catch (error) { errorMessage = error.code === 'MERGE_CONFLICT' ? '另一页面修改了同一检查，尚未覆盖。请保留内容，重新打开核对后保存。' : error.message; return false; }
@@ -268,18 +326,26 @@ async function removeVisit(id, base = structuredClone(snapshot)) {
 }
 function editVisit(id) {
   const opened = modal(id ? '编辑视力检查' : '记录一次视力检查'); if (!opened) return;
+  const visitId = id || 'vision-' + crypto.randomUUID();
   const { el, body } = opened, base = structuredClone(snapshot), original = snapshot?.records[id] || { date: state.view === 'table' && state.date ? state.date : localDateString(), cycloplegia: 'no', chart: 'decimal', right: {}, left: {} }, fields = {};
   const form = n('form', 'vision-form');
   const addField = (parent, label, key, type = 'text', value = '', attrs = {}) => { const wrap = n('label', '', label), input = n('input'); input.type = type; input.name = key; input.setAttribute('aria-label', label); input.value = value; for (const [name, val] of Object.entries(attrs)) input.setAttribute(name, val); wrap.append(input); parent.append(wrap); fields[key] = input; return input; };
   const top = n('div', 'vision-form-grid');
   addField(top, '检查日期', 'date', 'date', original.date, { required: '', max: localDateString(), ...(profile.get().birthDate ? { min: profile.get().birthDate } : {}) });
   const methodLabel = n('label', '', '散瞳验光'), method = picker('散瞳验光', Object.entries(METHODS), original.cycloplegia, () => {}); method.name = 'cycloplegia'; methodLabel.append(method); top.append(methodLabel); fields.cycloplegia = method;
+  const agentLabel = n('label', '', '散瞳药物'), agent = picker('散瞳药物', [['', '未注明／其他'], ...Object.entries(AGENTS)], original.cycloplegicAgent || '', () => {});
+  agentLabel.append(agent); top.append(agentLabel); fields.agent = agent;
+  const updateAgent = () => { agentLabel.hidden = method.value !== 'yes'; };
+  method.addEventListener('change', updateAgent); updateAgent();
+  const sexLabel = n('label', '', '性别（同龄参考）'), sex = picker('性别（同龄参考）', [['', '未填写'], ...Object.entries(SEXES)], original.sex || visits(snapshot).find(item => item.sex)?.sex || '', () => {});
+  sexLabel.append(sex); top.append(sexLabel); fields.sex = sex;
+  addField(top, '检查仪器（选填）', 'device', 'text', original.device || '', { maxlength: 120 });
   const notationLabel = n('label', '', '报告视力记录法'), notation = picker('报告视力记录法', [['decimal', '小数（如0.8、1.0）'], ['logarithmic', '五分（如4.9、5.0）']], original.chart, () => {}); notation.name = 'chart'; notationLabel.append(notation); top.append(notationLabel); fields.chart = notation;
   addField(top, '检查机构（选填）', 'institution', 'text', original.institution || '', { maxlength: 120 }); form.append(top, n('p', 'vision-help', '宝宝生日自动读取全局资料，无需重复填写。儿保报告有哪项就填哪项：视力填“裸眼视力”；屈光筛查单的S／SPH填球镜，C／CYL填散光柱镜，A／AXIS填轴位。仅写“正常／异常”或检查未提供数值时，可记在检查备注，不要填0代替。红光反射、眼位、追视等儿保项目也可在备注中照录。本次默认未散瞳，可按实际修改；未散瞳筛查不能直接按散瞳远视储备下限判断。近视100度填−1.00D，远视100度填+1.00D；视力与度数不能换算。'));
   const eyes = n('div', 'vision-eye-fields');
   for (const [eye, label] of EYES) {
     const group = n('fieldset'); group.append(n('legend', '', label)); const grid = n('div', 'vision-form-grid');
-    for (const [key, title, min, max, step] of [['acuity', '裸眼视力', .01, 3, 'any'], ['correctedAcuity', '戴镜视力', .01, 3, 'any'], ['sphere', '近视／远视 · 球镜 S / D', -40, 40, 'any'], ['cylinder', '散光 · 柱镜 C / D', -20, 20, 'any'], ['axis', '轴位 / °', 0, 180, 1], ['axialLength', '眼轴 / mm', 10, 40, 'any']]) {
+    for (const [key, title, min, max, step] of [['acuity', '裸眼视力', .01, 3, 'any'], ['correctedAcuity', '戴镜视力', .01, 3, 'any'], ['sphere', '近视／远视 · 球镜 S / D', -40, 40, 'any'], ['cylinder', '散光 · 柱镜 C / D', -20, 20, 'any'], ['axis', '轴位 / °', 0, 180, 1], ['axialLength', '眼轴 / mm', 10, 40, 'any'], ...BIOMETRY.map(field => [...field, 'any'])]) {
       const raw = original[eye][key], value = ['acuity', 'correctedAcuity'].includes(key) && Number.isFinite(raw) && original.chart === 'logarithmic' ? 5 + Math.log10(raw) : raw ?? '';
       addField(grid, label + ' · ' + title, eye + '.' + key, 'number', value, { min, max, step });
     }
@@ -294,24 +360,83 @@ function editVisit(id) {
   const bottom = n('div', 'vision-form-grid'); addField(bottom, '矫正方式／戴镜情况（选填）', 'correction', 'text', original.correction || '', { maxlength: 120 });
   form.append(bottom);
   const noteLabel = n('label', '', '检查备注（选填）'), note = n('textarea'); note.setAttribute('aria-label', '检查备注（选填）'); note.rows = 3; note.maxLength = 2000; note.value = original.note || ''; fields.note = note; noteLabel.append(note); form.append(noteLabel);
+  const attachments = (original.photos || []).map(photo => ({ photo }));
+  const files = n('input'); files.type = 'file'; files.multiple = true; files.accept = '.jpg,.jpeg,.png,.webp';
+  files.setAttribute('aria-label', '选择检查报告图片');
+  const report = n('fieldset', 'vision-report-fields'), fileList = n('ul'), uploadStatus = n('p', 'vision-help');
+  uploadStatus.setAttribute('role', 'status');
+  report.append(n('legend', '', '检查报告图片'), files, n('small', '', '可多选或分次添加，最多 12 张。支持 JPEG、PNG、WebP，每张不超过 3 MiB。保存时上传到私人数据仓。'), fileList, uploadStatus);
+  form.append(report);
+  const renderFiles = () => {
+    files.disabled = !sync.getSessionState().authenticated || writing;
+    fileList.replaceChildren(...attachments.map((item, index) => {
+      const row = n('li'); const remove = button('移除', () => { if (!writing) { attachments.splice(index, 1); renderFiles(); } });
+      remove.disabled = writing;
+      row.append(n('span', '', item.file?.name || '报告图片 ' + (index + 1)), remove); return row;
+    }));
+  };
+  const unsubscribe = sync.subscribe(area => {
+    if (area !== 'auth') return;
+    if (sync.getSessionState().authenticated) uploadStatus.textContent = '';
+    renderFiles();
+  });
+  el.addEventListener('close', unsubscribe, { once: true });
+  files.addEventListener('change', () => {
+    const selected = [...files.files]; files.value = '';
+    if (attachments.length + selected.length > 12) { uploadStatus.textContent = '最多保留 12 张报告图片。'; return; }
+    if (selected.some(file => !/\.(jpe?g|png|webp)$/i.test(file.name) || file.size > 3 * 1024 * 1024 || !file.size)) {
+      uploadStatus.textContent = '请选择 3 MiB 以内的 JPEG、PNG 或 WebP 图片。'; return;
+    }
+    attachments.push(...selected.map(file => ({ file }))); uploadStatus.textContent = ''; renderFiles();
+  });
+  if (!sync.getSessionState().authenticated) uploadStatus.textContent = '登录本人 GitHub 后可以上传图片。';
+  renderFiles();
   const error = n('p', 'vision-form-error'); error.setAttribute('role', 'alert'); const actions = n('div', 'vision-form-actions'), save = n('button', 'vision-primary', '保存检查'); save.type = 'submit';
   if (id) actions.append(button('移入已删除', async () => { if (await removeVisit(id, base)) { el.finish(); render(); } else error.textContent = errorMessage; }, 'vision-delete'));
   actions.append(save); form.append(error, actions); body.append(form);
   const initialFields = Object.fromEntries(Object.entries(fields).map(([key, field]) => [key, field.value]));
-  const serialized = () => JSON.stringify(Object.fromEntries(Object.entries(fields).map(([key, field]) => [key, field.value]))), initial = serialized(); el.isDirty = () => serialized() !== initial;
+  const serialized = () => JSON.stringify(Object.fromEntries(Object.entries(fields).map(([key, field]) => [key, field.value]))), initial = serialized(); el.isDirty = () => serialized() !== initial || attachments.some(item => item.file) || attachments.length !== (original.photos?.length || 0);
   form.addEventListener('submit', async event => {
     event.preventDefault(); if (!form.reportValidity() || writing) return;
     const visit = { date: fields.date.value, cycloplegia: method.value, chart: notation.value, right: {}, left: {} };
-    for (const key of ['institution', 'correction', 'note']) if (fields[key].value.trim()) visit[key] = fields[key].value.trim();
-    for (const [eye] of EYES) for (const key of ['acuity', 'correctedAcuity', 'sphere', 'cylinder', 'axis', 'axialLength']) {
+    for (const key of ['institution', 'correction', 'note', 'device']) if (fields[key].value.trim()) visit[key] = fields[key].value.trim();
+    if (method.value === 'yes' && agent.value) visit.cycloplegicAgent = agent.value;
+    if (sex.value) visit.sex = sex.value;
+    for (const [eye] of EYES) for (const key of ['acuity', 'correctedAcuity', 'sphere', 'cylinder', 'axis', 'axialLength', ...BIOMETRY.map(([field]) => field)]) {
       const field = eye + '.' + key, value = fields[field].value;
       if (value !== '') visit[eye][key] = ['acuity', 'correctedAcuity'].includes(key)
         ? notation.value === original.chart && value === initialFields[field] ? original[eye][key] : acuityDecimal(Number(value), notation.value)
         : Number(value);
     }
-    const next = structuredClone(base || emptyVision()); next.records[id || 'vision-' + crypto.randomUUID()] = visit;
-    save.disabled = true;
-    if (await persist(next, base)) { el.finish(); render(); } else { error.textContent = errorMessage; save.disabled = false; }
+    const next = structuredClone(base || emptyVision()); next.records[visitId] = visit;
+    if (!sync.canSeeVision()) return;
+    if (!attachments.length && !Object.keys(visit.right).length && !Object.keys(visit.left).length && !visit.note) {
+      error.textContent = '请填写检查数值、备注或添加报告图片。';
+      return;
+    }
+    save.disabled = true; error.textContent = '';
+    writing = true; renderFiles();
+    try {
+      const pending = attachments.filter(item => !item.photo);
+      for (const [index, item] of pending.entries()) {
+        uploadStatus.textContent = '正在上传第 ' + (index + 1) + ' / ' + pending.length + ' 张图片…';
+        const extension = item.file.name.split('.').at(-1).toLowerCase().replace('jpeg', 'jpg');
+        const imageType = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }[extension];
+        const bytes = new Uint8Array(await item.file.arrayBuffer());
+        let binary = '';
+        for (let offset = 0; offset < bytes.length; offset += 8192) binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192));
+        const result = await sync.visionPhoto(visitId, null, { extension, type: item.file.type || imageType, content: btoa(binary) });
+        item.photo = result.photo;
+      }
+      if (attachments.length) visit.photos = attachments.map(item => item.photo);
+    } catch (failure) {
+      error.textContent = failure.message;
+      uploadStatus.textContent = '请重试保存，已上传的图片会继续使用。';
+      return;
+    } finally { writing = false; save.disabled = false; renderFiles(); }
+    if (!el.open || !sync.canSeeVision()) return;
+    if (await persist(next, base)) { el.finish(); render(); }
+    else { error.textContent = errorMessage; uploadStatus.textContent = ''; }
   });
 }
 function openKnowledge() {
@@ -366,12 +491,39 @@ function openProfile() {
   el.isDirty = () => name.value !== base.name;
   form.addEventListener('submit', async event => { event.preventDefault(); try { await profile.save({ ...base, name: name.value.trim() }, base); void sync.changed('profile'); el.finish(); render(); } catch (failure) { error.textContent = failure.message; } });
 }
-async function refresh() { if (writing || dialog) return; try { const next = await store.read(); if (!M.equal(next, snapshot)) { snapshot = next; render(); } } catch (error) { errorMessage = error.message; render(); } }
+async function refresh(force = false) {
+  if (!store || !sync.canSeeVision() || writing || dialog) return;
+  const revision = accessRevision;
+  try {
+    const next = await store.read();
+    if (revision !== accessRevision || !sync.canSeeVision()) return;
+    if (force === true || !M.equal(next, snapshot)) {
+      snapshot = next;
+      if (state.sex === 'none') state.sex = visits(snapshot).find(item => item.sex)?.sex || 'none';
+      render();
+    }
+  } catch (error) { if (revision === accessRevision) { errorMessage = error.message; render(); } }
+}
+function updateAccess() {
+  if (sync.canSeeVision()) { void refresh(!shell); return; }
+  accessRevision++;
+  dialog?.finish(); shell = null; snapshot = null; errorMessage = ''; notice = '';
+  const locked = n('main', 'vision-loading');
+  locked.append(n('h1', '', '请登录本人 GitHub'), sync.createButton(), link('返回成长', './index.html?area=growth'));
+  document.querySelector('#app').replaceChildren(locked);
+}
 async function start() {
   try {
-    await profile.init(); store = window.XiaoyaSyncAdapters.createAdapters({ indexedDB, localStorage, profileClient: profile }).vision; snapshot = await store.read();
-    sync = window.XiaoyaSync.createClient({ siteRoot: './', profileClient: profile }); sync.subscribe(area => { if (area === 'vision') void refresh(); }); profile.subscribe(() => { if (sync && !dialog) render(); });
-    render(); window.addEventListener('focus', refresh); document.addEventListener('visibilitychange', () => { if (!document.hidden) void refresh(); });
+    await profile.init();
+    sync = window.XiaoyaSync.createClient({ siteRoot: './', profileClient: profile });
+    store = window.XiaoyaSyncAdapters.createAdapters({ indexedDB, localStorage, profileClient: profile }).vision;
+    sync.subscribe(area => {
+      if (area === 'auth') updateAccess();
+      if (area === 'vision') void refresh();
+    });
+    profile.subscribe(() => { if (!dialog && shell) render(); });
+    await sync.ready;
+    updateAccess(); window.addEventListener('focus', refresh); document.addEventListener('visibilitychange', () => { if (!document.hidden) void refresh(); });
   } catch (error) { const box = n('main', 'vision-loading'); box.append(n('h1', '', '视力档案暂未打开'), n('p', '', error.message), button('重新打开', () => location.reload())); document.querySelector('#app').replaceChildren(box); }
 }
 void start();

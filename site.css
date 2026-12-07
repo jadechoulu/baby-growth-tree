@@ -430,3 +430,6 @@ body.site-navigation-open{overflow:hidden}
 
 /* 窄屏分类可横滑，年龄固定两行且不压缩。 */
 @media(max-width:600px){.site-bar{gap:8px}.site-category-link{padding-inline:6px}.site-categories{flex-shrink:1}}
+
+/* 成长导航随本站本人会话更新，包括从本地恢复的 GitHub 登录。 */
+html:not([data-xiaoya-vision]) .growth-vision-entry { display: none; }

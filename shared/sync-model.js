@@ -32,13 +32,23 @@
         if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000') || !Number.isFinite(Date.parse(value + 'T00:00:00Z')) || new Date(value + 'T00:00:00Z').toISOString().slice(0, 10) !== value) throw new Error('检查日期无效。');
         return value;
       };
-      const ranges = { acuity: [0.01, 3], correctedAcuity: [0.01, 3], sphere: [-40, 40], cylinder: [-20, 20], axis: [0, 180], axialLength: [10, 40] };
+      const ranges = { acuity: [0.01, 3], correctedAcuity: [0.01, 3], sphere: [-40, 40], cylinder: [-20, 20], axis: [0, 180], axialLength: [10, 40], cornealRadius: [5, 12], cornealPower: [25, 70], lensThickness: [1, 8], lensPower: [5, 50], chamberDepth: [0.5, 7] };
       const records = Object.fromEntries(Object.entries(value.records).map(([key, record]) => {
         if (!/^vision-[a-zA-Z0-9-]{1,80}$/.test(key)) throw new Error('视力记录标识无效。');
-        fields(record, ['date', 'cycloplegia', 'chart', 'institution', 'correction', 'note', 'right', 'left', 'deleted']);
+        fields(record, ['date', 'cycloplegia', 'chart', 'institution', 'correction', 'note', 'right', 'left', 'deleted', 'cycloplegicAgent', 'sex', 'device', 'photos']);
         if (!['yes', 'no', 'unknown'].includes(record.cycloplegia) || !['decimal', 'logarithmic'].includes(record.chart)) throw new Error('验光方式或视力记录法无效。');
         const next = { date: date(record.date), cycloplegia: record.cycloplegia, chart: record.chart };
-        for (const name of ['institution', 'correction', 'note']) if (Object.hasOwn(record, name)) next[name] = text(record[name], name === 'note' ? 2000 : 120);
+        for (const name of ['institution', 'correction', 'note', 'device']) if (Object.hasOwn(record, name)) next[name] = text(record[name], name === 'note' ? 2000 : 120);
+        for (const [name, values] of Object.entries({ sex: ['female', 'male'], cycloplegicAgent: ['cyclopentolate', 'atropine', 'tropicamide'] })) {
+          if (!Object.hasOwn(record, name)) continue;
+          if (!values.includes(record[name]) || (name === 'cycloplegicAgent' && record.cycloplegia !== 'yes')) throw new Error('检查条件无效。');
+          next[name] = record[name];
+        }
+        if (Object.hasOwn(record, 'photos')) {
+          const photos = record.photos;
+          if (!Array.isArray(photos) || photos.length > 12 || new Set(photos).size !== photos.length || photos.some(photo => typeof photo !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.(?:jpg|png|webp)$/.test(photo))) throw new Error('检查图片清单无效。');
+          if (photos.length) next.photos = [...photos];
+        }
         if (Object.hasOwn(record, 'deleted')) { if (typeof record.deleted !== 'boolean') throw new Error('删除标记无效。'); next.deleted = record.deleted; }
         for (const eye of ['right', 'left']) {
           fields(record[eye], Object.keys(ranges)); next[eye] = {};
@@ -48,7 +58,7 @@
             next[eye][field] = value;
           }
         }
-        if (!Object.keys(next.right).length && !Object.keys(next.left).length) throw new Error('请至少填写一项左右眼检查数值。');
+        if (!Object.keys(next.right).length && !Object.keys(next.left).length && !next.photos?.length && !next.note?.trim()) throw new Error('请填写检查数值、备注或添加报告图片。');
         return [key, next];
       }));
       return { version: 1, kind: 'vision', records };
