@@ -1,4 +1,4 @@
-/* 三个分类入口共用的同步状态、本人登录与首次迁入预览。 */
+/* 三个分类入口共用的同步状态、本人登录与自动连接。 */
 (function (root) {
   'use strict';
   const M = root.XiaoyaSyncModel;
@@ -15,7 +15,7 @@
     let apiBase = '', token = '', user = null, configurationError = '', dialog, popup, nonce, authTimer, engine, sessionKey;
     let initialized = false, verifiedToken = '', authTask, sessionStatus = 'checking', sessionError = '';
     let allSyncTask;
-    let allSync = { busy: false, results: [], skipped: [] };
+    let allSync = { busy: false, results: [] };
     const applying = new Set();
     const buttons = new Set(), listeners = new Set();
     const renderedConflicts = new WeakMap();
@@ -101,12 +101,12 @@
       const syncAllButton = dialog?.querySelector('[data-sync-all]');
       if (syncAllButton) {
         syncAllButton.disabled = allSync.busy || !getSessionState().authenticated;
-        syncAllButton.textContent = allSync.busy ? '同步中…' : user && !Object.values(engine?.states() || {}).some(state => state.enabled) ? '连接并同步' : '一键同步';
+        syncAllButton.textContent = allSync.busy ? '同步中…' : '一键同步';
       }
       const syncAllStatus = dialog?.querySelector('[data-sync-all-status]');
       if (syncAllStatus) {
         const labels = { synced: '已同步', conflict: '有冲突，请核对', error: '失败，请重试', pending: '等待云端确认', syncing: '仍在同步', 'auth-required': '请重新登录', 'connection-required': '尚未连接', 'configuration-error': '配置异常', 'not-configured': '服务未配置' };
-        syncAllStatus.textContent = user && !Object.values(engine?.states() || {}).some(state => state.enabled) ? '首次使用此浏览器，请点击“连接并同步”预览全部记录，确认后开始同步。' : (allSync.busy ? '正在同步已连接记录… ' : '') + allSync.results.map(({ area, status }) => names[area] + '：' + (labels[status] || '未完成')).join('；') + (!allSync.busy && allSync.skipped.length ? '。未连接或已暂停的记录未同步。' : '');
+        syncAllStatus.textContent = (allSync.busy ? '正在同步全部记录… ' : '') + allSync.results.map(({ area, status }) => names[area] + '：' + (labels[status] || '未完成')).join('；');
       }
       for (const button of buttons) {
         if (!button.isConnected) { buttons.delete(button); continue; }
@@ -133,7 +133,7 @@
             heading.tabIndex = -1; heading.focus({ preventScroll: true });
           }
         }
-        card.querySelector('[data-sync-state]').textContent = state.error || (state.conflict ? state.conflict.conflicts.length + ' 项冲突，选择后点击确认。' : state.enabled ? state.syncing ? '正在同步' : state.pending ? '本机已保存，等待同步' : '已与云端同步' : '尚未连接；先预览再确认。');
+        card.querySelector('[data-sync-state]').textContent = state.error || (state.conflict ? state.conflict.conflicts.length + ' 项冲突，选择后点击确认。' : state.syncing ? '正在同步' : !state.enabled ? '等待自动连接' : state.pending ? '本机已保存，等待同步' : state.savedAt ? '已与云端同步' : '已连接，暂无云端记录');
         const saved = card.querySelector('[data-sync-saved]');
         saved.hidden = !state.savedAt;
         saved.textContent = state.savedAt ? '最近云端确认：' + new Date(state.savedAt).toLocaleString('zh-CN') : '';
@@ -155,7 +155,7 @@
         const journal = root.XiaoyaSyncEngine.createJournal(root.indexedDB);
         const scope = apiBase || 'local-only';
         engine = root.XiaoyaSyncEngine.createEngine({
-          autoRestoreAreas: ['english', 'vision'],
+          autoConnect: true,
           journal: { get: area => journal.get(scope + '|' + area), update: (area, change) => journal.update(scope + '|' + area, change) },
           request, lock,
           onStatus() { updateButtons(); emit('sync-state'); },
@@ -236,14 +236,6 @@
       });
       return button;
     }
-    function summary(area, data) {
-      if (!data) return '暂无记录';
-      if (area === 'profile') return data.name;
-      if (area === 'growth') return Object.values(data.records).filter(r => r.completedAt).length + ' 项完成 · ' + Object.values(data.records).filter(r => r.note).length + ' 篇手记';
-      if (area === 'vision') return Object.values(data.records).filter(r => !r.deleted).length + ' 次检查 · ' + Object.values(data.records).filter(r => r.deleted).length + ' 条可恢复记录';
-      if (area === 'health') return Object.values(data.records).filter(r => r.status === 'observed').length + ' 项已观察到 · ' + Object.values(data.records).filter(r => r.status === 'not-yet').length + ' 项暂未观察到 · ' + Object.values(data.records).filter(r => r.note).length + ' 篇手记';
-      return data.profile.vocabulary + ' 听力词汇 · ' + Object.keys(data.records).length + ' 份素材记录';
-    }
     function sameConflict(left, right) {
       if (!left || !right) return !left && !right;
       return M.equal(left.local, right.local) && M.equal(left.remote, right.remote) && M.equal(left.base, right.base) && Boolean(left.applying) === Boolean(right.applying);
@@ -266,7 +258,19 @@
           for (const input of form.querySelectorAll('input[type="radio"]')) input.checked = input.value === side;
           updateSelection();
         }));
-        updateSelection(); form.append(bulk, selection);
+        const confirmButtons = [];
+        const confirmChoices = async () => {
+          if (!form.reportValidity()) return;
+          for (const button of confirmButtons) button.disabled = true;
+          try {
+            await engine.resolve(area, { ...choices }, state.conflict);
+            await open();
+          } finally {
+            for (const button of confirmButtons) button.disabled = false;
+          }
+        };
+        for (let i = 0; i < 2; i++) confirmButtons.push(action('确认选择并继续同步', confirmChoices));
+        updateSelection(); form.append(bulk, selection, confirmButtons[0]);
         state.conflict.conflicts.forEach((item, index) => {
           const field = element('fieldset'); field.append(element('legend', item.path.join(' / ')));
           for (const side of ['local', 'remote']) {
@@ -277,38 +281,11 @@
           }
           form.append(field);
         });
-        form.append(action('确认选择并继续同步', async () => { if (!form.reportValidity()) return; await engine.resolve(area, { ...choices }, state.conflict); await open(); }));
+        form.append(confirmButtons[1]);
         form.addEventListener('submit', e => e.preventDefault()); card.append(form);
-      } else if (!state.enabled) card.append(action('预览并连接', async () => {
-        const preview = await engine.preview(area);
-        const details = element('div', undefined, 'site-sync-preview');
-        details.append(element('p', '本机：' + summary(area, preview.local)), element('p', '云端：' + summary(area, preview.remote.snapshot)), element('p', preview.conflicts.length ? '存在相同字段的差异，连接后须逐项选择，暂不覆盖。' : '不同记录会合并；空云端可接收本机记录。'));
-        details.append(action('确认连接这类记录', async () => { await engine.enable(area, preview); await open(); }));
-        card.querySelector('.site-sync-preview')?.remove(); card.append(details);
-      }));
-      else card.append(action('立即同步', async () => { await engine.sync(area); await open(); }), action('暂停同步', async () => { await engine.disable(area); await open(); }));
+      } else card.append(action('立即同步', () => sync(area)));
       renderedConflicts.set(card, state.conflict || null);
       return card;
-    }
-    async function previewAllConnections() {
-      const target = dialog;
-      const previews = [];
-      const status = target.querySelector('[data-sync-all-status]');
-      status.textContent = '正在读取本机与云端记录，尚未连接或写入…';
-      target.querySelector('[data-sync-connect-all]')?.remove();
-      for (const area of Object.keys(names)) {
-        if (!engine.states()[area]?.enabled) previews.push({ area, preview: await engine.preview(area) });
-      }
-      if (target !== dialog || !target.open || !user) return;
-      const panel = element('section', undefined, 'site-sync-card'); panel.dataset.syncConnectAll = '';
-      panel.append(element('h3', '连接全部记录前，请核对'), element('p', '确认后合并无冲突的记录；有差异的字段仍需逐项选择，不自动覆盖。'));
-      for (const { area, preview } of previews) panel.append(element('h4', names[area]), element('p', '本机：' + summary(area, preview.local)), element('p', '云端：' + summary(area, preview.remote.snapshot)), element('p', preview.conflicts.length ? preview.conflicts.length + ' 项差异，连接后继续核对。' : '无字段冲突，可合并。'));
-      panel.append(action('确认连接全部并同步', async () => {
-        for (const { area, preview } of previews) if (!engine.states()[area]?.enabled) await engine.enable(area, preview);
-        await syncAll(); await open();
-      }));
-      status.textContent = '已读取全部记录，尚未连接；请核对下方摘要后确认。';
-      status.after(panel); panel.tabIndex = -1; panel.focus(); panel.scrollIntoView({ block: 'nearest' });
     }
     async function open() {
       if (!initialized) await ready;
@@ -318,12 +295,11 @@
       const header = element('header');
       const title = element('h2', '记录同步与迁移'); title.id = 'site-sync-title'; dialog.setAttribute('aria-labelledby', title.id);
       const close = action('关闭', () => dialog.close()); close.setAttribute('aria-label', '关闭同步面板');
-      const syncAllButton = action('一键同步', () => Object.values(engine?.states() || {}).some(state => state.enabled) ? syncAll() : previewAllConnections()); syncAllButton.dataset.syncAll = '';
+      const syncAllButton = action('一键同步', syncAll); syncAllButton.dataset.syncAll = '';
       header.append(title, syncAllButton, close);
       const body = element('div', undefined, 'site-sync-body');
       const errorNode = element('p', configurationError, 'site-sync-error'); errorNode.dataset.syncError = ''; errorNode.setAttribute('role', 'alert');
-      body.append(element('p', '修改先保存在本机。连接后自动同步到 GitHub 私有仓库；断网可继续记录。'), errorNode);
-      body.append(element('p', '一键同步已连接的档案与记录；重新抓取小花生书架请使用“小花生同步”。'));
+      body.append(element('p', '登录后自动同步所有记录。断网时修改先保存在本机。'), errorNode);
       const syncAllStatus = element('p'); syncAllStatus.dataset.syncAllStatus = ''; syncAllStatus.setAttribute('role', 'status'); body.append(syncAllStatus);
       if (!apiBase) body.append(element('p', '同步服务尚未配置，当前仅保存在此浏览器。请继续保留 JSON 备份。'));
       else if (!getSessionState().authenticated) {
@@ -357,15 +333,14 @@
       if (!Object.hasOwn(names, area)) throw new Error('未知记录分类。');
       const state = engine?.states()[area] || {};
       const session = getSessionState();
-      const status = configurationError ? 'configuration-error' : !apiBase ? 'not-configured' : sessionStatus === 'checking' ? 'auth-checking' : sessionStatus === 'verification-error' ? 'auth-error' : !session.authenticated ? 'auth-required' : !state.enabled ? 'connection-required' : state.conflict ? 'conflict' : state.error ? 'error' : state.syncing ? 'syncing' : state.pending ? 'pending' : 'synced';
+      const status = configurationError ? 'configuration-error' : !apiBase ? 'not-configured' : sessionStatus === 'checking' ? 'auth-checking' : sessionStatus === 'verification-error' ? 'auth-error' : !session.authenticated ? 'auth-required' : state.conflict ? 'conflict' : state.error ? 'error' : state.syncing ? 'syncing' : !state.enabled ? 'connection-required' : state.pending ? 'pending' : 'synced';
       return { ...state, ...session, status, configured: !!apiBase, ok: status === 'synced', ...(configurationError ? { error: configurationError } : {}) };
     }
     async function getState(area) { await ready; return areaState(area); }
     async function sync(area) {
       await ready;
       const before = areaState(area);
-      // 未登录或未确认连接时不擅自迁入；调用方可打开原同步面板继续原有确认流程。
-      if (!before.authenticated || before.status === 'connection-required') return before;
+      if (!before.authenticated) return before;
       await engine.sync(area);
       updateButtons();
       // 引擎将网络错误与冲突保存在分类状态中；Promise结束不代表同步成功。
@@ -375,17 +350,17 @@
       if (allSyncTask) return allSyncTask;
       allSyncTask = (async () => {
         await ready;
-        const connected = Object.keys(names).filter(area => engine?.states()[area]?.enabled);
-        allSync = { busy: true, results: [], skipped: Object.keys(names).filter(area => !connected.includes(area)) };
+        const areas = Object.keys(names);
+        allSync = { busy: true, results: [] };
         updateButtons();
         try {
-          for (const area of connected) {
+          for (const area of areas) {
             let result;
             try { result = await sync(area); }
             catch (error) { result = { ok: false, status: 'error', error: error.message }; }
             allSync.results.push({ area, ...result }); updateButtons();
           }
-          return { ok: connected.length > 0 && allSync.results.every(result => result.ok), results: allSync.results, skipped: allSync.skipped };
+          return { ok: allSync.results.every(result => result.ok), results: allSync.results, skipped: [] };
         } finally { allSync.busy = false; allSyncTask = null; updateButtons(); }
       })();
       return allSyncTask;
@@ -411,7 +386,7 @@
     // 打开页面在 authenticate 中读取一次；不因定时、切回页面或焦点变化轮询私人记录。
     // 断网恢复只续传尚未保存的修改，不重复检查已同步记录。
     root.addEventListener('online', () => {
-      if (engine && user) for (const [area,state] of Object.entries(engine.states())) if (state.enabled && state.pending && !state.conflict) void engine.sync(area);
+      if (engine && user) for (const [area,state] of Object.entries(engine.states())) if ((state.pending || !state.enabled) && !state.conflict) void engine.sync(area);
     });
     if (channel) channel.onmessage = event => { if (names[event.data?.area]) { emit(event.data.area); void engine?.changed(event.data.area); } };
     root.addEventListener('storage', event => {

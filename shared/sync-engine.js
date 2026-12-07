@@ -31,7 +31,7 @@
     }
     return { update, get: key => update(key, value => value) };
   }
-  function createEngine({ journal, request, lock = (_, job) => job(), onStatus = () => {}, debounceMs = 0, retryMs = 5000, autoRestoreAreas = [] }) {
+  function createEngine({ journal, request, lock = (_, job) => job(), onStatus = () => {}, debounceMs = 0, retryMs = 5000, autoConnect = false }) {
     const adapters = new Map(), states = new Map(), timers = new Map(), running = new Map(), rerun = new Set();
     let authenticated = false, closed = false, authRevision = 0;
     const keyFor = area => area;
@@ -52,13 +52,13 @@
       adapters.set(area, adapter);
       const entry = await journal.get(keyFor(area));
       report(area, { enabled: entry.enabled, pending: !M.equal(await local(area), entry.base), conflict: entry.conflict, error: null, savedAt: entry.savedAt || null });
-      if (entry.enabled && authenticated) schedule(area, 0);
+      if ((entry.enabled || autoConnect) && authenticated) schedule(area, 0);
     }
     async function changed(area, { delay = debounceMs } = {}) {
       if (!adapters.has(area)) return;
       const entry = await journal.get(keyFor(area));
       report(area, { pending: !M.equal(await local(area), entry.base), error: null });
-      if (entry.enabled && authenticated) {
+      if ((entry.enabled || autoConnect) && authenticated) {
         if (delay > 0) schedule(area, delay);
         else void sync(area);
       }
@@ -76,26 +76,6 @@
       report(area, { enabled: true });
       return sync(area);
     }
-    function restoreExisting(area) {
-      const revision = authRevision;
-      return run(area, async () => {
-        const entry = await journal.get(keyFor(area));
-        // @CfSecAICode 遵循消费金融安全编码 BE-AUTH-001 规范: 仅本人身份核验后恢复既有云端，退出后的迟到结果不得接入私人记录。
-        if (!authenticated || revision !== authRevision || closed || entry.enabled || entry.paused || entry.migrations?.length) return;
-        const reviewed = await preview(area);
-        if (!authenticated || revision !== authRevision || closed || !reviewed.remote.snapshot) return;
-        let connected = false;
-        await journal.update(keyFor(area), current => {
-          if (!authenticated || revision !== authRevision || current.enabled || current.paused || current.migrations?.length) return current;
-          connected = true;
-          return { ...current, enabled: true, migrations: [...(current.migrations || []), { local: reviewed.local, remote: reviewed.remote, at: new Date().toISOString(), automatic: true }] };
-        });
-        if (!connected) return;
-        report(area, { enabled: true });
-        // 继续原三方合并、冲突及回执链；同字段冲突不自动选择任一侧。
-        await perform(area);
-      }).catch(error => report(area, { error: error.message, pending: true }));
-    }
     async function applyReceipt(area, receipt) {
       // 回执先持久化再合入领域库；页面在这两步之间关闭时，下次打开继续处理。
       await journal.update(keyFor(area), entry => ({ ...entry, incoming: receipt }));
@@ -107,8 +87,11 @@
     }
     async function perform(area) {
       const key = keyFor(area);
+      const auth = authRevision;
+      // @CfSecAICode 遵循消费金融安全编码 BE-AUTH-001 规范: 仅在本人已核验且会话未变更时接回或上传私人记录。
+      const active = () => authenticated && auth === authRevision && !closed;
       let entry = await journal.get(key);
-      if (!entry.enabled || !authenticated) return;
+      if (!active() || (!entry.enabled && !autoConnect)) return;
       report(area, { syncing: true, error: null });
       try {
         if (entry.incoming) {
@@ -116,8 +99,20 @@
           entry = await journal.get(key);
         }
         for (let attempt = 0; attempt < 4; attempt++) {
+          if (!active()) return;
           const remote = await envelope(area, await request(area, 'GET'));
           const here = await local(area);
+          if (!active()) return;
+          if (!entry.enabled) {
+            entry = await journal.update(key, current => {
+              if (!active() || current.enabled) return current;
+              const migrations = current.migrations || [];
+              return { ...current, enabled: true, paused: false, migrations: migrations.length || (!here && !remote.snapshot) ? migrations
+                : [{ local: here, remote, at: new Date().toISOString(), automatic: true }] };
+            });
+            if (!active()) return;
+            report(area, { enabled: true });
+          }
           // 冲突选择只对预览过的远端版本有效。
           const choices = entry.conflict && M.equal(remote, entry.conflict.remote) && M.equal(here, entry.conflict.local) ? entry.conflict.choices || {} : {};
           const merged = M.merge(entry.base, here, remote.snapshot, choices);
@@ -131,9 +126,12 @@
           if (!M.equal(merged.snapshot, remote.snapshot)) {
             try { saved = await envelope(area, await request(area, 'PUT', { snapshot: merged.snapshot, revision: remote.revision })); }
             catch (error) { if (error.code === 'VERSION_CONFLICT' && attempt < 3) continue; throw error; }
+            if (!active()) return;
             if (!M.equal(saved.snapshot, merged.snapshot)) throw new Error('云端确认内容与提交不同，尚未标记已同步。');
           }
-          if (M.equal(await local(area), saved.snapshot)) {
+          const alreadyApplied = M.equal(await local(area), saved.snapshot);
+          if (!active()) return;
+          if (alreadyApplied) {
             await journal.update(key, value => ({ ...value, incoming: null, conflict: null, base: saved.snapshot, savedAt: saved.savedAt }));
             report(area, { conflict: null, error: null, savedAt: saved.savedAt, pending: false });
             return;
@@ -143,6 +141,7 @@
           return;
         }
       } catch (error) {
+        if (!active()) return;
         const current = await journal.get(key);
         if (error.code === 'MERGE_CONFLICT' && current.incoming) {
           const conflict = { local: await local(area), remote: current.incoming.remote, base: current.incoming.local, conflicts: error.conflicts, applying: true };
@@ -177,7 +176,7 @@
     function resolve(area, choices, reviewed = states.get(area)?.conflict) {
       return run(area, async () => {
         const entry = await journal.get(keyFor(area));
-        if (!entry.conflict) return;
+        if (!entry.conflict || !authenticated) return;
         const conflict = entry.conflict;
         if (!reviewed || !M.equal(conflict.local, reviewed.local) || !M.equal(conflict.remote, reviewed.remote) || !M.equal(conflict.base, reviewed.base) || Boolean(conflict.applying) !== Boolean(reviewed.applying)) throw new Error('冲突内容已变化，请刷新面板后重新选择。');
         if (!M.equal(await local(area), conflict.local)) throw new Error('本机记录已变化，请重新同步并查看冲突。');
@@ -194,7 +193,7 @@
       register, changed, preview, enable, sync, resolve,
       states: () => Object.fromEntries([...states].map(([key, value]) => [key, M.copy(value)])),
       // 每次打开或刷新后，身份确认即读取一次服务端；后续仅编辑、手动同步或待保存重试触发。
-      authenticate(value) { authenticated = value; authRevision++; return value ? Promise.all([...adapters.keys()].map(area => !states.get(area)?.enabled && autoRestoreAreas.includes(area) ? restoreExisting(area) : sync(area))) : Promise.resolve(); },
+      authenticate(value) { authenticated = value; authRevision++; return value ? Promise.all([...adapters.keys()].map(sync)) : Promise.resolve(); },
       async disable(area) { await journal.update(keyFor(area), entry => ({ ...entry, enabled: false, paused: true })); if (timers.has(area)) clearTimeout(timers.get(area)); report(area, { enabled: false }); },
       destroy() { closed = true; for (const timer of timers.values()) clearTimeout(timer); },
     };
