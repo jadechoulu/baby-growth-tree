@@ -39,6 +39,16 @@
 
 .vision-insights{margin:12px 0;padding:12px 14px;border:1px solid #d5e4dc;border-radius:10px;background:#f2f8f4;color:#264d40}
 .vision-insights ul{padding-inline-start:1.25em;margin:.4em 0 0;line-height:1.65}
+.vision-guide{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px}
+.vision-guide p,.vision-guide-step p{margin:.35em 0;line-height:1.6}
+.vision-guide-step+.vision-guide-step{margin-top:16px;padding-top:16px;border-top:1px solid #d5e4dc}
+.vision-guide-sources{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}
+.vision-review>select{max-width:100%;font:inherit;padding:.4em;color:inherit}
+.vision-review-eyes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));gap:12px}
+.vision-review-eye{min-width:0;padding:12px;border:1px solid #d5e4dc;border-radius:10px}
+.vision-review-eye dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:0 8px;margin:0;font-size:14px}
+.vision-review-eye dt,.vision-review-eye dd{margin:0;padding:5px 0;border-bottom:1px solid #e6ede8;overflow-wrap:anywhere}
+.vision-review-eye dd small{display:block;margin-top:3px;color:#4f655b}
 .vision-report-fields{min-width:0;border:1px solid #d5e4dc;border-radius:10px;padding:12px}
 .vision-report-fields small{display:block;margin-top:6px}
 .vision-report-fields ul{padding:0;margin:6px 0;list-style:none}
@@ -48,4 +58,8 @@
 .vision-photo-gallery img{display:block;width:100%;height:145px;object-fit:contain;background:#f2f8f4;border-radius:8px}
 .vision-form label[hidden]{display:none}
 
-@media(max-width:340px){.vision-page .site-bar:has(>.site-global-actions:not(:empty)) .site-category-link{padding-inline:4px}}
+@media(max-width:340px){
+  .vision-page .site-bar:has(>.site-global-actions:not(:empty)){gap:3px;padding-inline:4px}
+  .vision-page .site-bar:has(>.site-global-actions:not(:empty)) .site-categories{flex-shrink:1}
+  .vision-page .site-bar:has(>.site-global-actions:not(:empty)) .site-category-link{padding-inline:3px}
+}

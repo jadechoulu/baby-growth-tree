@@ -1,4 +1,4 @@
-import { emptyVision, EYES, METHODS, METRICS, SEXES, AGENTS, BIOMETRY, axialRatio, checkInsights, KNOWLEDGE, TEMPLATE_IMAGES, SOURCE_SITES, NHC_URL, RESEARCH_URL, visits, points, references, referenceWindow, referenceNote, referenceSources, metricInputNote, comparison, ageYears, equivalentSphere, acuityDecimal, acuityLabel, signed } from './lib/vision-model.mjs?v=20261207-vision';
+import { emptyVision, EYES, METHODS, METRICS, SEXES, AGENTS, BIOMETRY, CHINESE_BIOMETRY_URL, axialRatio, checkInsights, KNOWLEDGE, READING_GUIDE, REVIEW_METRICS, biometryReference, checkDifference, metricValue, TEMPLATE_IMAGES, SOURCE_SITES, visits, points, references, referenceWindow, referenceNote, referenceSources, metricInputNote, comparison, ageYears, equivalentSphere, acuityDecimal, acuityLabel, signed } from './lib/vision-model.mjs?v=20261207-vision-guide';
 import { localDateString } from './lib/model.mjs';
 
 const M = window.XiaoyaSyncModel;
@@ -39,10 +39,11 @@ function render() {
   const status = n('p', 'vision-notice', errorMessage || notice); status.setAttribute('role', 'status'); status.dataset.error = Boolean(errorMessage); status.hidden = !status.textContent; main.append(status);
   const summary = n('div', 'vision-summary'); summary.append(summaryItem('检查记录', `${all.length} 次`), summaryItem('最近检查', latest?.date || '尚未记录'));
   main.append(summary);
-  if (latest) {
-    const hints = checkInsights(latest, snapshot, profile.get().birthDate);
-    if (hints.length) main.append(visitHints(hints, '最近检查怎么看'));
-  } else main.append(n('p', 'vision-help', '左右眼分别记录。判断远视储备优先看散瞳验光，眼轴和角膜曲率用于观察发育变化。'));
+  const guide = n('section', 'vision-insights vision-guide');
+  const intro = n('div');
+  intro.append(n('strong', '', '读懂视力报告'), n('p', '', '把视力、验光、眼轴、角膜和晶状体放在一起看。'));
+  guide.append(intro, button('查看通用指南', openGuide));
+  main.append(guide);
   const toolbar = n('div', 'vision-toolbar'), switcher = n('div', 'vision-view-switch'); switcher.setAttribute('role', 'group'); switcher.setAttribute('aria-label', '记录展示方式');
   for (const [key, label] of [['table', '记录表'], ['chart', '趋势图']]) { const b = button(label, () => { state.view = key; render(); }); b.setAttribute('aria-pressed', state.view === key); switcher.append(b); }
   toolbar.append(switcher);
@@ -62,43 +63,128 @@ function visitHints(hints, title) {
   return block;
 }
 
+function reportAge(visit, birthDate) {
+  const age = ageYears(birthDate, visit.date);
+  if (age === null) return '年龄未知';
+  return age < 3 ? `${(age * 12).toFixed(1)} 月龄` : `${age.toFixed(1)} 岁`;
+}
+
+function reportContext(visit, birthDate) {
+  return [reportAge(visit, birthDate), SEXES[visit.sex] || '性别未填', METHODS[visit.cycloplegia],
+    AGENTS[visit.cycloplegicAgent] || (visit.cycloplegia === 'yes' ? '散瞳药物未填' : ''),
+    visit.device || '仪器未填'].filter(Boolean).join(' · ');
+}
+
+function visitReview(visit, birthDate) {
+  const section = n('section', 'vision-review');
+  const earlier = visits(snapshot).filter(item => item.date < visit.date);
+  const rows = n('div', 'vision-review-eyes');
+  const ref = biometryReference(visit, birthDate);
+  const details = n('p', 'vision-help');
+  const metricText = (eye, key, unit, chart) => {
+    const value = metricValue(eye, key);
+    if (!Number.isFinite(value)) return '未测';
+    if (key === 'acuity' || key === 'correctedAcuity') return acuityLabel(value, chart);
+    const formatted = key === 'se' ? signed(value) : value.toFixed(2);
+    return [formatted, unit].filter(Boolean).join(' ');
+  };
+  function show(previous) {
+    rows.replaceChildren();
+    details.textContent = previous ? `对照 ${previous.date} · ${reportContext(previous, birthDate)} · 相隔 ${(Date.parse(visit.date) - Date.parse(previous.date)) / 86400000} 天` : '录入更早的检查后可比较变化。';
+    for (const [eye, label] of EYES) {
+      const block = n('section', 'vision-review-eye'), list = n('dl');
+      for (const [key, name, unit] of REVIEW_METRICS) {
+        const data = visit[eye];
+        const value = n('dd', '', metricText(data, key, unit, visit.chart));
+        if (key === 'se') {
+          const refraction = [['球镜 S', signed(data.sphere), ' D'], ['柱镜 C', signed(data.cylinder), ' D'], ['轴位 A', data.axis, '°']];
+          for (const [label, raw, suffix] of refraction) {
+            value.append(n('small', '', label + ' ' + (raw == null || raw === '—' ? '未测' : raw + suffix)));
+          }
+        }
+        if (key === 'se' && !Number.isFinite(metricValue(data, key))) value.append(n('small', '', '需要球镜 S 和柱镜 C'));
+        if (key === 'axialRatio' && Number.isFinite(metricValue(data, key)) && !Number.isFinite(data.cornealRadius)) value.append(n('small', '', '按平均 K 值近似换算'));
+        if (ref[key] && Number.isFinite(metricValue(data, key))) value.append(n('small', '', `同龄研究 P25～P75：${ref[key][0].toFixed(2)}～${ref[key][2].toFixed(2)} ${unit}`.trim()));
+        if (previous && (Number.isFinite(metricValue(data, key)) || Number.isFinite(metricValue(previous[eye], key)))) {
+          const change = checkDifference(visit, previous, eye, key);
+          const logarithmic = (key === 'acuity' || key === 'correctedAcuity') && visit.chart === 'logarithmic';
+          const delta = change.reason ? `暂不比较 · ${change.reason}`
+            : logarithmic ? '变化 ' + signed(Number(acuityLabel(data[key], visit.chart)) - Number(acuityLabel(previous[eye][key], visit.chart)), 1)
+            : `变化 ${signed(change.delta, 2)} ${unit}`.trim();
+          value.append(n('small', '', `对照值 ${metricText(previous[eye], key, unit, visit.chart)} · ${delta}`));
+        }
+        list.append(n('dt', '', name), value);
+      }
+      block.append(n('h3', '', label), list);
+      rows.append(block);
+    }
+  }
+  section.append(n('h3', '', '检查明细'));
+  if (earlier.length) {
+    const count = new Map();
+    section.append(picker('选择较早检查对照', earlier.map(item => {
+      const number = (count.get(item.date) || 0) + 1; count.set(item.date, number);
+      return [item.id, `${item.date} · ${METHODS[item.cycloplegia]}${number > 1 ? ' · 第 ' + number + ' 条' : ''}`];
+    }), earlier[0].id, id => show(earlier.find(item => item.id === id))));
+  }
+  section.append(details, rows);
+  const note = n('p', 'vision-help', ref.note);
+  if (ref.sex) {
+    note.prepend(`He 等 · 中国${ref.age}岁${SEXES[ref.sex]}。 `);
+    note.append(' ', link('研究原文 ↗', CHINESE_BIOMETRY_URL));
+  }
+  section.append(note);
+  show(earlier[0]);
+  return section;
+}
+
 function openVisitDetails(visit) {
   const opened = modal('检查详情 · ' + visit.date);
   if (!opened) return;
   const { body, el } = opened;
-  const hints = checkInsights(visit, snapshot, profile.get().birthDate);
-  if (hints.length) body.append(visitHints(hints, '这次检查怎么看'));
-  const context = [METHODS[visit.cycloplegia], AGENTS[visit.cycloplegicAgent], SEXES[visit.sex], visit.device].filter(Boolean).join(' · ');
-  body.append(n('p', '', context));
-  for (const [eye, label] of EYES) {
-    const data = visit[eye], values = BIOMETRY.filter(([key]) => Number.isFinite(data[key])).map(([key, name]) => name + ' ' + data[key]);
-    if (axialRatio(data) !== null) values.push('轴率比 ' + axialRatio(data).toFixed(2));
-    if (values.length) body.append(n('p', '', label + ' · ' + values.join(' · ')));
-  }
-  if (EYES.some(([eye]) => Number.isFinite(visit[eye].lensThickness) || Number.isFinite(visit[eye].lensPower))) {
-    body.append(n('p', 'vision-help', '晶状体也影响眼睛聚焦。厚度和屈光力可以随发育变化，可带上历次报告请医生对照。'));
-  }
+  const birthDate = profile.get().birthDate;
+  const hints = checkInsights(visit, birthDate);
+  body.append(n('p', '', reportContext(visit, birthDate)));
+  body.append(n('p', 'vision-help', [
+    visit.chart === 'logarithmic' ? '五分记录法' : '小数记录法',
+    visit.institution && '检查机构：' + visit.institution,
+    visit.correction && '戴镜条件：' + visit.correction,
+  ].filter(Boolean).join(' · ')));
+  if (visit.note) body.append(n('p', '', '检查备注：' + visit.note));
+  if (hints.length) body.append(visitHints(hints, '视力与验光提示'));
+  body.append(visitReview(visit, birthDate));
   if (!visit.photos?.length) return;
   const gallery = n('div', 'vision-photo-gallery');
-  body.append(n('h3', '', '检查报告'), gallery);
+  const status = n('p', 'vision-help');
+  status.setAttribute('role', 'status');
+  body.append(n('h3', '', '检查报告'), gallery, status);
   const urls = [];
   el.addEventListener('close', () => urls.forEach(url => URL.revokeObjectURL(url)), { once: true });
   for (const [index, photo] of visit.photos.entries()) {
-    const open = button('查看第 ' + (index + 1) + ' 张', async () => {
+    const label = '第 ' + (index + 1) + ' 张检查报告';
+    const load = async () => {
+      open.textContent = '正在加载' + label + '…';
       open.disabled = true;
       try {
         const image = await sync.visionPhoto(visit.id, photo);
         if (!el.open || !sync.canSeeVision()) return;
         const url = URL.createObjectURL(image); urls.push(url);
-        const picture = n('img'); picture.alt = '第 ' + (index + 1) + ' 张检查报告'; picture.src = url;
+        const picture = n('img'); picture.alt = label; picture.src = url;
         const full = link('', url); full.setAttribute('aria-label', picture.alt + '，查看原图'); full.append(picture);
         open.replaceWith(full);
-      } catch (error) { open.title = error.message; open.textContent = '第 ' + (index + 1) + ' 张未打开，点此重试'; status.textContent = error.message; open.disabled = false; }
-    });
+        if (status.textContent.startsWith(label + '加载失败')) status.textContent = label + '已加载。';
+      } catch (error) {
+        if (!el.open) return;
+        open.title = error.message;
+        open.textContent = label + '加载失败，重试';
+        status.textContent = label + '加载失败。' + error.message;
+        open.disabled = false;
+      }
+    };
+    const open = button('', load);
     gallery.append(open);
+    void load();
   }
-  const status = n('p', 'vision-help');
-  status.setAttribute('role', 'status'); body.append(status);
 }
 
 function recordTable() {
@@ -269,7 +355,13 @@ function chartView() {
     }
   }
   graph.append(svg); section.append(chartHeading); if (sourceOptions.length) section.append(sourcePicker); section.append(graph, detail);
-  const legend = n('div', 'vision-chart-legend'); if (!metric.referenceOnly) legend.append(n('span', 'vision-right', '● 右眼 R'), n('span', 'vision-left', '■ 左眼 L'), n('span', '', '实线：散瞳 · 虚线：未散瞳 · 未注明仅显示点'));
+  const legend = n('div', 'vision-chart-legend');
+  if (!metric.referenceOnly) {
+    const lineNote = ['axialLength', 'axialRatio', ...BIOMETRY.map(([key]) => key)].includes(state.metric)
+      ? '同仪器、同计算口径连线'
+      : state.metric === 'correctedAcuity' ? '同戴镜条件连线' : '实线：散瞳 · 虚线：未散瞳 · 条件未注明仅显示点';
+    legend.append(n('span', 'vision-right', '● 右眼 R'), n('span', 'vision-left', '■ 左眼 L'), n('span', '', lineNote));
+  }
   if (state.metric === 'se') {
     if (activeRefs.some(r => r.category === 'education')) legend.append(n('span', 'vision-education-key', '橙线／带：科普年龄参考'));
     if (activeRefs.some(r => r.band === 'se-consensus')) legend.append(n('span', '', '绿带：散瞳SE 95%区间'));
@@ -296,7 +388,7 @@ function chartView() {
   if (referenceList.childNodes.length) section.append(referenceList);
   if (metric.referenceOnly) section.append(n('p', 'vision-help', '这是婴幼儿视力参考图；查看自己的裸眼视力、度数或眼轴，请切换上方“趋势指标”。'));
   const sources = [...new Set(activeRefs.map(r => r.source))];
-  for (const url of sources) section.append(link('查看' + (url === NHC_URL ? '2024指南' : url.includes('PMC') ? 'Teller研究表A1' : url.includes('cqcdc') ? '2026实施标准解读' : url.includes('hzfuturehos') ? '科普年龄参考表' : url.includes('gzzoc') ? '2022共识参考区间' : '眼轴研究') + ' ↗', url));
+  for (const url of sources) section.append(link((sourceOptions.find(option => option.source === url)?.label || '查看参考来源') + ' ↗', url));
   return section;
 }
 function modal(title) {
@@ -439,6 +531,20 @@ function editVisit(id) {
     else { error.textContent = errorMessage; uploadStatus.textContent = ''; }
   });
 }
+function openGuide() {
+  const opened = modal('读懂视力报告');
+  if (!opened) return;
+  const { body } = opened;
+  for (const { title, text, sources = [] } of READING_GUIDE) {
+    const section = n('section', 'vision-guide-step');
+    section.append(n('h3', '', title), n('p', '', text));
+    const links = n('p', 'vision-guide-sources');
+    for (const url of sources) links.append(link(SOURCE_SITES.find(source => source.url === url).title + ' ↗', url));
+    if (sources.length) section.append(links);
+    body.append(section);
+  }
+}
+
 function openKnowledge() {
   const opened = modal('视力资料与网站入口'); if (!opened) return;
   const { body } = opened;

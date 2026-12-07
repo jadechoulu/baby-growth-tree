@@ -32,13 +32,23 @@
         if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000') || !Number.isFinite(Date.parse(value + 'T00:00:00Z')) || new Date(value + 'T00:00:00Z').toISOString().slice(0, 10) !== value) throw new Error('检查日期无效。');
         return value;
       };
-      const ranges = { acuity: [0.01, 3], correctedAcuity: [0.01, 3], sphere: [-40, 40], cylinder: [-20, 20], axis: [0, 180], axialLength: [10, 40] };
+      const ranges = { acuity: [0.01, 3], correctedAcuity: [0.01, 3], sphere: [-40, 40], cylinder: [-20, 20], axis: [0, 180], axialLength: [10, 40], cornealRadius: [5, 12], cornealPower: [25, 70], lensThickness: [1, 8], lensPower: [5, 50], chamberDepth: [0.5, 7] };
       const records = Object.fromEntries(Object.entries(value.records).map(([key, record]) => {
         if (!/^vision-[a-zA-Z0-9-]{1,80}$/.test(key)) throw new Error('视力记录标识无效。');
-        fields(record, ['date', 'cycloplegia', 'chart', 'institution', 'correction', 'note', 'right', 'left', 'deleted']);
+        fields(record, ['date', 'cycloplegia', 'chart', 'institution', 'correction', 'note', 'right', 'left', 'deleted', 'cycloplegicAgent', 'sex', 'device', 'photos']);
         if (!['yes', 'no', 'unknown'].includes(record.cycloplegia) || !['decimal', 'logarithmic'].includes(record.chart)) throw new Error('验光方式或视力记录法无效。');
         const next = { date: date(record.date), cycloplegia: record.cycloplegia, chart: record.chart };
-        for (const name of ['institution', 'correction', 'note']) if (Object.hasOwn(record, name)) next[name] = text(record[name], name === 'note' ? 2000 : 120);
+        for (const name of ['institution', 'correction', 'note', 'device']) if (Object.hasOwn(record, name)) next[name] = text(record[name], name === 'note' ? 2000 : 120);
+        for (const [name, values] of Object.entries({ sex: ['female', 'male'], cycloplegicAgent: ['cyclopentolate', 'atropine', 'tropicamide'] })) {
+          if (!Object.hasOwn(record, name)) continue;
+          if (!values.includes(record[name]) || (name === 'cycloplegicAgent' && record.cycloplegia !== 'yes')) throw new Error('检查条件无效。');
+          next[name] = record[name];
+        }
+        if (Object.hasOwn(record, 'photos')) {
+          const photos = record.photos;
+          if (!Array.isArray(photos) || photos.length > 12 || new Set(photos).size !== photos.length || photos.some(photo => typeof photo !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.(?:jpg|png|webp)$/.test(photo))) throw new Error('检查图片清单无效。');
+          if (photos.length) next.photos = [...photos];
+        }
         if (Object.hasOwn(record, 'deleted')) { if (typeof record.deleted !== 'boolean') throw new Error('删除标记无效。'); next.deleted = record.deleted; }
         for (const eye of ['right', 'left']) {
           fields(record[eye], Object.keys(ranges)); next[eye] = {};
@@ -48,7 +58,7 @@
             next[eye][field] = value;
           }
         }
-        if (!Object.keys(next.right).length && !Object.keys(next.left).length) throw new Error('请至少填写一项左右眼检查数值。');
+        if (!Object.keys(next.right).length && !Object.keys(next.left).length && !next.photos?.length && !next.note?.trim()) throw new Error('请填写检查数值、备注或添加报告图片。');
         return [key, next];
       }));
       return { version: 1, kind: 'vision', records };
@@ -166,7 +176,7 @@
     }
     return { update, get: key => update(key, value => value) };
   }
-  function createEngine({ journal, request, lock = (_, job) => job(), onStatus = () => {}, debounceMs = 0, retryMs = 5000, autoRestoreAreas = [] }) {
+  function createEngine({ journal, request, lock = (_, job) => job(), onStatus = () => {}, debounceMs = 0, retryMs = 5000, autoConnect = false }) {
     const adapters = new Map(), states = new Map(), timers = new Map(), running = new Map(), rerun = new Set();
     let authenticated = false, closed = false, authRevision = 0;
     const keyFor = area => area;
@@ -187,13 +197,13 @@
       adapters.set(area, adapter);
       const entry = await journal.get(keyFor(area));
       report(area, { enabled: entry.enabled, pending: !M.equal(await local(area), entry.base), conflict: entry.conflict, error: null, savedAt: entry.savedAt || null });
-      if (entry.enabled && authenticated) schedule(area, 0);
+      if ((entry.enabled || autoConnect) && authenticated) schedule(area, 0);
     }
     async function changed(area, { delay = debounceMs } = {}) {
       if (!adapters.has(area)) return;
       const entry = await journal.get(keyFor(area));
       report(area, { pending: !M.equal(await local(area), entry.base), error: null });
-      if (entry.enabled && authenticated) {
+      if ((entry.enabled || autoConnect) && authenticated) {
         if (delay > 0) schedule(area, delay);
         else void sync(area);
       }
@@ -211,26 +221,6 @@
       report(area, { enabled: true });
       return sync(area);
     }
-    function restoreExisting(area) {
-      const revision = authRevision;
-      return run(area, async () => {
-        const entry = await journal.get(keyFor(area));
-        // @CfSecAICode 遵循消费金融安全编码 BE-AUTH-001 规范: 仅本人身份核验后恢复既有云端，退出后的迟到结果不得接入私人记录。
-        if (!authenticated || revision !== authRevision || closed || entry.enabled || entry.paused || entry.migrations?.length) return;
-        const reviewed = await preview(area);
-        if (!authenticated || revision !== authRevision || closed || !reviewed.remote.snapshot) return;
-        let connected = false;
-        await journal.update(keyFor(area), current => {
-          if (!authenticated || revision !== authRevision || current.enabled || current.paused || current.migrations?.length) return current;
-          connected = true;
-          return { ...current, enabled: true, migrations: [...(current.migrations || []), { local: reviewed.local, remote: reviewed.remote, at: new Date().toISOString(), automatic: true }] };
-        });
-        if (!connected) return;
-        report(area, { enabled: true });
-        // 继续原三方合并、冲突及回执链；同字段冲突不自动选择任一侧。
-        await perform(area);
-      }).catch(error => report(area, { error: error.message, pending: true }));
-    }
     async function applyReceipt(area, receipt) {
       // 回执先持久化再合入领域库；页面在这两步之间关闭时，下次打开继续处理。
       await journal.update(keyFor(area), entry => ({ ...entry, incoming: receipt }));
@@ -242,8 +232,11 @@
     }
     async function perform(area) {
       const key = keyFor(area);
+      const auth = authRevision;
+      // @CfSecAICode 遵循消费金融安全编码 BE-AUTH-001 规范: 仅在本人已核验且会话未变更时接回或上传私人记录。
+      const active = () => authenticated && auth === authRevision && !closed;
       let entry = await journal.get(key);
-      if (!entry.enabled || !authenticated) return;
+      if (!active() || (!entry.enabled && !autoConnect)) return;
       report(area, { syncing: true, error: null });
       try {
         if (entry.incoming) {
@@ -251,8 +244,20 @@
           entry = await journal.get(key);
         }
         for (let attempt = 0; attempt < 4; attempt++) {
+          if (!active()) return;
           const remote = await envelope(area, await request(area, 'GET'));
           const here = await local(area);
+          if (!active()) return;
+          if (!entry.enabled) {
+            entry = await journal.update(key, current => {
+              if (!active() || current.enabled) return current;
+              const migrations = current.migrations || [];
+              return { ...current, enabled: true, paused: false, migrations: migrations.length || (!here && !remote.snapshot) ? migrations
+                : [{ local: here, remote, at: new Date().toISOString(), automatic: true }] };
+            });
+            if (!active()) return;
+            report(area, { enabled: true });
+          }
           // 冲突选择只对预览过的远端版本有效。
           const choices = entry.conflict && M.equal(remote, entry.conflict.remote) && M.equal(here, entry.conflict.local) ? entry.conflict.choices || {} : {};
           const merged = M.merge(entry.base, here, remote.snapshot, choices);
@@ -266,9 +271,12 @@
           if (!M.equal(merged.snapshot, remote.snapshot)) {
             try { saved = await envelope(area, await request(area, 'PUT', { snapshot: merged.snapshot, revision: remote.revision })); }
             catch (error) { if (error.code === 'VERSION_CONFLICT' && attempt < 3) continue; throw error; }
+            if (!active()) return;
             if (!M.equal(saved.snapshot, merged.snapshot)) throw new Error('云端确认内容与提交不同，尚未标记已同步。');
           }
-          if (M.equal(await local(area), saved.snapshot)) {
+          const alreadyApplied = M.equal(await local(area), saved.snapshot);
+          if (!active()) return;
+          if (alreadyApplied) {
             await journal.update(key, value => ({ ...value, incoming: null, conflict: null, base: saved.snapshot, savedAt: saved.savedAt }));
             report(area, { conflict: null, error: null, savedAt: saved.savedAt, pending: false });
             return;
@@ -278,6 +286,7 @@
           return;
         }
       } catch (error) {
+        if (!active()) return;
         const current = await journal.get(key);
         if (error.code === 'MERGE_CONFLICT' && current.incoming) {
           const conflict = { local: await local(area), remote: current.incoming.remote, base: current.incoming.local, conflicts: error.conflicts, applying: true };
@@ -312,7 +321,7 @@
     function resolve(area, choices, reviewed = states.get(area)?.conflict) {
       return run(area, async () => {
         const entry = await journal.get(keyFor(area));
-        if (!entry.conflict) return;
+        if (!entry.conflict || !authenticated) return;
         const conflict = entry.conflict;
         if (!reviewed || !M.equal(conflict.local, reviewed.local) || !M.equal(conflict.remote, reviewed.remote) || !M.equal(conflict.base, reviewed.base) || Boolean(conflict.applying) !== Boolean(reviewed.applying)) throw new Error('冲突内容已变化，请刷新面板后重新选择。');
         if (!M.equal(await local(area), conflict.local)) throw new Error('本机记录已变化，请重新同步并查看冲突。');
@@ -329,7 +338,7 @@
       register, changed, preview, enable, sync, resolve,
       states: () => Object.fromEntries([...states].map(([key, value]) => [key, M.copy(value)])),
       // 每次打开或刷新后，身份确认即读取一次服务端；后续仅编辑、手动同步或待保存重试触发。
-      authenticate(value) { authenticated = value; authRevision++; return value ? Promise.all([...adapters.keys()].map(area => !states.get(area)?.enabled && autoRestoreAreas.includes(area) ? restoreExisting(area) : sync(area))) : Promise.resolve(); },
+      authenticate(value) { authenticated = value; authRevision++; return value ? Promise.all([...adapters.keys()].map(sync)) : Promise.resolve(); },
       async disable(area) { await journal.update(keyFor(area), entry => ({ ...entry, enabled: false, paused: true })); if (timers.has(area)) clearTimeout(timers.get(area)); report(area, { enabled: false }); },
       destroy() { closed = true; for (const timer of timers.values()) clearTimeout(timer); },
     };
@@ -486,7 +495,7 @@
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window === 'object' ? window : globalThis);
 
-/* 三个分类入口共用的同步状态、本人登录与首次迁入预览。 */
+/* 三个分类入口共用的同步状态、本人登录与自动连接。 */
 (function (root) {
   'use strict';
   const M = root.XiaoyaSyncModel;
@@ -503,13 +512,13 @@
     let apiBase = '', token = '', user = null, configurationError = '', dialog, popup, nonce, authTimer, engine, sessionKey;
     let initialized = false, verifiedToken = '', authTask, sessionStatus = 'checking', sessionError = '';
     let allSyncTask;
-    let allSync = { busy: false, results: [], skipped: [] };
+    let allSync = { busy: false, results: [] };
     const applying = new Set();
     const buttons = new Set(), listeners = new Set();
     const renderedConflicts = new WeakMap();
     const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('xiaoya-data-changed') : null;
     const lock = (key, job) => root.navigator?.locks ? root.navigator.locks.request(key, job) : Promise.reject(new Error('此浏览器缺少安全同步所需的 Web Locks，请使用新版浏览器。'));
-    const emit = area => { for (const callback of listeners) callback(area); };
+    const emit = area => { if (area === 'auth') publishVisionAccess(); for (const callback of listeners) callback(area); };
     const adapters = root.XiaoyaSyncAdapters.createAdapters({
       indexedDB: root.indexedDB, localStorage: root.localStorage, profileClient,
       notify(area) { emit(area); channel?.postMessage({ area }); },
@@ -522,6 +531,15 @@
       // @CfSecAICode 遵循消费金融安全编码 BE-SECRET-001 规范: 本机仅保存短期本站会话令牌，不保存 GitHub OAuth 凭据或私人账号。
       try { root.localStorage?.setItem(sessionKey, value); } catch { /* 保留标签页／内存会话。 */ }
       try { sessionStorage.setItem(sessionKey, value); } catch { /* 保留内存会话。 */ }
+    }
+    function canSeeVision() {
+      if (getSessionState().authenticated) return true;
+      if (!sessionKey || !apiBase) return false;
+      try { return /^[A-Za-z0-9_-]{43}$/.test(root.localStorage?.getItem(sessionKey) || ''); }
+      catch { return false; }
+    }
+    function publishVisionAccess() {
+      root.document?.documentElement.toggleAttribute('data-xiaoya-vision', canSeeVision());
     }
     function getSessionState() {
       const messages = {
@@ -546,17 +564,18 @@
       if (!token) throw Object.assign(new Error('请登录本人 GitHub 账号后同步。'), { code: 'AUTH_REQUIRED' });
       const requestToken = token;
       let response;
-      const path = { 'book-accounts': '/api/book-finder/accounts', 'assistant': '/api/assistant', 'assistant-search': '/api/assistant/search', 'assistant-memory': '/api/assistant/memory', 'xhs-sync': '/api/xiaohuasheng/sync', 'xhs-backup': '/api/xiaohuasheng/backup' }[area] || (['session', 'logout'].includes(area) ? '/api/' + area : '/api/data/' + area);
+      const photo = area === 'vision-photo';
+      const path = photo ? '/api/vision/photos/' + body.visit + (body.photo ? '/' + body.photo : '') : { 'book-accounts': '/api/book-finder/accounts', 'assistant': '/api/assistant', 'assistant-search': '/api/assistant/search', 'assistant-memory': '/api/assistant/memory', 'xhs-sync': '/api/xiaohuasheng/sync', 'xhs-backup': '/api/xiaohuasheng/backup' }[area] || (['session', 'logout'].includes(area) ? '/api/' + area : '/api/data/' + area);
       try {
         // @CfSecAICode 遵循消费金融安全编码 BE-SECRET-001 规范: 只有短期会话令牌进入固定 API 授权头，GitHub 密钥不进入前端。
-        response = await fetch(apiBase + path + (area === 'assistant-memory' && method === 'GET' && body?.conversationId ? '?conversationId=' + encodeURIComponent(body.conversationId) : ''), { method, redirect: 'error', cache: 'no-store', credentials: 'omit', headers: { Accept: 'application/json', Authorization: 'Bearer ' + requestToken, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body && method !== 'GET' ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(area.startsWith('assistant') ? 40000 : 25000) });
-      } catch { throw new Error(area === 'session' ? '登录状态核验连接失败，请重试；本地登录缓存已保留。' : area.startsWith('assistant') ? '智能服务连接未完成，已保留站内结果；不会自动重试。' : '云端连接失败，记录已保存在本机，将自动重试。'); }
+        response = await fetch(apiBase + path + (area === 'assistant-memory' && method === 'GET' && body?.conversationId ? '?conversationId=' + encodeURIComponent(body.conversationId) : ''), { method, redirect: 'error', cache: 'no-store', credentials: 'omit', headers: { Accept: 'application/json', Authorization: 'Bearer ' + requestToken, ...(body && method !== 'GET' ? { 'Content-Type': 'application/json' } : {}) }, ...(body && method !== 'GET' ? { body: JSON.stringify(photo ? body.image : body) } : {}), signal: AbortSignal.timeout(area.startsWith('assistant') ? 40000 : 25000) });
+      } catch { throw new Error(photo ? '报告图片传输失败，请稍后重试。' : area === 'session' ? '登录状态核验连接失败，请重试；本地登录缓存已保留。' : area.startsWith('assistant') ? '智能服务连接未完成，已保留站内结果；不会自动重试。' : '云端连接失败，记录已保存在本机，将自动重试。'); }
       if (response.status === 401) {
         clearSession(requestToken, 'expired');
         throw Object.assign(new Error('登录已过期，本机记录保留，重新登录后继续。'), { code: 'AUTH_REQUIRED' });
       }
       let value;
-      try { value = await response.json(); } catch { throw new Error('同步服务响应无效，记录仍在本机。'); }
+      try { value = photo && method === 'GET' && response.ok ? await response.blob() : await response.json(); } catch { throw new Error('同步服务响应无效，记录仍在本机。'); }
       if (!response.ok) throw Object.assign(new Error(value.message || '同步失败，记录仍在本机。'), { code: response.status === 409 ? 'VERSION_CONFLICT' : response.status === 403 ? 'ACCESS_DENIED' : value.code });
       // @CfSecAICode 遵循消费金融安全编码 BE-AUTH-001 规范: 会话变更后丢弃旧请求的成功响应。
       if (token !== requestToken) throw Object.assign(new Error('登录会话已变更，请重试。'), { code: 'AUTH_REQUIRED' });
@@ -579,12 +598,12 @@
       const syncAllButton = dialog?.querySelector('[data-sync-all]');
       if (syncAllButton) {
         syncAllButton.disabled = allSync.busy || !getSessionState().authenticated;
-        syncAllButton.textContent = allSync.busy ? '同步中…' : user && !Object.values(engine?.states() || {}).some(state => state.enabled) ? '连接并同步' : '一键同步';
+        syncAllButton.textContent = allSync.busy ? '同步中…' : '一键同步';
       }
       const syncAllStatus = dialog?.querySelector('[data-sync-all-status]');
       if (syncAllStatus) {
         const labels = { synced: '已同步', conflict: '有冲突，请核对', error: '失败，请重试', pending: '等待云端确认', syncing: '仍在同步', 'auth-required': '请重新登录', 'connection-required': '尚未连接', 'configuration-error': '配置异常', 'not-configured': '服务未配置' };
-        syncAllStatus.textContent = user && !Object.values(engine?.states() || {}).some(state => state.enabled) ? '首次使用此浏览器，请点击“连接并同步”预览全部记录，确认后开始同步。' : (allSync.busy ? '正在同步已连接记录… ' : '') + allSync.results.map(({ area, status }) => names[area] + '：' + (labels[status] || '未完成')).join('；') + (!allSync.busy && allSync.skipped.length ? '。未连接或已暂停的记录未同步。' : '');
+        syncAllStatus.textContent = (allSync.busy ? '正在同步全部记录… ' : '') + allSync.results.map(({ area, status }) => names[area] + '：' + (labels[status] || '未完成')).join('；');
       }
       for (const button of buttons) {
         if (!button.isConnected) { buttons.delete(button); continue; }
@@ -611,7 +630,7 @@
             heading.tabIndex = -1; heading.focus({ preventScroll: true });
           }
         }
-        card.querySelector('[data-sync-state]').textContent = state.error || (state.conflict ? state.conflict.conflicts.length + ' 项冲突，选择后点击确认。' : state.enabled ? state.syncing ? '正在同步' : state.pending ? '本机已保存，等待同步' : '已与云端同步' : '尚未连接；先预览再确认。');
+        card.querySelector('[data-sync-state]').textContent = state.error || (state.conflict ? state.conflict.conflicts.length + ' 项冲突，选择后点击确认。' : state.syncing ? '正在同步' : !state.enabled ? '等待自动连接' : state.pending ? '本机已保存，等待同步' : state.savedAt ? '已与云端同步' : '已连接，暂无云端记录');
         const saved = card.querySelector('[data-sync-saved]');
         saved.hidden = !state.savedAt;
         saved.textContent = state.savedAt ? '最近云端确认：' + new Date(state.savedAt).toLocaleString('zh-CN') : '';
@@ -633,7 +652,7 @@
         const journal = root.XiaoyaSyncEngine.createJournal(root.indexedDB);
         const scope = apiBase || 'local-only';
         engine = root.XiaoyaSyncEngine.createEngine({
-          autoRestoreAreas: ['english', 'vision'],
+          autoConnect: true,
           journal: { get: area => journal.get(scope + '|' + area), update: (area, change) => journal.update(scope + '|' + area, change) },
           request, lock,
           onStatus() { updateButtons(); emit('sync-state'); },
@@ -646,11 +665,11 @@
         token = savedToken();
         sessionStatus = !apiBase ? 'not-configured' : token ? 'checking' : 'signed-out';
       } catch (error) { configurationError = error.message; sessionStatus = 'configuration-error'; }
-      initialized = true;
+      initialized = true; publishVisionAccess();
       if (!configurationError && apiBase && token) {
         try { await authenticate(); } catch { /* 核验结果由共享会话状态呈现，临时失败不清除令牌。 */ }
       }
-      updateButtons();
+      updateButtons(); emit('auth');
     }
     function authenticate() {
       // @CfSecAICode 遵循消费金融安全编码 BE-AUTH-001 规范: 仅复用本页面已由服务端核验的同一令牌，不用本地缓存身份放行私人功能。
@@ -714,14 +733,6 @@
       });
       return button;
     }
-    function summary(area, data) {
-      if (!data) return '暂无记录';
-      if (area === 'profile') return data.name;
-      if (area === 'growth') return Object.values(data.records).filter(r => r.completedAt).length + ' 项完成 · ' + Object.values(data.records).filter(r => r.note).length + ' 篇手记';
-      if (area === 'vision') return Object.values(data.records).filter(r => !r.deleted).length + ' 次检查 · ' + Object.values(data.records).filter(r => r.deleted).length + ' 条可恢复记录';
-      if (area === 'health') return Object.values(data.records).filter(r => r.status === 'observed').length + ' 项已观察到 · ' + Object.values(data.records).filter(r => r.status === 'not-yet').length + ' 项暂未观察到 · ' + Object.values(data.records).filter(r => r.note).length + ' 篇手记';
-      return data.profile.vocabulary + ' 听力词汇 · ' + Object.keys(data.records).length + ' 份素材记录';
-    }
     function sameConflict(left, right) {
       if (!left || !right) return !left && !right;
       return M.equal(left.local, right.local) && M.equal(left.remote, right.remote) && M.equal(left.base, right.base) && Boolean(left.applying) === Boolean(right.applying);
@@ -744,7 +755,19 @@
           for (const input of form.querySelectorAll('input[type="radio"]')) input.checked = input.value === side;
           updateSelection();
         }));
-        updateSelection(); form.append(bulk, selection);
+        const confirmButtons = [];
+        const confirmChoices = async () => {
+          if (!form.reportValidity()) return;
+          for (const button of confirmButtons) button.disabled = true;
+          try {
+            await engine.resolve(area, { ...choices }, state.conflict);
+            await open();
+          } finally {
+            for (const button of confirmButtons) button.disabled = false;
+          }
+        };
+        for (let i = 0; i < 2; i++) confirmButtons.push(action('确认选择并继续同步', confirmChoices));
+        updateSelection(); form.append(bulk, selection, confirmButtons[0]);
         state.conflict.conflicts.forEach((item, index) => {
           const field = element('fieldset'); field.append(element('legend', item.path.join(' / ')));
           for (const side of ['local', 'remote']) {
@@ -755,38 +778,11 @@
           }
           form.append(field);
         });
-        form.append(action('确认选择并继续同步', async () => { if (!form.reportValidity()) return; await engine.resolve(area, { ...choices }, state.conflict); await open(); }));
+        form.append(confirmButtons[1]);
         form.addEventListener('submit', e => e.preventDefault()); card.append(form);
-      } else if (!state.enabled) card.append(action('预览并连接', async () => {
-        const preview = await engine.preview(area);
-        const details = element('div', undefined, 'site-sync-preview');
-        details.append(element('p', '本机：' + summary(area, preview.local)), element('p', '云端：' + summary(area, preview.remote.snapshot)), element('p', preview.conflicts.length ? '存在相同字段的差异，连接后须逐项选择，暂不覆盖。' : '不同记录会合并；空云端可接收本机记录。'));
-        details.append(action('确认连接这类记录', async () => { await engine.enable(area, preview); await open(); }));
-        card.querySelector('.site-sync-preview')?.remove(); card.append(details);
-      }));
-      else card.append(action('立即同步', async () => { await engine.sync(area); await open(); }), action('暂停同步', async () => { await engine.disable(area); await open(); }));
+      } else card.append(action('立即同步', () => sync(area)));
       renderedConflicts.set(card, state.conflict || null);
       return card;
-    }
-    async function previewAllConnections() {
-      const target = dialog;
-      const previews = [];
-      const status = target.querySelector('[data-sync-all-status]');
-      status.textContent = '正在读取本机与云端记录，尚未连接或写入…';
-      target.querySelector('[data-sync-connect-all]')?.remove();
-      for (const area of Object.keys(names)) {
-        if (!engine.states()[area]?.enabled) previews.push({ area, preview: await engine.preview(area) });
-      }
-      if (target !== dialog || !target.open || !user) return;
-      const panel = element('section', undefined, 'site-sync-card'); panel.dataset.syncConnectAll = '';
-      panel.append(element('h3', '连接全部记录前，请核对'), element('p', '确认后合并无冲突的记录；有差异的字段仍需逐项选择，不自动覆盖。'));
-      for (const { area, preview } of previews) panel.append(element('h4', names[area]), element('p', '本机：' + summary(area, preview.local)), element('p', '云端：' + summary(area, preview.remote.snapshot)), element('p', preview.conflicts.length ? preview.conflicts.length + ' 项差异，连接后继续核对。' : '无字段冲突，可合并。'));
-      panel.append(action('确认连接全部并同步', async () => {
-        for (const { area, preview } of previews) if (!engine.states()[area]?.enabled) await engine.enable(area, preview);
-        await syncAll(); await open();
-      }));
-      status.textContent = '已读取全部记录，尚未连接；请核对下方摘要后确认。';
-      status.after(panel); panel.tabIndex = -1; panel.focus(); panel.scrollIntoView({ block: 'nearest' });
     }
     async function open() {
       if (!initialized) await ready;
@@ -796,12 +792,11 @@
       const header = element('header');
       const title = element('h2', '记录同步与迁移'); title.id = 'site-sync-title'; dialog.setAttribute('aria-labelledby', title.id);
       const close = action('关闭', () => dialog.close()); close.setAttribute('aria-label', '关闭同步面板');
-      const syncAllButton = action('一键同步', () => Object.values(engine?.states() || {}).some(state => state.enabled) ? syncAll() : previewAllConnections()); syncAllButton.dataset.syncAll = '';
+      const syncAllButton = action('一键同步', syncAll); syncAllButton.dataset.syncAll = '';
       header.append(title, syncAllButton, close);
       const body = element('div', undefined, 'site-sync-body');
       const errorNode = element('p', configurationError, 'site-sync-error'); errorNode.dataset.syncError = ''; errorNode.setAttribute('role', 'alert');
-      body.append(element('p', '修改先保存在本机。连接后自动同步到 GitHub 私有仓库；断网可继续记录。'), errorNode);
-      body.append(element('p', '一键同步已连接的档案与记录；重新抓取小花生书架请使用“小花生同步”。'));
+      body.append(element('p', '登录后自动同步所有记录。断网时修改先保存在本机。'), errorNode);
       const syncAllStatus = element('p'); syncAllStatus.dataset.syncAllStatus = ''; syncAllStatus.setAttribute('role', 'status'); body.append(syncAllStatus);
       if (!apiBase) body.append(element('p', '同步服务尚未配置，当前仅保存在此浏览器。请继续保留 JSON 备份。'));
       else if (!getSessionState().authenticated) {
@@ -835,15 +830,14 @@
       if (!Object.hasOwn(names, area)) throw new Error('未知记录分类。');
       const state = engine?.states()[area] || {};
       const session = getSessionState();
-      const status = configurationError ? 'configuration-error' : !apiBase ? 'not-configured' : sessionStatus === 'checking' ? 'auth-checking' : sessionStatus === 'verification-error' ? 'auth-error' : !session.authenticated ? 'auth-required' : !state.enabled ? 'connection-required' : state.conflict ? 'conflict' : state.error ? 'error' : state.syncing ? 'syncing' : state.pending ? 'pending' : 'synced';
+      const status = configurationError ? 'configuration-error' : !apiBase ? 'not-configured' : sessionStatus === 'checking' ? 'auth-checking' : sessionStatus === 'verification-error' ? 'auth-error' : !session.authenticated ? 'auth-required' : state.conflict ? 'conflict' : state.error ? 'error' : state.syncing ? 'syncing' : !state.enabled ? 'connection-required' : state.pending ? 'pending' : 'synced';
       return { ...state, ...session, status, configured: !!apiBase, ok: status === 'synced', ...(configurationError ? { error: configurationError } : {}) };
     }
     async function getState(area) { await ready; return areaState(area); }
     async function sync(area) {
       await ready;
       const before = areaState(area);
-      // 未登录或未确认连接时不擅自迁入；调用方可打开原同步面板继续原有确认流程。
-      if (!before.authenticated || before.status === 'connection-required') return before;
+      if (!before.authenticated) return before;
       await engine.sync(area);
       updateButtons();
       // 引擎将网络错误与冲突保存在分类状态中；Promise结束不代表同步成功。
@@ -853,17 +847,17 @@
       if (allSyncTask) return allSyncTask;
       allSyncTask = (async () => {
         await ready;
-        const connected = Object.keys(names).filter(area => engine?.states()[area]?.enabled);
-        allSync = { busy: true, results: [], skipped: Object.keys(names).filter(area => !connected.includes(area)) };
+        const areas = Object.keys(names);
+        allSync = { busy: true, results: [] };
         updateButtons();
         try {
-          for (const area of connected) {
+          for (const area of areas) {
             let result;
             try { result = await sync(area); }
             catch (error) { result = { ok: false, status: 'error', error: error.message }; }
             allSync.results.push({ area, ...result }); updateButtons();
           }
-          return { ok: connected.length > 0 && allSync.results.every(result => result.ok), results: allSync.results, skipped: allSync.skipped };
+          return { ok: allSync.results.every(result => result.ok), results: allSync.results, skipped: [] };
         } finally { allSync.busy = false; allSyncTask = null; updateButtons(); }
       })();
       return allSyncTask;
@@ -889,7 +883,7 @@
     // 打开页面在 authenticate 中读取一次；不因定时、切回页面或焦点变化轮询私人记录。
     // 断网恢复只续传尚未保存的修改，不重复检查已同步记录。
     root.addEventListener('online', () => {
-      if (engine && user) for (const [area,state] of Object.entries(engine.states())) if (state.enabled && state.pending && !state.conflict) void engine.sync(area);
+      if (engine && user) for (const [area,state] of Object.entries(engine.states())) if ((state.pending || !state.enabled) && !state.conflict) void engine.sync(area);
     });
     if (channel) channel.onmessage = event => { if (names[event.data?.area]) { emit(event.data.area); void engine?.changed(event.data.area); } };
     root.addEventListener('storage', event => {
@@ -906,7 +900,13 @@
     profileClient.subscribe((profile, error) => { if (!error && !applying.has('profile')) void changed('profile').catch(showError); });
     const ready = init();
     singleton = {
-      ready, open, changed, sync, syncAll, getState, getSessionState, retryAuthentication,
+      ready, open, changed, sync, syncAll, getState, getSessionState, retryAuthentication, canSeeVision,
+      async visionPhoto(visit, photo, image) {
+        await ready;
+        if (!getSessionState().authenticated) throw new Error('请先使用本人 GitHub 登录，再传输报告图片。');
+        if (!/^vision-[a-zA-Z0-9-]{1,80}$/.test(visit) || (photo && !/^[a-f0-9-]{36}\.(?:jpg|png|webp)$/.test(photo))) throw new Error('报告图片标识无效。');
+        return request('vision-photo', image ? 'POST' : 'GET', { visit, photo, image });
+      },
       async bookFinderAccounts() {
         await ready;
         const currentToken = token;
@@ -920,7 +920,7 @@
       async assistantMemory(conversationId) { await ready; return request('assistant-memory', 'GET', { conversationId }); },
       async forgetAssistantMemory(change) { await ready; return request('assistant-memory', 'POST', change); },
       async assistantStatus() { await ready; return request('assistant', 'GET'); },
-      async readAssistantRecords(onlyArea) { await ready; return Object.fromEntries(await Promise.all(Object.entries(adapters).filter(([area]) => area !== 'profile' && (!onlyArea || area === onlyArea)).map(async ([area, adapter]) => [area, await adapter.read()]))); }, readXiaohuasheng, backupEnglish, subscribe(callback) { listeners.add(callback); return () => listeners.delete(callback); },
+      async readAssistantRecords(onlyArea) { await ready; return Object.fromEntries(await Promise.all(Object.entries(adapters).filter(([area]) => area !== 'profile' && (area !== 'vision' || canSeeVision()) && (!onlyArea || area === onlyArea)).map(async ([area, adapter]) => [area, await adapter.read()]))); }, readXiaohuasheng, backupEnglish, subscribe(callback) { listeners.add(callback); return () => listeners.delete(callback); },
       createButton() {
         const button = element('button', undefined, 'site-sync-button'); button.type = 'button';
         button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 7h-6m6 0V1M4 17h6m-6 0v6M5 8a8 8 0 0 1 14-3l1 2M4 17l1 2a8 8 0 0 0 14-3"/></svg><span></span>';
@@ -950,12 +950,12 @@
           h('span',{class:'library-book-actions'},actions),
           context?h('div',{class:'library-book-context'},context):null,topics,evidence));
     }
-    function shelfCard({attrs={},cover,title,onOpen,completed,total,status,note}) {
+    function shelfCard({attrs={},cover,title,onOpen,completed,total,status,note,progressLabel='书架'}) {
       return h('article',{...attrs,class:'library-card shelf-card '+(attrs.class||'')},
         h('button',{type:'button',class:'shelf-open',onclick:onOpen,
           'aria-label':'查看'+title+'全部书目与阅读状态','aria-haspopup':'dialog',title:'查看完整详情'},
           cover,h('span',{class:'shelf-card-heading'},h('strong',{},title),
-            h('span',{class:'shelf-card-progress'},h('span',{},total?'书架 '+completed+'／'+total+'本':note),total?h('span',{},status):null),
+            h('span',{class:'shelf-card-progress'},h('span',{},total?progressLabel+' '+completed+'／'+total+'本':note),total?h('span',{},status):null),
             total?h('progress',{max:total,value:completed,'aria-label':title+'已阅读 '+completed+'／'+total+' 本'}):null)));
     }
     function completionControl({id,title,done,external,disabled=external,onChange}) {
@@ -3758,19 +3758,28 @@ function bookScope(record,scopes=[],unit='个'){
   return scope;
 }
 function partKey(key,identity){let hash=2166136261;for(const c of identity)hash=Math.imul(hash^c.charCodeAt(0),16777619);return key+':p'+(hash>>>0).toString(36);}
+function recordingEditionGroup(entry,unit){
+  const levels=(unit.item?.materials||[]).map(material=>material.level).filter(Boolean);
+  const matchesLevels=allowed=>allowed?levels.length>0&&levels.every(level=>allowed.includes(level)):!levels.length;
+  const scoped=entry?.recordingEditionGroups?.find(group=>group.stageIds.includes(unit.stageId)&&matchesLevels(group.levels));
+  const settings=scoped||((!unit.item||matchesLevels(entry?.recordingLevels))?entry:null);
+  return {options:settings?.recordingEditions||[],note:settings?.recordingNote||''};
+}
 function expandBookUnits(unit,levels,catalog,record){
   const model=typeof module==='object'&&module.exports?require('./model.js'):root.EnglishModel;
   const entry=model.publicationEntry(catalog,unit.resourceId),meta=json(record?.note),old=unitBooks(record);
-  const sourceLevels=unit.item.materials.map(m=>m.level).filter(Boolean);
-  const canChooseEdition=entry?.recordingLevels?sourceLevels.length>0&&sourceLevels.every(level=>entry.recordingLevels.includes(level)):!sourceLevels.length;
-  const editions=canChooseEdition?entry?.recordingEditions:[];
+  const {options:editions,note}=recordingEditionGroup(entry,unit);
   const edition=editions?.find(e=>e.id===meta?.recordingEdition)||(old?.edition&&editions?.find(e=>{const scope=entry.scopes.find(s=>s.id===e.scopeId);return scope&&(scope.edition||entry.edition)===old.edition;}))||editions?.find(e=>e.default)||editions?.[0];
-  const scope=edition?bookScopes(unit.resourceId,[],catalog,unit.stageId).find(s=>s.id===edition.scopeId):unit.bookScopes.find(s=>s.default);
-  if(scope&&!scope.recordByLevel&&(scope.parts.length>1||edition))return scope.parts.map(part=>{
+  const scopeIds=edition?.scopeIds||[edition?.scopeId];
+  const scopes=edition&&!edition.keepReferenceLevels
+    ?bookScopes(unit.resourceId,[],catalog,unit.stageId).filter(scope=>scopeIds.includes(scope.id))
+    :unit.bookScopes.filter(s=>s.default).slice(0,1);
+  const splitScopes=scopes.filter(scope=>!scope.recordByLevel&&(scope.parts.length>1||edition));
+  if(splitScopes.length)return splitScopes.flatMap(scope=>scope.parts.map(part=>{
     const title=scope.title||unit.item.resource.title,identity=JSON.stringify([scope.edition,part.label]);
     const partScope={id:partKey('part',identity),label:part.label,total:part.count,edition:scope.edition,origin:'catalog'};
-    return {...unit,key:partKey(unit.key,identity),parentKey:unit.key,label:title+' · '+part.label,partTitle:title,partScope,editionId:edition?.id,editionOptions:editions||[],recordingNote:edition?entry.recordingNote:'',bookScopes:[]};
-  });
+    return {...unit,key:partKey(unit.key,identity),parentKey:unit.key,label:title+' · '+part.label,partTitle:title,partScope,publicationScopeId:scope.id,editionId:edition?.id,editionOptions:editions,recordingNote:edition?note:'',bookScopes:[]};
+  }));
   if(levels.length>1)return levels.map(level=>({...unit,key:partKey(unit.key,level.id),parentKey:unit.key,label:unit.item.resource.title+' · '+level.label,partLevel:level,bookScopes:bookScopes(unit.resourceId,[level.label],catalog,unit.stageId)}));
   return [unit];
 }
@@ -3811,7 +3820,8 @@ function sharedQuantityUpdate(records,resourceId,scope,completed,unit='个'){
   return key?{[key]:unitQuantityProgressUpdate(completed,scope,records[key],unit)}:{};
 }
 function sharedEditionKey(resourceId,options){
-  return partKey('material.edition.v1:'+resourceId,JSON.stringify(options.map(option=>option.id).sort()));
+  // 扩充既有选版组时，沿用原组的记录键。
+  return partKey('material.edition.v1:'+resourceId,JSON.stringify(options.filter(option=>!option.extendsGroup).map(option=>option.id).sort()));
 }
 function sharedEditionUpdate(resourceId,options,editionId){
   if(!options.some(option=>option.id===editionId))throw new Error('请选择有效的素材版本。');
@@ -3819,7 +3829,7 @@ function sharedEditionUpdate(resourceId,options,editionId){
 }
 function sharedEditionRecord(records,unit,catalog){
   const model=typeof module==='object'&&module.exports?require('./model.js'):root.EnglishModel;
-  const options=model.publicationEntry(catalog,unit.resourceId)?.recordingEditions||[],record=materialRecord(records,unit);
+  const {options}=recordingEditionGroup(model.publicationEntry(catalog,unit.resourceId),unit),record=materialRecord(records,unit);
   if(unit.parentKey||!options.length)return record;
   let selected=json(records[sharedEditionKey(unit.resourceId,options)]?.note)?.recordingEdition;
   if(!selected&&json(record?.note)?.recordingEdition)return record;
@@ -4502,6 +4512,7 @@ return {MANUAL,EXTERNAL,AUTHORITY,INTERNALIZED,normalize,withReadScope,withReadi
 })(typeof globalThis!=='undefined'?globalThis:this,function(BP){
 'use strict';
 const PREFIX='reading.shelf.v1:';
+const LIST='reading.booklist.v1:',MEMBER='reading.booklist-book.v1:';
 const parse=value=>{try{return JSON.parse(value);}catch{return null;}};
 const identity=value=>typeof value==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(value);
 const text=(value,max)=>typeof value==='string'&&value.trim().length>0&&value.length<=max;
@@ -4606,6 +4617,29 @@ function apply(records,snapshot,options={}){
   }
   for(const [key,record] of Object.entries(records||{}))if(key.startsWith(PREFIX+owner+':')&&record.status==='using'&&!active.has(key))result.changes[key]={...record,status:'not-started'};
   result.shelf={english:english.length,books:english.filter(book=>!excluded(book)&&!book.isCollection).length};
+  if(catalog.booklists){
+    if(catalog.booklists.complete!==true)result.shelf.booklists={status:'error'};
+    else{
+      const source=catalog.booklists,activeLists=new Set(),activeMembers=new Set();
+      if(source.version!==1||source.visibility!=='public'||String(source.accountId)!==owner||!Number.isFinite(Date.parse(source.fetchedAt))||!Array.isArray(source.lists))throw Error('书单身份或范围不完整，原记录保留。');
+      for(const list of source.lists){
+        if(!/^[1-9]\d{0,19}$/.test(list.id)||!text(list.title,1000)||!Array.isArray(list.kinds)||!list.kinds.length||list.kinds.some(kind=>!['created','favorite'].includes(kind))||!Array.isArray(list.books)||list.bookCount!==list.books.length)throw Error('书单目录不完整，原记录保留。');
+        const key=LIST+owner+':'+list.id;if(activeLists.has(key))throw Error('书单身份重复。');activeLists.add(key);
+        result.changes[key]={status:'using',note:JSON.stringify({version:1,accountId:owner,id:list.id,title:list.title,kinds:list.kinds,bookCount:list.bookCount,fetchedAt:source.fetchedAt,visibility:source.visibility})};
+        const seen=new Set();
+        for(const book of list.books){
+          validateBook(book);if(seen.has(book.bookId))throw Error('书单成员重复。');seen.add(book.bookId);if(!englishEdition(book))continue;
+          const memberKey=MEMBER+owner+':'+list.id+':'+book.bookId;
+          // @CfSecAICode 遵循消费金融安全编码 BE-AUTH-002 规范: 书单成员仅存书目白名单，不把书单成员关系当作已读／拥有事实。
+          const fields=Object.fromEntries(['bookId','appBookId','title','language','isCollection','cover','author','publisher','isbn','seriesTitle','catalogTags','series'].filter(field=>book[field]!==undefined).map(field=>[field,book[field]]));
+          const note=JSON.stringify({version:1,accountId:owner,listId:list.id,...fields});if(note.length>4000)throw Error('书单元信息超出保存容量。');
+          activeMembers.add(memberKey);result.changes[memberKey]={status:'using',note};
+        }
+      }
+      for(const [key,record]of Object.entries(records||{}))if((key.startsWith(LIST+owner+':')&&!activeLists.has(key)||key.startsWith(MEMBER+owner+':')&&!activeMembers.has(key))&&record.status==='using')result.changes[key]={...record,status:'not-started'};
+      result.shelf.booklists={status:'synced',lists:source.lists.length,visibility:source.visibility};
+    }
+  }
   return result;
 }
 function groups(records,options={}){
@@ -4646,6 +4680,24 @@ function displaySeries(book){
   if([book.title,book.series?.title].some(label=>/construction\s+site|晚安工地上的车/i.test(label||'')))return {id:'curated-construction-site',title:'Construction Site'};
   return book.series;
 }
+function booklistGroups(records,options={}){
+  const lists=Object.entries(records||{}).flatMap(([key,record])=>{
+    const list=key.startsWith(LIST)&&record.status==='using'?parse(record.note):null;
+    return list?.version===1&&key===LIST+list.accountId+':'+list.id?[list]:[];
+  });
+  return lists.flatMap(list=>{
+    const books=Object.entries(records||{}).flatMap(([key,record])=>{
+      if(!key.startsWith(MEMBER+list.accountId+':'+list.id+':')||record.status!=='using')return [];
+      const book=parse(record.note);if(book?.accountId!==list.accountId||book.listId!==list.id||key!==MEMBER+list.accountId+':'+list.id+':'+book.bookId)return [];
+      try{validateBook({...book,read:false});}catch{return [];}
+      const match=BP.matchEntry(options.plans,book,options.directory,options.catalog);
+      const publicId=match.candidates.length===1&&!match.conflicts.length?match.candidates[0].publicBookId:null;
+      return [{...book,id:publicId||'shelf-book-'+list.accountId+'-'+book.bookId,privateShelf:true,shelfGroupId:'shelf-booklist-'+list.accountId+'-'+list.id,seriesTitle:list.title}];
+    });
+    const completed=books.filter(book=>BP.bookState(records,book,options.directory,options.catalog).done).length;
+    return books.length?[{...list,booklistId:list.id,id:'shelf-booklist-'+list.accountId+'-'+list.id,series:true,books,total:books.length,completed,cover:books.find(book=>book.cover)?.cover,status:completed===books.length?'done':completed?'using':'not-started',booklist:true}]:[];
+  });
+}
 function topicIndex(options={}){
   const index=new Map();
   for(const book of [...(options.directory?.books||[]),...(options.topicDirectory?.books||[])]){
@@ -4672,7 +4724,7 @@ function filterGroups(groups,filters={},options={}){
     return matchingBooks.length?[{...group,matchingBooks,matchedTotal:matchingBooks.length}]:[];
   });
 }
-return {PREFIX,metadata,apply,groups,displaySeries,entries,topicIndex,filterGroups};
+return {PREFIX,metadata,apply,groups,displaySeries,entries,topicIndex,filterGroups,booklistGroups};
 });
 
 /* 普通站点按需读取公共书目；离线单文件仍使用内嵌目录。 */
@@ -5203,7 +5255,10 @@ function seriesCount(data,resource,model,volumes,filters={}){
   const levels=level=>model.getMaterialLevels({resource,materials:[{level}]}).map(x=>x.id);
   const parts=new Map(),covered=new Set(),selectionByAppearance=new Map();
   if(narrowed)for(const selection of filters.selections||[])for(const a of appearances){
-    if(a.routeId===selection.routeId&&a.stageId===selection.stageId)selectionByAppearance.set(a,selection);
+    if(a.routeId===selection.routeId&&a.stageId===selection.stageId){
+      const previous=selectionByAppearance.get(a);
+      selectionByAppearance.set(a,previous?{parts:[...previous.parts,...selection.parts]}:selection);
+    }
   }
   const scopes=entry?.scopes||[];
   for(const scope of scopes){
@@ -6590,14 +6645,16 @@ function readingSyncDetail(){
     busy?h('p',{role:'status'},progressText):null,
     error?h('p',{role:'alert'},error.message):null,
     error?h('p',{class:'small-note'},'未完成导入，原进度保留。'+(error.code==='AUTH_REQUIRED'?'本机 App 授权需要重新核对；登录小花生网页不能修复此授权。':'')):null,
-    ['local','cloud-live'].includes(result?.mode)?h('p',{role:'status'},'已'+(result.mode==='cloud-live'?'通过云端':'')+'实时读取完整书架 '+meta.wholeBookcaseCount+' 本，其中已读 '+meta.total+' 本；匹配 '+meta.matched+' 本，待核对 '+(meta.unmatched+meta.ambiguous)+' 本。共用素材进度已保存。'+(meta.shelf?'其他书架同步 '+meta.shelf.books+' 本英文书。':'')):null,
+    ['local','cloud-live'].includes(result?.mode)?h('p',{role:'status'},'已'+(result.mode==='cloud-live'?'通过云端':'')+'实时读取完整书架 '+meta.wholeBookcaseCount+' 本，其中已读 '+meta.total+' 本；已关联进度 '+meta.matched+' 本，未找到对应书目 '+meta.unmatched+' 本，匹配有歧义 '+meta.ambiguous+' 本。已关联的共用素材进度已保存到本机。'+(meta.shelf?'其他书架同步 '+meta.shelf.books+' 本英文书。':'')):null,
     result?.mode==='cloud'&&result.cloud.ok?h('p',{role:'status'},meta?'已获取云端快照并合入共用进度。此次未实时访问小花生。':'已完成私人记录同步，但云端尚无 App 已读快照。'):null,
     meta?h('p',{class:'small-note'},'小花生抓取时间：'+new Date(meta.fetchedAt).toLocaleString('zh-CN')+' · 已读 '+meta.total+' 本 · 匹配 '+meta.matched+' 本'):null,
     result?.cloud&&!result.cloud.ok?h('p',{role:'status'},cloudMessages[result.cloud.status]||'云端尚未确认，已保存的本机记录保留。'):null,
+    result?.cloud?.status==='conflict'?h('p',{class:'small-note'},'这是本机与云端同一记录的修改冲突，与书目匹配数量无关。请点击下方“核对同步冲突”，在英语记录中选择保留本机或云端值，再点击“确认选择并继续同步”；完成后重新获取小花生。'):null,
     ['local','cloud-live'].includes(result?.mode)&&result.cloud.ok?h('p',{class:'small-note'},'私人云端已确认，其他设备可同步获取。'):null,
     h('p',{class:'small-note'},'登录并连接私人英语记录后，每次打开英语启蒙自动同步一次；云端另在北京时间每天 03:00、10:00 同步书架、阅读状态与次数。无需打开网站或让 Mac 开机；失败保留原进度。'+(local?'未连接私人同步时仍可使用本机授权读取。':'')),
-    ['local','cloud-live'].includes(result?.mode)&&(result.unmatched.length||result.ambiguous.length)?h('details',{},h('summary',{},'待核对书目'),h('ul',{},[...result.ambiguous,...result.unmatched].map(book=>h('li',{},book.title)))):null,
-    h('div',{class:'form-actions'},h('button',{type:'button',class:'button',disabled:busy,onclick:()=>siteSync.open()},'打开记录同步'),h('button',{type:'button',class:'button primary',disabled:busy,onclick:syncXiaohuashengRead},busy?'同步中…':'重新获取小花生')));
+    ['local','cloud-live'].includes(result?.mode)&&result.unmatched.length?h('details',{},h('summary',{},'未找到对应书目 · '+result.unmatched.length+' 本'),h('p',{class:'small-note'},'这些书已从小花生读取，但未能关联到英语公共目录或“其他”英文书架的单册进度；也可能是中文、双语书或尚未收录的版本。不代表抓取失败，无需回小花生重新标记已读。若某本应出现在英语素材中，可打开原站核对具体版本；系统不会按同名强行关联。'),h('ul',{},result.unmatched.map(book=>h('li',{},h('a',{href:'https://www.xiaohuasheng.cn/book/'+encodeURIComponent(book.bookId),target:'_blank',rel:'noopener noreferrer'},book.title+' ↗'))))):null,
+    ['local','cloud-live'].includes(result?.mode)&&result.ambiguous.length?h('details',{},h('summary',{},'匹配有歧义 · '+result.ambiguous.length+' 本'),h('p',{class:'small-note'},'存在多个候选书目，或外站身份／旧映射不一致；为避免串版，本次未自动关联新的单册进度，原有记录保留。可打开原站确认版本，后续需核对目录映射；这里不要求你选择本机或云端记录。'),h('ul',{},result.ambiguous.map(book=>h('li',{},h('a',{href:'https://www.xiaohuasheng.cn/book/'+encodeURIComponent(book.bookId),target:'_blank',rel:'noopener noreferrer'},book.title+' ↗'),' · '+({'multiple-books':'多个候选书目','public-app-id-conflict':'公共目录的外站身份不一致','existing-app-id-conflict':'外站身份与已有记录不一致','existing-mapping-conflict':'新旧书目映射不一致'}[book.reason]||'版本或书目身份待核对'))))):null,
+    h('div',{class:'form-actions'},h('button',{type:'button',class:'button',disabled:busy,onclick:()=>siteSync.open()},result?.cloud?.status==='conflict'?'核对同步冲突':'打开记录同步'),h('button',{type:'button',class:'button primary',disabled:busy,onclick:syncXiaohuashengRead},busy?'同步中…':'重新获取小花生')));
 }
 function focusEnglishSearch(){document.getElementById('library-search')?.focus();}
 function askEnglishSearch(event){
@@ -7652,11 +7709,22 @@ function practiceCatalogLinks(unit){
 }
 function practiceEditionControls(units){
   const groups=new Map();
-  for(const unit of units)if(unit.editionOptions?.length&&!groups.has(unit.parentKey))groups.set(unit.parentKey,unit);
+  for(const unit of units){
+    if(!unit.editionOptions?.length)continue;
+    const key=P.sharedEditionKey(unit.resourceId,unit.editionOptions);
+    if(!groups.has(key))groups.set(key,unit);
+  }
   return [...groups.values()].map(unit=>{
     return h('div',{class:'practice-edition-choice'},h('div',{class:'practice-edition-switch',role:'group','aria-label':unit.item.resource.title+'的选读版本'},h('span',{},'选读版本'),unit.editionOptions.map(option=>h('button',{
       type:'button',id:'practice-edition-'+unit.parentKey+'-'+option.id,'aria-pressed':String(unit.editionId===option.id),title:option.label+'；切换后显示该版本各辑与本数',
-      onclick:()=>{if(unit.editionId!==option.id&&savePracticeRecords({[unit.parentKey]:P.unitEditionUpdate(option.id,S.records[unit.parentKey]),...P.sharedEditionUpdate(unit.resourceId,unit.editionOptions,option.id)}))render();}
+      onclick:e=>{
+        if(unit.editionId===option.id)return;
+        const id=e.currentTarget.id;
+        if(savePracticeRecords({[unit.parentKey]:P.unitEditionUpdate(option.id,S.records[unit.parentKey]),...P.sharedEditionUpdate(unit.resourceId,unit.editionOptions,option.id)})){
+          render();
+          document.getElementById(id)?.focus({preventScroll:true});
+        }
+      }
     },option.shortLabel||option.label))));
   });
 }
@@ -7913,7 +7981,7 @@ function practicePartForm(unit){
   const form=h('form',{class:'practice-form',oninput:e=>{e.currentTarget.dataset.dirty='true';},onsubmit:e=>{
     e.preventDefault();
     if(JSON.stringify(S.records[unit.parentKey]||null)!==base){form.querySelector('[role=alert]').textContent='这份记录刚刚发生变化，请重新打开后修改。';return;}
-    if(savePracticeRecords({[unit.parentKey]:P.unitEditionUpdate(form.elements.edition.value,S.records[unit.parentKey])})){form.dataset.dirty='false';closeModal();render();const next=practiceUnits(stages.get(unit.stageId)).find(u=>u.parentKey===unit.parentKey);if(next)document.getElementById('book-scope-'+next.key)?.focus({preventScroll:true});}
+    if(savePracticeRecords({[unit.parentKey]:P.unitEditionUpdate(form.elements.edition.value,S.records[unit.parentKey]),...P.sharedEditionUpdate(unit.resourceId,unit.editionOptions,form.elements.edition.value)})){form.dataset.dirty='false';closeModal();render();const next=practiceUnits(stages.get(unit.stageId)).find(u=>u.parentKey===unit.parentKey);if(next)document.getElementById('book-scope-'+next.key)?.focus({preventScroll:true});}
   }},h('h2',{},unit.label),unit.partScope?h('p',{},unit.partScope.edition+' · '+unit.partScope.total+(unit.partScope.unit||'本')):h('p',{class:'small-note'},'按本级分别记录完成数量；版本或总量未确定时不计算百分比。'),unit.recordingNote?h('p',{class:'small-note'},unit.recordingNote):null,h('details',{class:'practice-book-sources'},h('summary',{},'本阶段原文范围'),unit.item.materials.map(m=>h('div',{},h('p',{},m.original||unit.item.resource.title),src(m.sourceId)?sourceBtn(m.sourceId,m.page||1,'核对路线原图'):null))));
   const base=JSON.stringify(S.records[unit.parentKey]||null);
   if(unit.editionOptions?.length)form.append(h('label',{class:'form-row'},'手头版本',h('select',{name:'edition','aria-label':'素材版本'},unit.editionOptions.map(e=>h('option',{value:e.id,selected:unit.editionId===e.id},e.label)))),h('p',{class:'small-note'},'所选版本的各辑同时平铺，分别记录。切换版本保留各自记录，不换算分辑进度。'),h('p',{role:'alert',class:'form-error'}),h('button',{type:'submit',class:'button primary'},'保存版本'));
@@ -8090,7 +8158,7 @@ function bookCoverage(){
 function libraryQuery(){return libraryCollection==='routes'?S.libraryRouteSearch||'':S.search;}
 function libraryCollectionResources(){return libraryResources().filter(resource=>libraryCollection!=='routes'||resource.appearances?.length);}
 function libraryBooks(){return LB.entries(BOOKS,libraryResources(),EnglishModel,window.ROADMAP_RAW.resourceVolumes);}
-function libraryTopicEntries(){return renderValue('library-entries:'+libraryCollection,()=>LB.materialEntries(BOOKS,libraryCollectionResources(),EnglishModel,window.ROADMAP_RAW.resourceVolumes).concat(libraryCollection==='all'&&englishOwnerAuthenticated&&S.route==='all'&&S.age==='all'&&!S.sharedOnly?shelfEntries():[]));}
+function libraryTopicEntries(){return renderValue('library-entries:'+libraryCollection+':'+libraryGrouping(),()=>{const entries=LB.materialEntries(BOOKS,libraryCollectionResources(),EnglishModel,window.ROADMAP_RAW.resourceVolumes).concat(libraryCollection==='all'&&englishOwnerAuthenticated&&S.route==='all'&&S.age==='all'&&!S.sharedOnly?shelfSearchEntries():[]);if(libraryGrouping()!=='books')return entries;const seen=new Set();return entries.filter(book=>{if(seen.has(book.id))return false;seen.add(book.id);return true;});});}
 function libraryResultRow(entry){
   if(entry.privateShelf)return shelfBookCard(entry);
   if(entry.entryKind!=='resource')return bookRow(entry);
@@ -8135,7 +8203,7 @@ function computeLibraryBookResults({search=false}={}){
   if(!showSeries||S.librarySeries!=='all'&&!groups.some(group=>group.id===S.librarySeries)){S.librarySeries='all';S.librarySeriesScroll=0;}
   const matched=LB.filter(matching,BOOKS,{series:S.librarySeries});
   const result=grouped?LB.displayGroups(matched):matched;
-  const renderEntry=entry=>grouped?(entry.privateShelf?shelfSeriesCard(shelfGroups().find(group=>group.id===entry.id)):libraryCard(entry.resource)):libraryResultRow(entry);
+  const renderEntry=entry=>grouped?(entry.privateShelf?shelfSeriesCard([...shelfGroups(),...shelfBooklists()].find(group=>group.id===entry.id)):libraryCard(entry.resource)):libraryResultRow(entry);
   const key=JSON.stringify(['books',libraryCollection,libraryGrouping(),S.libraryTopic,S.librarySubtopic,S.librarySeries,S.route,S.age,S.libraryStageScope,S.type,libraryQuery(),S.sharedOnly,S.materialStatus]);if(key!==S.libraryKey){S.libraryKey=key;S.libraryLimit=18;}
   const bookList=h('div',{class:grouped?'resource-grid library-grid'+(S.libraryLayout==='covers'?' library-cover-grid':''):'library-book-list'+(S.libraryLayout==='covers'?' library-book-cover-grid library-cover-grid':'')});
   const visible=result.slice(0,S.libraryLimit);
@@ -8152,7 +8220,7 @@ function librarySeriesCount(resource){
     if(!units.some(u=>u.editionId||practiceBookScope(u)?.automaticDefault||P.unitBooks(practiceRawRecord(u))?.mode==='count'&&P.unitBooks(practiceRawRecord(u)).total!==null))return [];
     const parts=units.flatMap(u=>{
       const scope=practiceBookScope(u);if(!scope)return [];
-      const recording=entry?.recordingEditions?.find(e=>e.id===u.editionId),sourceScope=entry?.scopes.find(s=>s.id===recording?.scopeId),source=sourceScope?.parts.find(p=>p.label===scope.label);
+      const sourceScope=entry?.scopes.find(s=>s.id===u.publicationScopeId),source=sourceScope?.parts.find(p=>p.label===scope.label);
       const components=source?[source]:scope.parts?.length?scope.parts:[{label:scope.label,count:scope.total}];
       return components.map(part=>({...part,edition:scope.edition,unit:scope.unit||practiceQuantityUnit(u),group:part.group||sourceScope?.displayGroup||''}));
     });
@@ -8364,7 +8432,7 @@ function libraryLayoutToggle(){
 }
 function shelfSearchResults(query){
   if(!englishOwnerAuthenticated||S.route!=='all'||S.age!=='all'||S.libraryTopic!=='all'||S.sharedOnly||!['all','reader','book'].includes(S.type))return null;
-  const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean),groups=shelfGroups().filter(group=>(S.materialStatus==='all'||group.status===S.materialStatus)&&words.every(word=>[group.title,...group.books.map(book=>book.title)].join(' ').toLowerCase().includes(word)));
+  const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean),groups=[...shelfGroups(),...shelfBooklists()].filter(group=>(S.materialStatus==='all'||group.status===S.materialStatus)&&words.every(word=>[group.title,...group.books.map(book=>book.title)].join(' ').toLowerCase().includes(word)));
   if(!groups.length)return null;
   const list=h('div',{class:'resource-grid library-grid library-cover-grid other-shelf-grid'},groups.slice(0,18).map(shelfSeriesCard));
   return h('section',{class:'shelf-search-results'},h('p',{class:'result-count',role:'status'},'其他英文书架：'+groups.length+' 个匹配套系／单本'),list,automaticListTail({total:groups.length,limit:18,step:18,load:(from,to)=>list.append(...groups.slice(from,to).map(shelfSeriesCard))}));
@@ -8397,20 +8465,33 @@ function selectLibraryCollection(id){
 let shelfTitleClassifier;
 function shelfOptions(){return {plans:READING,directory:BOOKS,catalog:window.ROADMAP_RAW.resourceVolumes,liao:LIAO,resources:C.resources,collections:[window.ROADMAP_RAW.helloReading],topics:TOPICS,topicDirectory:{books:BOOKS.shelfTopicBooks||[]}};}
 function shelfGroups(){return renderValue('shelf-groups',()=>window.EnglishShelfLibrary.groups(S.records,shelfOptions()));}
+function shelfBooklists(){return renderValue('shelf-booklists',()=>window.EnglishShelfLibrary.booklistGroups(S.records,shelfOptions()).map(group=>({...group,books:group.books.map(book=>{
+  shelfTitleClassifier??=window.EnglishTitleTopics.create(window.ROADMAP_RAW.materialTopicRules,TOPICS);
+  const publicBook=renderValue('booklist-public-index',()=>new Map(BOOKS.books.map(item=>[item.id,item]))).get(book.id);
+  return {...book,resourceId:group.id,resourceIds:[group.id],edition:'小花生个人书单',level:'',appearances:[],resource:{id:group.id,title:group.title,type:'book',appearances:[]},topicRecord:publicBook?{...TOPICS.entryEvidence('book',publicBook),topics:TOPICS.entryTopics('book',publicBook),patterns:TOPICS.patterns('book',publicBook)}:shelfTitleClassifier.classify(book)};
+})})));}
 function shelfEntries(){
   shelfTitleClassifier??=window.EnglishTitleTopics.create(window.ROADMAP_RAW.materialTopicRules,TOPICS);
   return renderValue('shelf-entries',()=>window.EnglishShelfLibrary.entries(S.records,{...shelfOptions(),topics:TOPICS,titleClassifier:shelfTitleClassifier}));
 }
+function shelfSearchEntries(){return renderValue('shelf-search-entries',()=>shelfEntries().concat(shelfBooklists().flatMap(group=>group.books)));}
 function shelfBookStatus(book){return BP.bookState(S.records,book,BOOKS,window.ROADMAP_RAW.resourceVolumes).done?'done':'not-started';}
 function shelfBookCard(book){
   return materialLibrary.bookCard({cover:libraryBookCover(book),title:h('button',{type:'button',class:'text-link library-book-name',onclick:()=>openModal('shelf-series',book.shelfGroupId),'aria-haspopup':'dialog',title:'查看完整详情'},book.title),actions:[bookCompletionControl(book,'shelf-complete-'+book.bookId)],context:book.seriesTitle||book.series?.title||'私人书架',topics:h('div',{class:'library-book-topics'},topicUI.tags(TOPICS.entryTopics('book',book)),book.topicRecord?.status==='title-fallback'?h('span',{class:'small-note'},'书名兜底'):book.topicRecord?.status==='title-inferred'||book.topicStatus==='title-inferred'?h('span',{class:'small-note'},'按标题推测'):null),evidence:topicUI.evidence('book',book)});
 }
 function shelfSeriesDetail(id){
-  const books=shelfEntries().filter(book=>book.shelfGroupId===id);
+  const booklist=shelfBooklists().find(group=>group.id===id),books=booklist?.books||shelfEntries().filter(book=>book.shelfGroupId===id);
   if(!books.length)return h('p',{},'此书目已不在当前英文书架中。');
-  return h('div',{class:'shelf-series-detail'},h('h2',{},books[0].seriesTitle),h('p',{class:'small-note'},'书架 '+books.length+' 本 · 已阅读 '+books.filter(book=>shelfBookStatus(book)==='done').length+' 本'),seriesTopicBrowser(id,books,(visible,start=0)=>h('div',{class:'library-book-list library-book-cover-grid'},visible.slice(start).map(shelfBookCard))));
+  return h('div',{class:'shelf-series-detail'},h('h2',{},books[0].seriesTitle),h('p',{class:'small-note'},(booklist?'书单英文成员 ':'书架 ')+books.length+' 本 · 已阅读 '+books.filter(book=>shelfBookStatus(book)==='done').length+' 本'),booklist?h('p',{class:'small-note'},'小花生原站可见书单 · '+booklist.kinds.map(kind=>kind==='created'?'我创建的':'我收藏的').join('／')+' · 原书单 '+booklist.bookCount+' 项。书单成员不表示已拥有或已读；阅读状态复用同一单册记录。 ',h('a',{href:'https://www.xiaohuasheng.cn/read/userbooklist_'+booklist.booklistId,target:'_blank',rel:'noopener noreferrer'},'原书单 ↗')):null,seriesTopicBrowser(id,books,(visible,start=0)=>h('div',{class:'library-book-list library-book-cover-grid'},visible.slice(start).map(shelfBookCard))));
 }
-function shelfSeriesCard(group){return materialLibrary.shelfCard({cover:libraryBookCover({...group,id:group.series?null:group.books[0].id,title:group.books.find(book=>book.cover===group.cover)?.title||group.title}),title:group.title,onOpen:()=>openModal('shelf-series',group.id),completed:group.completed,total:group.total,status:P.STATUS[group.status]});}
+function shelfSeriesCard(group){return materialLibrary.shelfCard({cover:libraryBookCover({...group,id:group.series?null:group.books[0].id,title:group.books.find(book=>book.cover===group.cover)?.title||group.title}),title:group.title,onOpen:()=>openModal('shelf-series',group.id),completed:group.completed,total:group.total,status:P.STATUS[group.status],progressLabel:group.booklist?'书单':'书架'});}
+function shelfBooklistResults(){
+  const grouped=libraryGrouping('other')==='series',groups=shelfBooklists().map(group=>({...group,matching:LB.filter(group.books,BOOKS,{topic:otherShelfState.libraryTopic,subtopic:otherShelfState.librarySubtopic,query:otherShelfState.query,queryScope:grouped?'series':'book'}).filter(book=>otherShelfState.status==='all'||shelfBookStatus(book)===otherShelfState.status)})).filter(group=>group.matching.length);
+  if(!groups.length)return null;
+  const result=grouped?groups:[...new Map(groups.flatMap(group=>group.matching).map(book=>[book.id,book])).values()],card=grouped?shelfSeriesCard:shelfBookCard;
+  const list=h('div',{class:grouped?'resource-grid library-grid library-cover-grid other-shelf-grid':'library-book-list library-book-cover-grid'},result.slice(0,18).map(card));
+  return h('section',{},h('p',{class:'small-note'},(grouped?'我的书单 · '+groups.length+' 个专辑':'书单成员 · '+result.length+' 本')+' · 原站可见范围'),list,automaticListTail({total:result.length,limit:18,step:18,load:(from,to)=>list.append(...result.slice(from,to).map(card))}));
+}
 function otherShelfResults(){return renderBatch(computeOtherShelfResults);}
 function computeOtherShelfResults(){
   const matching=LB.filter(shelfEntries(),BOOKS,{topic:otherShelfState.libraryTopic,subtopic:otherShelfState.librarySubtopic,query:otherShelfState.query,queryScope:libraryGrouping('other')==='books'?'book':'series'}).filter(book=>otherShelfState.status==='all'||shelfBookStatus(book)===otherShelfState.status);
@@ -8421,10 +8502,10 @@ function computeOtherShelfResults(){
   const result=grouped?LB.displayGroups(matched):matched;
   const card=entry=>grouped?shelfSeriesCard(fullGroups.get(entry.id)):shelfBookCard(entry);
   const list=h('div',{class:grouped?'resource-grid library-grid library-cover-grid other-shelf-grid':'library-book-list library-book-cover-grid'},result.slice(0,otherShelfState.limit).map(card));
-  return h('div',{id:'other-shelf-results'},showSeries?librarySeriesTabs(groups,matching.length,{state:otherShelfState,prefix:'other',refresh:refreshOtherShelf}):null,h('p',{class:'result-count',role:'status'},(grouped?result.length+' 个套系／单本 · ':'')+matched.length+' 本 · 已读 '+matched.filter(book=>shelfBookStatus(book)==='done').length+' 本'),h('div',{id:'other-topic-books',role:showSeries?'tabpanel':null},result.length?list:h('p',{class:'empty'},'没有匹配的英文书目，可以同步进度或调整筛选。'),automaticListTail({total:result.length,limit:otherShelfState.limit,step:18,load:(from,to)=>{otherShelfState.limit=to;list.append(...result.slice(from,to).map(card));}})));
+  return h('div',{id:'other-shelf-results'},showSeries?librarySeriesTabs(groups,matching.length,{state:otherShelfState,prefix:'other',refresh:refreshOtherShelf}):null,shelfBooklistResults(),h('p',{class:'result-count',role:'status'},(grouped?result.length+' 个套系／单本 · ':'')+matched.length+' 本 · 已读 '+matched.filter(book=>shelfBookStatus(book)==='done').length+' 本'),h('div',{id:'other-topic-books',role:showSeries?'tabpanel':null},result.length?list:h('p',{class:'empty'},'没有匹配的英文书目，可以同步进度或调整筛选。'),automaticListTail({total:result.length,limit:otherShelfState.limit,step:18,load:(from,to)=>{otherShelfState.limit=to;list.append(...result.slice(from,to).map(card));}})));
 }
 let otherShelfTopicPicker;
-function otherShelfAvailableTopics(){return LB.filter(shelfEntries(),BOOKS,{query:otherShelfState.query,queryScope:libraryGrouping('other')==='books'?'book':'series'}).filter(book=>otherShelfState.status==='all'||shelfBookStatus(book)===otherShelfState.status).flatMap(book=>TOPICS.entryTopics('book',book));}
+function otherShelfAvailableTopics(){return LB.filter(shelfSearchEntries(),BOOKS,{query:otherShelfState.query,queryScope:libraryGrouping('other')==='books'?'book':'series'}).filter(book=>otherShelfState.status==='all'||shelfBookStatus(book)===otherShelfState.status).flatMap(book=>TOPICS.entryTopics('book',book));}
 function syncOtherShelfTopics(){
   if(!otherShelfTopicPicker)return;
   const normalized=otherShelfTopicPicker.sync(otherShelfState.libraryTopic,otherShelfState.librarySubtopic,otherShelfAvailableTopics());

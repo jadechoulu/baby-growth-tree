@@ -8,17 +8,14 @@ const source = await readFile(new URL('../shared/site-sync.js', import.meta.url)
 // 只模拟依赖边界，验证调用方可等待的结果，不模拟同步面板或布局。
 function harness({ apiBase = 'https://sync.example.test', loggedIn = true, expired = false, configurationFails = false, localTokens = [], sessionTokens, sessionResponses = [], xhsJobs = [], assistantResponses = [], bookResponses = [], initial = { enabled: true, pending: false, error: null, conflict: null }, areas } = {}) {
   let states = structuredClone(areas || { english: initial }), action = async () => {}, calls = 0;
-  const syncedAreas = [];
-  const previewedAreas = [], enabledAreas = [];
+  const syncedAreas = [], automaticallySynced = [];
   const storage = new Map(sessionTokens || (loggedIn ? [['xiaoya-cloud-session-v2:' + apiBase, 'test-session']] : [])), persistent = new Map(localTokens);
   const storageAPI = values => ({ getItem: key => values.get(key) || null, setItem: (key,value) => values.set(key,value), removeItem: key => values.delete(key) });
   let sessionCalls = 0; const popup = { closed: false, close() { this.closed = true; }, focus() {} };
   const engine = {
-    async register() {}, async changed() {}, authenticate() {},
+    async register() {}, async changed() {}, authenticate(ok) { if (ok) automaticallySynced.push(...Object.keys(states)); },
     states: () => structuredClone(states),
-    async sync(area) { assert.ok(Object.hasOwn(states, area)); calls++; syncedAreas.push(area); await action(area); },
-    async preview(area) { previewedAreas.push(area); return { local: null, remote: { snapshot: null, revision: null, savedAt: null }, conflicts: [] }; },
-    async enable(area, reviewed) { assert.ok(reviewed.remote); enabledAreas.push(area); states[area] = { enabled: true, pending: false }; },
+    async sync(area) { if (!Object.hasOwn(states, area)) return; calls++; syncedAreas.push(area); await action(area); },
   };
   class Element extends EventTarget {
     constructor(tag) { super(); this.tag = tag; this.children = []; this.dataset = {}; }
@@ -26,6 +23,8 @@ function harness({ apiBase = 'https://sync.example.test', loggedIn = true, expir
     set textContent(value) { this.text = String(value); }
     get textContent() { return (this.text || '') + this.children.map(child => child.textContent).join(''); }
     setAttribute() {}
+    contains(node) { return this === node || this.children.some(child => child.contains(node)); }
+    replaceWith(node) { node.parent = this.parent; this.parent.children[this.parent.children.indexOf(this)] = node; }
     querySelectorAll(selector) { return this.children.flatMap(child => [...(selector.startsWith('[data-') && Object.hasOwn(child.dataset, selector.slice(6, -1).replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())) || selector.startsWith('.') && child.className === selector.slice(1) ? [child] : []), ...child.querySelectorAll(selector)]); }
     querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
     after(node) { const at = this.parent.children.indexOf(this); node.parent = this.parent; this.parent.children.splice(at + 1, 0, node); }
@@ -39,7 +38,7 @@ function harness({ apiBase = 'https://sync.example.test', loggedIn = true, expir
   const window = Object.assign(new EventTarget(), {
     XiaoyaSyncModel: { equal: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
     XiaoyaSyncAdapters: { createAdapters: () => Object.fromEntries(Object.keys(states).map(area => [area, {}])) },
-    XiaoyaSyncEngine: { createJournal: () => ({}), createEngine: () => engine },
+    XiaoyaSyncEngine: { createJournal: () => ({}), createEngine: options => { assert.equal(options.autoConnect, true); return engine; } },
     localStorage: storageAPI(persistent), open: () => popup,
     navigator: { locks: { request: (_, callback) => callback() } },
   });
@@ -74,7 +73,7 @@ function harness({ apiBase = 'https://sync.example.test', loggedIn = true, expir
   };
   vm.runInNewContext(source, context);
   const client = window.XiaoyaSync.createClient({ profileClient: { subscribe() {} } });
-  return { client, document, window, popup, storage, persistent, sessionCalls:()=>sessionCalls, intervals:()=>intervals, previewedAreas, enabledAreas, requests, syncedAreas, calls: () => calls, setState(value, area = 'english') { states[area] = structuredClone(value); }, onSync(value) { action = value; } };
+  return { client, document, window, popup, storage, persistent, sessionCalls:()=>sessionCalls, intervals:()=>intervals, automaticallySynced, requests, syncedAreas, calls: () => calls, setState(value, area = 'english') { states[area] = structuredClone(value); }, onSync(value) { action = value; } };
 }
 
 test('已同步私人记录不设置轮询，切回和聚焦不拉取；恢复联网只续传未保存修改', async () => {
@@ -88,47 +87,34 @@ test('已同步私人记录不设置轮询，切回和聚焦不拉取；恢复�
   await new Promise(resolve=>setImmediate(resolve)); assert.equal(h.calls(), 1);
 });
 
-test('全未连接时顶部动作先预览五类记录，明确确认后才连接并执行一键同步', async () => {
-  const h = harness({ areas: Object.fromEntries(['profile', 'growth', 'health', 'vision', 'english'].map(area => [area, { enabled: false }])) });
+test('本人核验后自动连接全部分类，一键同步包含尚未连上的分类', async () => {
+  const areas = ['profile', 'growth', 'health', 'vision', 'english'];
+  const h = harness({ areas: Object.fromEntries(areas.map(area => [area, { enabled: false }])) });
   await h.client.open();
+  assert.deepEqual(h.automaticallySynced, areas);
   const trigger = h.document.body.querySelector('[data-sync-all]');
-  assert.equal(trigger.textContent, '连接并同步'); trigger.dispatchEvent(new Event('click'));
-  for (let i = 0; i < 8; i++) await new Promise(resolve => setImmediate(resolve));
-  assert.deepEqual(h.previewedAreas, ['profile', 'growth', 'health', 'vision', 'english']);
-  assert.deepEqual(h.enabledAreas, []); assert.equal(h.calls(), 0);
-  const preview = h.document.body.querySelector('[data-sync-connect-all]');
-  const confirm = preview.children.find(child => child.tag === 'button');
-  assert.equal(confirm.textContent, '确认连接全部并同步'); confirm.dispatchEvent(new Event('click'));
-  for (let i = 0; i < 8; i++) await new Promise(resolve => setImmediate(resolve));
-  assert.deepEqual(h.enabledAreas, ['profile', 'growth', 'health', 'vision', 'english']);
-  assert.deepEqual(h.syncedAreas, h.enabledAreas);
-  assert.equal(h.document.body.querySelector('[data-sync-all]').textContent, '一键同步');
-});
-
-test('一键同步只处理已连接分类，逐项等待真实结果；失败和冲突不妨碍其余分类', async () => {
-  const h = harness({ areas: { profile: { enabled: true }, growth: { enabled: true }, health: { enabled: false }, english: { enabled: true } } });
+  assert.equal(trigger.textContent, '一键同步');
   h.onSync(async area => {
-    if (area === 'profile') h.setState({ enabled: true, pending: false }, area);
-    if (area === 'growth') h.setState({ enabled: true, conflict: { conflicts: [{ key: 'a' }] } }, area);
-    if (area === 'english') throw Error('网络失败');
+    if (area === 'growth') h.setState({ enabled: true, conflict: { conflicts: [{ key: 'a', path: ['records', 'a'] }] } }, area);
+    else if (area === 'vision') throw Error('网络失败');
+    else h.setState({ enabled: true, pending: false }, area);
   });
   const result = await h.client.syncAll();
   assert.equal(result.ok, false);
-  assert.deepEqual(h.syncedAreas, ['profile', 'growth', 'english']);
-  assert.deepEqual(Array.from(result.results, item => item.status), ['synced', 'conflict', 'error']);
-  assert.deepEqual(Array.from(result.skipped), ['health', 'vision']);
-  assert.equal((await h.client.getState('health')).enabled, false);
+  assert.deepEqual(h.syncedAreas, areas);
+  assert.deepEqual(Array.from(result.results, item => item.status), ['synced', 'conflict', 'synced', 'error', 'synced']);
 });
 
 test('一键同步重复点击复用在途任务，完成后允许重试；不触发外站抓取', async () => {
-  const h = harness(); let release, entered;
+  const areas = Object.fromEntries(['profile', 'growth', 'health', 'vision', 'english'].map(area => [area, { enabled: true, pending: false }]));
+  const h = harness({ areas }); let release, entered;
   const started = new Promise(resolve => { entered = resolve; });
-  h.onSync(async () => { entered(); await new Promise(resolve => { release = resolve; }); });
+  h.onSync(async () => { if (!release) { entered(); await new Promise(resolve => { release = resolve; }); } });
   const first = h.client.syncAll(), second = h.client.syncAll();
   assert.equal(first, second); await started; assert.equal(h.calls(), 1);
   release(); assert.equal((await first).ok, true);
   h.onSync(async () => {}); assert.equal((await h.client.syncAll()).ok, true);
-  assert.equal(h.calls(), 2); assert.equal(h.requests.length, 0);
+  assert.equal(h.calls(), 10); assert.equal(h.requests.length, 0);
 });
 
 test('一键同步未登录不发送记录请求，全未连接不能误报全部成功', async () => {
@@ -136,10 +122,10 @@ test('一键同步未登录不发送记录请求，全未连接不能误报全�
   assert.equal((await anonymous.client.syncAll()).results[0].status, 'auth-required');
   assert.equal(anonymous.calls(), 0);
   const disconnected = harness({ initial: { enabled: false } });
-  assert.equal((await disconnected.client.syncAll()).ok, false); assert.equal(disconnected.calls(), 0);
+  assert.equal((await disconnected.client.syncAll()).ok, false); assert.equal(disconnected.calls(), 1);
 });
 
-test('手动分类同步区别未配置、配置失败、需登录和首次连接，均不伪造成功或自动迁入', async () => {
+test('手动分类同步区别未配置、配置失败、需登录和首次连接，均不伪造成功', async () => {
   for (const [options, status] of [
     [{ apiBase: '' }, 'not-configured'],
     [{ configurationFails: true }, 'configuration-error'],
@@ -148,7 +134,7 @@ test('手动分类同步区别未配置、配置失败、需登录和首次连�
     [{ initial: { enabled: false } }, 'connection-required'],
   ]) {
     const h = harness(options), result = await h.client.sync('english');
-    assert.equal(result.status, status); assert.equal(result.ok, false); assert.equal(h.calls(), 0);
+    assert.equal(result.status, status); assert.equal(result.ok, false); assert.equal(h.calls(), status === 'connection-required' ? 1 : 0);
   }
 });
 
@@ -191,7 +177,7 @@ test('手动同步等待分类引擎完成后才返回成功及服务端确认�
 
 test('引擎以状态报告的冲突、网络失败及仍待提交不会被Promise结束误报为成功', async () => {
   for (const [after, status] of [
-    [{ enabled: true, conflict: { conflicts: [{ key: 'a' }] }, pending: true }, 'conflict'],
+    [{ enabled: true, conflict: { conflicts: [{ key: 'a', path: ['records', 'a'] }] }, pending: true }, 'conflict'],
     [{ enabled: true, error: '网络失败', pending: true }, 'error'],
     [{ enabled: true, pending: true }, 'pending'],
     [{ enabled: true, pending: false, syncing: true }, 'syncing'],

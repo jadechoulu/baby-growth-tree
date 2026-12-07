@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { emptyVision, visits, points, equivalentSphere, acuityDecimal, acuityLabel, references, referenceWindow, ageYears, comparison, metricValue, assessmentAge, checkInsights, axialRatio } from '../lib/vision-model.mjs';
+import { emptyVision, visits, points, equivalentSphere, acuityDecimal, acuityLabel, references, referenceWindow, ageYears, comparison, metricValue, assessmentAge, checkInsights, axialRatio, checkDifference, biometryReference } from '../lib/vision-model.mjs';
 const require = createRequire(import.meta.url);
 const M = require('../shared/sync-model.js');
 const record = (date = '2026-11-16', extra = {}) => ({ date, cycloplegia: 'yes', chart: 'decimal', right: { sphere: 0, cylinder: -0.5, axis: 0 }, left: {}, ...extra });
@@ -43,9 +43,9 @@ test('趋势按检查日期的真实年龄投影，缺测、已删除和生日�
 
 test('SE只比较同眼同散瞳条件，不跨条件或按缺测生成变化', () => {
   const value = snapshot({
-    'vision-a': record('2026-01-01', { right: { sphere: 1.5, cylinder: 0 } }),
+    'vision-a': record('2026-01-01', { cycloplegicAgent: 'cyclopentolate', right: { sphere: 1.5, cylinder: 0 } }),
     'vision-b': record('2026-02-01', { cycloplegia: 'no', right: { sphere: 0, cylinder: 0 } }),
-    'vision-c': record('2026-03-01', { right: { sphere: 1, cylinder: 0 } }),
+    'vision-c': record('2026-03-01', { cycloplegicAgent: 'cyclopentolate', right: { sphere: 1, cylinder: 0 } }),
   });
   assert.deepEqual(comparison(value, 'right', 'se'), { delta: -0.5, days: 59 });
   assert.equal(comparison(value, 'left', 'se'), null);
@@ -98,7 +98,7 @@ test('三方合并保留不同日期和不同眼编辑，同字段冲突保留�
 });
 
 test('球镜按度投影，同一事实仍按D保存，不能套用等效球镜参考', () => {
-  const value = snapshot({ 'vision-a': record('2026-01-01', { right: { sphere: -1, cylinder: -.5 }, left: { sphere: -1.5 } }), 'vision-b': record('2026-03-01', { right: { sphere: -1.25 }, left: {} }) });
+  const value = snapshot({ 'vision-a': record('2026-01-01', { cycloplegicAgent: 'cyclopentolate', right: { sphere: -1, cylinder: -.5 }, left: { sphere: -1.5 } }), 'vision-b': record('2026-03-01', { cycloplegicAgent: 'cyclopentolate', right: { sphere: -1.25 }, left: {} }) });
   assert.equal(metricValue({ sphere: -1 }, 'sphere'), -100);
   assert.equal(metricValue({ sphere: 1.5 }, 'sphere'), 150);
   assert.equal(metricValue({}, 'sphere'), null);
@@ -146,12 +146,38 @@ test('按检查日半年取整，并按报告所用散瞳药物使用正式表2'
   assert.deepEqual(assessmentAge(birth, '2023-09-04'), { years: 6, rounded: 6 });
   assert.deepEqual(assessmentAge(birth, '2023-09-05'), { years: 6, rounded: 7 });
   const visit = record('2023-09-05', { cycloplegicAgent: 'cyclopentolate', left: { acuity: 1 }, right: { acuity: 1, sphere: 1.25, cylinder: 0 } });
-  assert.match(checkInsights(visit, null, birth).join(''), /7 岁推荐下限 \+1.48 D/);
-  assert.doesNotMatch(checkInsights({ ...visit, cycloplegicAgent: 'tropicamide' }, null, birth).join(''), /低于 7 岁/);
-  assert.doesNotMatch(checkInsights({ ...visit, cycloplegicAgent: undefined }, null, birth).join(''), /推荐下限/);
-  assert.doesNotMatch(checkInsights(visit, null, '2021-03-06').join(''), /推荐下限/);
+  assert.match(checkInsights(visit, birth).join(''), /7 岁推荐下限 \+1.48 D/);
+  assert.doesNotMatch(checkInsights({ ...visit, cycloplegicAgent: 'tropicamide' }, birth).join(''), /低于 7 岁/);
+  assert.doesNotMatch(checkInsights({ ...visit, cycloplegicAgent: undefined }, birth).join(''), /推荐下限/);
+  assert.doesNotMatch(checkInsights(visit, '2021-03-06').join(''), /推荐下限/);
   const atTwelve = { ...visit, date: '2029-03-05', right: { acuity: 1, sphere: .625, cylinder: 0 } };
-  assert.match(checkInsights(atTwelve, null, birth).join(''), /未低于/);
+  assert.match(checkInsights(atTwelve, birth).join(''), /未低于/);
+});
+
+test('检查对照逐眼核对条件，缺测、同日、异设备和换算口径混用均无变化量', () => {
+  const older = record('2026-01-01', { device: '设备甲', right: { axialLength: 22, cornealRadius: 7.5, lensThickness: 4, sphere: 1, cylinder: 0 } });
+  const newer = record('2026-03-01', { device: '设备甲', right: { axialLength: 22.5, cornealPower: 45, lensThickness: 3.75, sphere: .5, cylinder: 0 } });
+  assert.deepEqual(checkDifference(newer, older, 'right', 'lensThickness'), { delta: -.25 });
+  assert.deepEqual(checkDifference(newer, older, 'right', 'axialLength'), { delta: .5 });
+  assert.equal(checkDifference(newer, older, 'left', 'axialLength').reason, '其中一次缺测');
+  assert.equal(checkDifference(newer, older, 'right', 'axialRatio').reason, '角膜半径来源不同');
+  assert.equal(checkDifference(newer, older, 'right', 'se').reason, '散瞳药物未注明');
+  assert.equal(checkDifference(newer, { ...older, device: '设备乙' }, 'right', 'axialLength').reason, '测量仪器不同');
+  assert.equal(checkDifference(newer, { ...older, device: undefined }, 'right', 'lensThickness').reason, '测量仪器未注明');
+  assert.equal(checkDifference(newer, { ...older, date: newer.date }, 'right', 'axialLength').reason, '同日检查');
+  const data = snapshot({ 'vision-old': older, 'vision-new': newer });
+  assert.equal(comparison(data, 'right', 'axialRatio'), null);
+  assert.notEqual(...points(data, '2019-01-01', 'axialRatio').map(point => point.group));
+});
+
+test('眼轴和轴率比只在检查年龄及性别均符合时使用研究公布值', () => {
+  const report = record('2026-12-07', { sex: 'female', right: { axialLength: 22 } });
+  assert.deepEqual(biometryReference(report, '2022-12-07').axialLength, [21.41,21.78,22.14]);
+  assert.deepEqual(biometryReference(report, '2022-12-07').axialRatio, [2.78,2.81,2.85]);
+  assert.equal(biometryReference(report, '2022-12-08').axialLength, undefined);
+  assert.equal(biometryReference(report, '2007-12-07').axialLength, undefined);
+  assert.equal(biometryReference(report, '').axialLength, undefined);
+  assert.equal(biometryReference({ ...report, sex: undefined }, '2022-12-07').axialLength, undefined);
 });
 
 test('轴率比使用实测半径优先，资料缺失不推算度数；报告不要求虚填数值', () => {
