@@ -21,7 +21,7 @@
     const renderedConflicts = new WeakMap();
     const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('xiaoya-data-changed') : null;
     const lock = (key, job) => root.navigator?.locks ? root.navigator.locks.request(key, job) : Promise.reject(new Error('此浏览器缺少安全同步所需的 Web Locks，请使用新版浏览器。'));
-    const emit = area => { for (const callback of listeners) callback(area); };
+    const emit = area => { if (area === 'auth') publishVisionAccess(); for (const callback of listeners) callback(area); };
     const adapters = root.XiaoyaSyncAdapters.createAdapters({
       indexedDB: root.indexedDB, localStorage: root.localStorage, profileClient,
       notify(area) { emit(area); channel?.postMessage({ area }); },
@@ -34,6 +34,15 @@
       // @CfSecAICode 遵循消费金融安全编码 BE-SECRET-001 规范: 本机仅保存短期本站会话令牌，不保存 GitHub OAuth 凭据或私人账号。
       try { root.localStorage?.setItem(sessionKey, value); } catch { /* 保留标签页／内存会话。 */ }
       try { sessionStorage.setItem(sessionKey, value); } catch { /* 保留内存会话。 */ }
+    }
+    function canSeeVision() {
+      if (getSessionState().authenticated) return true;
+      if (!sessionKey || !apiBase) return false;
+      try { return /^[A-Za-z0-9_-]{43}$/.test(root.localStorage?.getItem(sessionKey) || ''); }
+      catch { return false; }
+    }
+    function publishVisionAccess() {
+      root.document?.documentElement.toggleAttribute('data-xiaoya-vision', canSeeVision());
     }
     function getSessionState() {
       const messages = {
@@ -58,17 +67,18 @@
       if (!token) throw Object.assign(new Error('请登录本人 GitHub 账号后同步。'), { code: 'AUTH_REQUIRED' });
       const requestToken = token;
       let response;
-      const path = { 'book-accounts': '/api/book-finder/accounts', 'assistant': '/api/assistant', 'assistant-search': '/api/assistant/search', 'assistant-memory': '/api/assistant/memory', 'xhs-sync': '/api/xiaohuasheng/sync', 'xhs-backup': '/api/xiaohuasheng/backup' }[area] || (['session', 'logout'].includes(area) ? '/api/' + area : '/api/data/' + area);
+      const photo = area === 'vision-photo';
+      const path = photo ? '/api/vision/photos/' + body.visit + (body.photo ? '/' + body.photo : '') : { 'book-accounts': '/api/book-finder/accounts', 'assistant': '/api/assistant', 'assistant-search': '/api/assistant/search', 'assistant-memory': '/api/assistant/memory', 'xhs-sync': '/api/xiaohuasheng/sync', 'xhs-backup': '/api/xiaohuasheng/backup' }[area] || (['session', 'logout'].includes(area) ? '/api/' + area : '/api/data/' + area);
       try {
         // @CfSecAICode 遵循消费金融安全编码 BE-SECRET-001 规范: 只有短期会话令牌进入固定 API 授权头，GitHub 密钥不进入前端。
-        response = await fetch(apiBase + path + (area === 'assistant-memory' && method === 'GET' && body?.conversationId ? '?conversationId=' + encodeURIComponent(body.conversationId) : ''), { method, redirect: 'error', cache: 'no-store', credentials: 'omit', headers: { Accept: 'application/json', Authorization: 'Bearer ' + requestToken, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body && method !== 'GET' ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(area.startsWith('assistant') ? 40000 : 25000) });
-      } catch { throw new Error(area === 'session' ? '登录状态核验连接失败，请重试；本地登录缓存已保留。' : area.startsWith('assistant') ? '智能服务连接未完成，已保留站内结果；不会自动重试。' : '云端连接失败，记录已保存在本机，将自动重试。'); }
+        response = await fetch(apiBase + path + (area === 'assistant-memory' && method === 'GET' && body?.conversationId ? '?conversationId=' + encodeURIComponent(body.conversationId) : ''), { method, redirect: 'error', cache: 'no-store', credentials: 'omit', headers: { Accept: 'application/json', Authorization: 'Bearer ' + requestToken, ...(body && method !== 'GET' ? { 'Content-Type': 'application/json' } : {}) }, ...(body && method !== 'GET' ? { body: JSON.stringify(photo ? body.image : body) } : {}), signal: AbortSignal.timeout(area.startsWith('assistant') ? 40000 : 25000) });
+      } catch { throw new Error(photo ? '报告图片传输失败，请稍后重试。' : area === 'session' ? '登录状态核验连接失败，请重试；本地登录缓存已保留。' : area.startsWith('assistant') ? '智能服务连接未完成，已保留站内结果；不会自动重试。' : '云端连接失败，记录已保存在本机，将自动重试。'); }
       if (response.status === 401) {
         clearSession(requestToken, 'expired');
         throw Object.assign(new Error('登录已过期，本机记录保留，重新登录后继续。'), { code: 'AUTH_REQUIRED' });
       }
       let value;
-      try { value = await response.json(); } catch { throw new Error('同步服务响应无效，记录仍在本机。'); }
+      try { value = photo && method === 'GET' && response.ok ? await response.blob() : await response.json(); } catch { throw new Error('同步服务响应无效，记录仍在本机。'); }
       if (!response.ok) throw Object.assign(new Error(value.message || '同步失败，记录仍在本机。'), { code: response.status === 409 ? 'VERSION_CONFLICT' : response.status === 403 ? 'ACCESS_DENIED' : value.code });
       // @CfSecAICode 遵循消费金融安全编码 BE-AUTH-001 规范: 会话变更后丢弃旧请求的成功响应。
       if (token !== requestToken) throw Object.assign(new Error('登录会话已变更，请重试。'), { code: 'AUTH_REQUIRED' });
@@ -158,11 +168,11 @@
         token = savedToken();
         sessionStatus = !apiBase ? 'not-configured' : token ? 'checking' : 'signed-out';
       } catch (error) { configurationError = error.message; sessionStatus = 'configuration-error'; }
-      initialized = true;
+      initialized = true; publishVisionAccess();
       if (!configurationError && apiBase && token) {
         try { await authenticate(); } catch { /* 核验结果由共享会话状态呈现，临时失败不清除令牌。 */ }
       }
-      updateButtons();
+      updateButtons(); emit('auth');
     }
     function authenticate() {
       // @CfSecAICode 遵循消费金融安全编码 BE-AUTH-001 规范: 仅复用本页面已由服务端核验的同一令牌，不用本地缓存身份放行私人功能。
@@ -418,7 +428,13 @@
     profileClient.subscribe((profile, error) => { if (!error && !applying.has('profile')) void changed('profile').catch(showError); });
     const ready = init();
     singleton = {
-      ready, open, changed, sync, syncAll, getState, getSessionState, retryAuthentication,
+      ready, open, changed, sync, syncAll, getState, getSessionState, retryAuthentication, canSeeVision,
+      async visionPhoto(visit, photo, image) {
+        await ready;
+        if (!getSessionState().authenticated) throw new Error('请先使用本人 GitHub 登录，再传输报告图片。');
+        if (!/^vision-[a-zA-Z0-9-]{1,80}$/.test(visit) || (photo && !/^[a-f0-9-]{36}\.(?:jpg|png|webp)$/.test(photo))) throw new Error('报告图片标识无效。');
+        return request('vision-photo', image ? 'POST' : 'GET', { visit, photo, image });
+      },
       async bookFinderAccounts() {
         await ready;
         const currentToken = token;
@@ -432,7 +448,7 @@
       async assistantMemory(conversationId) { await ready; return request('assistant-memory', 'GET', { conversationId }); },
       async forgetAssistantMemory(change) { await ready; return request('assistant-memory', 'POST', change); },
       async assistantStatus() { await ready; return request('assistant', 'GET'); },
-      async readAssistantRecords(onlyArea) { await ready; return Object.fromEntries(await Promise.all(Object.entries(adapters).filter(([area]) => area !== 'profile' && (!onlyArea || area === onlyArea)).map(async ([area, adapter]) => [area, await adapter.read()]))); }, readXiaohuasheng, backupEnglish, subscribe(callback) { listeners.add(callback); return () => listeners.delete(callback); },
+      async readAssistantRecords(onlyArea) { await ready; return Object.fromEntries(await Promise.all(Object.entries(adapters).filter(([area]) => area !== 'profile' && (area !== 'vision' || canSeeVision()) && (!onlyArea || area === onlyArea)).map(async ([area, adapter]) => [area, await adapter.read()]))); }, readXiaohuasheng, backupEnglish, subscribe(callback) { listeners.add(callback); return () => listeners.delete(callback); },
       createButton() {
         const button = element('button', undefined, 'site-sync-button'); button.type = 'button';
         button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 7h-6m6 0V1M4 17h6m-6 0v6M5 8a8 8 0 0 1 14-3l1 2M4 17l1 2a8 8 0 0 0 14-3"/></svg><span></span>';

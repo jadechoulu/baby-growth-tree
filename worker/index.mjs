@@ -49,9 +49,9 @@ function decodeContent(content) {
   catch { throw new HttpError(502, 'INVALID_CLOUD_DATA', '云端记录格式异常，请保留本机记录并检查仓库文件。'); }
 }
 
-async function readJson(request, maxBytes = MAX_BYTES) {
+async function readJson(request, maxBytes = MAX_BYTES, limitMessage = maxBytes === MAX_BYTES ? '记录文件不能超过 1 MiB。' : '提问内容不能超过16 KiB。') {
   if (!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json')) throw new HttpError(415, 'JSON_REQUIRED', '请求需要使用 JSON。');
-  if (Number(request.headers.get('Content-Length')) > maxBytes) throw new HttpError(413, 'BODY_TOO_LARGE', maxBytes === MAX_BYTES ? '记录文件不能超过 1 MiB。' : '提问内容不能超过16 KiB。');
+  if (Number(request.headers.get('Content-Length')) > maxBytes) throw new HttpError(413, 'BODY_TOO_LARGE', limitMessage);
   const reader = request.body?.getReader();
   if (!reader) throw new HttpError(400, 'INVALID_JSON', '请求内容无效。');
   let bytes = 0;
@@ -60,7 +60,7 @@ async function readJson(request, maxBytes = MAX_BYTES) {
     const { value, done } = await reader.read();
     if (done) break;
     bytes += value.length;
-    if (bytes > maxBytes) { await reader.cancel(); throw new HttpError(413, 'BODY_TOO_LARGE', maxBytes === MAX_BYTES ? '记录文件不能超过 1 MiB。' : '提问内容不能超过16 KiB。'); }
+    if (bytes > maxBytes) { await reader.cancel(); throw new HttpError(413, 'BODY_TOO_LARGE', limitMessage); }
     chunks.push(value);
   }
   const combined = new Uint8Array(bytes);
@@ -179,6 +179,40 @@ export function createWorker({ fetch: network = globalThis.fetch, now = Date.now
     const repo = await response.json();
     // @CfSecAICode 遵循消费金融安全编码 BE-AUTH-001 规范: 仅向已确认的私有仓库读写个人记录。
     if (repo.private !== true) throw new HttpError(503, 'PRIVATE_REPO_REQUIRED', '记录仓库必须为私有仓库。');
+  }
+
+  async function visionPhoto(request, config, visit, photo) {
+    const types = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+    const folder = repoPath(config) + '/contents/private/vision-photos/' + visit;
+    const maxBytes = 3 * 1024 * 1024;
+    if (request.method === 'GET' && photo) {
+      const response = await github(config, folder + '/' + photo + '?ref=' + encodeURIComponent(config.GITHUB_DATA_BRANCH), {
+        cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' },
+      });
+      if (!response.ok) throw new HttpError(response.status === 404 ? 404 : 502, 'PHOTO_UNAVAILABLE', '报告图片暂不可读取。');
+      const type = types[photo.split('.').at(-1)];
+      // 用站内固定的图片类型返回，禁止缓存或嗅探。
+      return new Response(response.body, { headers: { 'Content-Type': type } });
+    }
+    if (request.method !== 'POST' || photo) throw new HttpError(405, 'METHOD_NOT_ALLOWED', '请求方法不支持。');
+    const raw = await readJson(request, Math.ceil(maxBytes / 3) * 4 + 256, '报告图片每张不能超过 3 MiB。');
+    const { extension, type, content } = raw ?? {};
+    // @CfSecAICode 遵循消费金融安全编码 BE-FILE-001 规范: 核对扩展名、MIME、图片文件头和大小，用随机文件名写入已核验私有仓。
+    if (!Object.hasOwn(types, extension) || types[extension] !== type || typeof content !== 'string' || content.length > Math.ceil(maxBytes / 3) * 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(content)) {
+      throw new HttpError(400, 'INVALID_PHOTO', '请上传 3 MiB 以内的 JPEG、PNG 或 WebP 图片。');
+    }
+    let binary;
+    try { binary = atob(content); } catch { throw new HttpError(400, 'INVALID_PHOTO', '图片内容无效。'); }
+    const validHeader = extension === 'jpg' ? binary.startsWith('\xff\xd8\xff') && binary.endsWith('\xff\xd9')
+      : extension === 'png' ? binary.startsWith('\x89PNG\r\n\x1a\n') : binary.startsWith('RIFF') && binary.slice(8, 12) === 'WEBP';
+    if (!validHeader || binary.length > maxBytes) throw new HttpError(400, 'INVALID_PHOTO', '图片内容与格式不符，或超过大小限制。');
+    const id = crypto.randomUUID() + '.' + extension;
+    const response = await github(config, folder + '/' + id, {
+      method: 'PUT', body: JSON.stringify({ message: '保存小芽视力报告图片', branch: config.GITHUB_DATA_BRANCH, content }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    if (!response.ok) throw new HttpError(502, 'PHOTO_SAVE_FAILED', '报告图片未保存，请稍后重试。');
+    return json({ photo: id }, 201);
   }
 
   function assistantRepository(config) {
@@ -347,6 +381,12 @@ export function createWorker({ fetch: network = globalThis.fetch, now = Date.now
         if (url.pathname === '/api/logout' && request.method === 'POST') {
           await stateStore(config, 'delete', 'session', current.hash);
           return responseHeaders(json({ ok: true, revoked: true }), origin);
+        }
+        const reportPhoto = /^\/api\/vision\/photos\/(vision-[a-zA-Z0-9-]{1,80})(?:\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.(?:jpg|png|webp)))?$/.exec(url.pathname);
+        if (reportPhoto) {
+          // @CfSecAICode 遵循消费金融安全编码 BE-AUTH-001 规范: 先校验本人会话和私有仓，再进入固定视力附件目录。
+          await privateRepo(config);
+          return responseHeaders(await visionPhoto(request, config, reportPhoto[1], reportPhoto[2]), origin);
         }
         if (url.pathname === '/api/book-finder/accounts') {
           if (request.method !== 'GET') throw new HttpError(405, 'METHOD_NOT_ALLOWED', '请求方法不支持。');

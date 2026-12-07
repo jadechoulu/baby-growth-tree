@@ -141,6 +141,16 @@ function setup(overrides = {}) {
     if (url.startsWith('https://api.github.com/repos/example/private-records/contents/private/book-finder.json')) {
       return bookAccounts ? Response.json({ sha: SHA_A, encoding: 'base64', content: Buffer.from(JSON.stringify(bookAccounts)).toString('base64') }) : Response.json({}, { status: 404 });
     }
+    const report = /^https:\/\/api\.github\.com\/repos\/example\/private-records\/contents\/private\/vision-photos\/([^?]+)/.exec(url);
+    if (report) {
+      if (options.method === 'PUT') {
+        documents.set(report[1], Buffer.from(JSON.parse(options.body).content, 'base64'));
+        return Response.json({ content: { sha: SHA_A } }, { status: 201 });
+      }
+      assert.equal(options.headers.Accept, 'application/vnd.github.raw+json');
+      const bytes = documents.get(report[1]);
+      return bytes ? new Response(bytes) : new Response(null, { status: 404 });
+    }
     const match = /^https:\/\/api\.github\.com\/repos\/example\/private-records\/contents\/records\/(profile|growth|health|vision|english)\.json/.exec(url);
     if (match) {
       const area = match[1], current = documents.get(area);
@@ -466,4 +476,30 @@ test('找书只读固定私人文件、无缓存且实时返回白名单；拒�
   const invalid = await app.api(path, token);
   assert.equal(invalid.status, 502); assert.doesNotMatch(await invalid.text(), /must-not-leak/);
   app.private(false); assert.equal((await app.api(path, token)).status, 503);
+});
+
+test('视力报告逐张写到指定检查的私有目录，读回原图并要求本人会话', async () => {
+  const app = setup(), token = await app.login(), path = '/api/vision/photos/vision-test';
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a1kgAAAAASUVORK5CYII=', 'base64');
+  const image = { extension: 'png', type: 'image/png', content: png.toString('base64') };
+  const upload = content => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(content) });
+  assert.equal((await app.api(path, undefined, upload(image))).status, 401);
+  assert.equal((await app.api(path, token, upload({ ...image, type: 'image/jpeg' }))).status, 400);
+  assert.equal((await app.api(path, token, upload({ ...image, content: btoa('plain text') }))).status, 400);
+  const ids = [];
+  for (let i = 0; i < 2; i++) {
+    const saved = await app.api(path, token, upload(image));
+    assert.equal(saved.status, 201);
+    ids.push((await saved.json()).photo);
+  }
+  assert.equal(new Set(ids).size, 2);
+  const read = await app.api(path + '/' + ids[1], token);
+  assert.equal(read.headers.get('Content-Type'), 'image/png');
+  assert.equal(read.headers.get('Cache-Control'), 'no-store');
+  assert.deepEqual(Buffer.from(await read.arrayBuffer()), png);
+  assert.equal((await app.api(path + '/' + ids[1])).status, 401);
+  assert.equal((await app.api(path + '/' + ids[1], token, { headers: { Origin: 'https://elsewhere.example' } })).status, 403);
+  assert.equal((await app.api('/api/vision/photos/vision-other/' + ids[1], token)).status, 404);
+  app.private(false);
+  assert.equal((await app.api(path, token, upload(image))).status, 503);
 });

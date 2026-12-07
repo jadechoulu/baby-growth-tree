@@ -36,3 +36,16 @@
 .vision-label-leader{fill:none;stroke:#8ca397;stroke-width:1}.vision-label-backdrop{fill:#fffdf8;fill-opacity:.94}.vision-chart-scroll svg .vision-curve-label text{fill:#536f61;font-size:12px}.vision-curve-label-education .vision-label-leader{stroke:#b57a32}.vision-chart-scroll svg .vision-curve-label-education text{fill:#97652a}
 .vision-reference-sources{display:flex;flex-wrap:wrap;gap:4px 14px;min-width:0;margin:0 18px 8px;padding:4px 8px 8px;border:1px solid #e1e7df;border-radius:8px}.vision-reference-sources legend{font-size:12px;color:#73867e;padding:0 4px}.vision-reference-sources .vision-check-label{margin:0;min-height:32px;white-space:normal;font-size:12px}.vision-reference-sources input{flex:none}.vision-reference-sources:has(input:disabled){opacity:.6}
 @media(max-width:600px){.vision-reference-sources{margin:0 12px 8px}}
+
+.vision-insights{margin:12px 0;padding:12px 14px;border:1px solid #d5e4dc;border-radius:10px;background:#f2f8f4;color:#264d40}
+.vision-insights ul{padding-inline-start:1.25em;margin:.4em 0 0;line-height:1.65}
+.vision-report-fields{min-width:0;border:1px solid #d5e4dc;border-radius:10px;padding:12px}
+.vision-report-fields small{display:block;margin-top:6px}
+.vision-report-fields ul{padding:0;margin:6px 0;list-style:none}
+.vision-report-fields li{display:flex;gap:8px;align-items:center;justify-content:space-between;overflow-wrap:anywhere}
+.vision-report-fields input{max-width:100%}
+.vision-photo-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:8px}
+.vision-photo-gallery img{display:block;width:100%;height:145px;object-fit:contain;background:#f2f8f4;border-radius:8px}
+.vision-form label[hidden]{display:none}
+
+@media(max-width:340px){.vision-page .site-bar:has(>.site-global-actions:not(:empty)) .site-category-link{padding-inline:4px}}
