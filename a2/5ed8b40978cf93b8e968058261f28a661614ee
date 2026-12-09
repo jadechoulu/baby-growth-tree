@@ -1,0 +1,24 @@
+docs/vision-references.md
+  h_c836a884b9f50f 67-87
+lib/vision-model.mjs
+  h_c836a884b9f50f 37-38,40-41,51,64,68,70,148,176,287-289,307-308,311,320-360,362-363,397,402-405
+tests/vision-model.test.mjs
+  h_c836a884b9f50f 57,59,66,136,144-156
+vision.css
+  h_c836a884b9f50f 59-67,70-77
+vision.html
+  h_c836a884b9f50f 11,26
+vision.mjs
+  h_c836a884b9f50f 1,161-166,169,173-174,178-187,191-192,199,206-276,320-322,326-342,347,350-356,370,384,387-388,408,432-435,437,458,480-482,486-490,493-500
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a25ed8b40978cf93b8e968058261f28a661614ee",
+  "prompts": {},
+  "humans": {
+    "h_c836a884b9f50f": {
+      "author": "jingyi.zl <jingyi.zl@antgroup.com>"
+    }
+  }
+}
