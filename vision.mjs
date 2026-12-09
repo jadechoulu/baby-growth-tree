@@ -1,4 +1,4 @@
-import { emptyVision, EYES, METHODS, METRICS, SEXES, AGENTS, BIOMETRY, CHINESE_BIOMETRY_URL, axialRatio, checkInsights, KNOWLEDGE, READING_GUIDE, REVIEW_METRICS, biometryReference, checkDifference, metricValue, TEMPLATE_IMAGES, SOURCE_SITES, visits, points, references, referenceWindow, referenceNote, referenceSources, metricInputNote, comparison, ageYears, equivalentSphere, acuityDecimal, acuityLabel, signed } from './lib/vision-model.mjs?v=20261207-vision-guide';
+import { emptyVision, EYES, METHODS, METRICS, SEXES, AGENTS, BIOMETRY, CHINESE_BIOMETRY_URL, INFANT_VISION_GUIDE, INFANT_AXIAL_FIGURE_URL, NHC_URL, assessmentAge, axialRatio, checkInsights, KNOWLEDGE, READING_GUIDE, REVIEW_METRICS, biometryReference, checkDifference, metricValue, TEMPLATE_IMAGES, SOURCE_SITES, visits, points, references, referenceWindow, referenceNote, referenceSources, metricInputNote, metricDirection, comparison, ageYears, equivalentSphere, acuityDecimal, acuityLabel, signed } from './lib/vision-model.mjs?v=20261207-reference-reading';
 import { localDateString } from './lib/model.mjs';
 
 const M = window.XiaoyaSyncModel;
@@ -158,33 +158,120 @@ function openVisitDetails(visit) {
   const status = n('p', 'vision-help');
   status.setAttribute('role', 'status');
   body.append(n('h3', '', '检查报告'), gallery, status);
-  const urls = [];
-  el.addEventListener('close', () => urls.forEach(url => URL.revokeObjectURL(url)), { once: true });
+  const photos = visit.photos.map(() => ({ url: '', status: '正在加载…' }));
+  let preview;
+  el.addEventListener('close', () => {
+    preview?.close();
+    for (const photo of photos) if (photo.url) URL.revokeObjectURL(photo.url);
+  }, { once: true });
   for (const [index, photo] of visit.photos.entries()) {
     const label = '第 ' + (index + 1) + ' 张检查报告';
+    const entry = photos[index];
     const load = async () => {
       open.textContent = '正在加载' + label + '…';
       open.disabled = true;
+      entry.status = '正在加载…';
+      preview?.renderSlide(index);
       try {
         const image = await sync.visionPhoto(visit.id, photo);
         if (!el.open || !sync.canSeeVision()) return;
-        const url = URL.createObjectURL(image); urls.push(url);
-        const picture = n('img'); picture.alt = label; picture.src = url;
-        const full = link('', url); full.setAttribute('aria-label', picture.alt + '，查看原图'); full.append(picture);
-        open.replaceWith(full);
+        entry.url = URL.createObjectURL(image);
+        const picture = n('img'); picture.alt = ''; picture.src = entry.url;
+        const thumbnail = button('', () => {
+          if (!sync.canSeeVision()) return;
+          preview = openReportGallery(photos, index, thumbnail, () => { preview = null; });
+        }, 'vision-photo-thumb');
+        thumbnail.setAttribute('aria-label', '预览' + label);
+        thumbnail.append(picture);
+        open.replaceWith(thumbnail);
+        preview?.renderSlide(index);
         if (status.textContent.startsWith(label + '加载失败')) status.textContent = label + '已加载。';
       } catch (error) {
         if (!el.open) return;
+        entry.status = '加载失败';
+        preview?.renderSlide(index);
         open.title = error.message;
         open.textContent = label + '加载失败，重试';
         status.textContent = label + '加载失败。' + error.message;
         open.disabled = false;
       }
     };
+    entry.retry = load;
     const open = button('', load);
     gallery.append(open);
     void load();
   }
+}
+
+function openReportGallery(photos, start, trigger, onClose) {
+  const viewer = n('dialog', 'vision-dialog vision-photo-viewer');
+  viewer.setAttribute('aria-label', '检查报告图片预览');
+  const close = icon('close', '关闭图片预览', () => viewer.close());
+  const count = n('span', 'vision-photo-count');
+  count.setAttribute('aria-live', 'polite');
+  const strip = n('div', 'vision-photo-strip');
+  const slides = photos.map(() => n('div', 'vision-photo-slide'));
+  strip.append(...slides);
+
+  let current = start;
+  const previous = button('上一张', () => goTo(current - 1));
+  const next = button('下一张', () => goTo(current + 1));
+  const original = link('打开原图 ↗', '');
+  const header = n('header');
+  header.append(count, original, close);
+  const controls = n('div', 'vision-photo-controls');
+  controls.append(previous, next);
+  if (photos.length === 1) controls.hidden = true;
+  viewer.append(header, strip, controls);
+
+  function updatePosition() {
+    count.textContent = `${current + 1} / ${photos.length}`;
+    previous.disabled = current === 0;
+    next.disabled = current === photos.length - 1;
+    original.hidden = !photos[current].url;
+    if (photos[current].url) original.href = photos[current].url;
+    else original.removeAttribute('href');
+  }
+  function goTo(index) {
+    current = Math.max(0, Math.min(index, photos.length - 1));
+    strip.scrollLeft = current * strip.clientWidth;
+    updatePosition();
+  }
+  function renderSlide(index) {
+    const photo = photos[index];
+    if (photo.url) {
+      const image = n('img');
+      image.alt = '第 ' + (index + 1) + ' 张检查报告';
+      image.src = photo.url;
+      image.draggable = false;
+      slides[index].replaceChildren(image);
+    } else {
+      const status = photo.status === '加载失败' ? button('加载失败，重试', photo.retry) : n('p', '', photo.status);
+      slides[index].replaceChildren(status);
+    }
+    if (index === current) updatePosition();
+  }
+  strip.addEventListener('scroll', () => {
+    if (!strip.clientWidth) return;
+    const index = Math.max(0, Math.min(Math.round(strip.scrollLeft / strip.clientWidth), photos.length - 1));
+    if (index !== current) { current = index; updatePosition(); }
+  }, { passive: true });
+  viewer.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    goTo(current + (event.key === 'ArrowLeft' ? -1 : 1));
+  });
+  viewer.addEventListener('close', () => {
+    viewer.remove();
+    if (trigger.isConnected) trigger.focus({ preventScroll: true });
+    onClose();
+  }, { once: true });
+  photos.forEach((_, index) => renderSlide(index));
+  document.body.append(viewer);
+  viewer.showModal();
+  goTo(start);
+  close.focus();
+  return { renderSlide, close: () => viewer.close() };
 }
 
 function recordTable() {
@@ -230,26 +317,43 @@ function chartView() {
   const section = n('section', 'vision-panel'), controls = n('div', 'vision-chart-controls');
   controls.append(picker('趋势指标', Object.entries(METRICS).map(([key, item]) => [key, (key === 'se' ? '远视储备' : item.label) + ' · ' + item.unit]), state.metric, value => { state.metric = value; render(); }),
     ...(!METRICS[state.metric].referenceOnly ? [picker('显示眼别', [['both', '双眼'], ...EYES], state.eye, value => { state.eye = value; render(); })] : []),
-    picker('年龄范围', [['all', '全部年龄'], ['young', '0～6岁'], ['school', '6～15岁']], state.range, value => { state.range = value; render(); }));
-  if (['axialLength', 'axialRatio'].includes(state.metric)) controls.append(picker('生物测量参考人群', [['none', '选择参考人群'], ['female', '中国女孩 · 4～18岁'], ['male', '中国男孩 · 4～18岁']], state.sex, value => { state.sex = value; render(); }));
+    picker('年龄范围', [['all', '全部年龄'], ['young', '0～6岁'], ['infant', '未满3岁'], ['school', '6～15岁']], state.range, value => { state.range = value; render(); }));
+  const infantRange = state.range === 'infant';
+  if (!infantRange && ['axialLength', 'axialRatio'].includes(state.metric)) controls.append(picker('生物测量参考人群', [['none', '选择参考人群'], ['female', '中国女孩 · 4～18岁'], ['male', '中国男孩 · 4～18岁']], state.sex, value => { state.sex = value; render(); }));
   const refLabel = n('label', 'vision-check-label'), ref = n('input'); ref.type = 'checkbox'; ref.checked = state.reference; ref.addEventListener('change', () => { state.reference = ref.checked; render(); }); refLabel.append(ref, document.createTextNode('参考')); section.append(controls);
   const add = button('＋', () => editVisit(), 'icon-button vision-chart-add'); add.disabled = writing; add.title = '新增检查'; add.setAttribute('aria-label', '新增检查');
   controls.append(add); section.append(n('p', 'vision-help vision-input-note', metricInputNote(state.metric)));
-  const metric = METRICS[state.metric], all = points(snapshot, profile.get().birthDate, state.metric).filter(p => state.eye === 'both' || state.eye === p.eye);
-  const bounds = state.range === 'young' ? [0, 6] : state.range === 'school' ? [6, 15] : [Math.min(0, ...all.map(p => Math.floor(p.age))), Math.max(18, ...all.map(p => Math.ceil(p.age)))];
-  const visible = all.filter(p => p.age >= bounds[0] && p.age <= bounds[1]);
-  const sourceOptions = referenceSources(state.metric, state.sex);
-  const selectedSources = sourceOptions.length ? (state.referenceSources[state.metric] ||= [sourceOptions[0].source]) : [];
+  const birthDate = profile.get().birthDate;
+  const underThree = visit => assessmentAge(birthDate, visit.date)?.years < 3;
+  const metric = METRICS[state.metric], all = points(snapshot, birthDate, state.metric).filter(p => state.eye === 'both' || state.eye === p.eye);
+  const bounds = infantRange ? [0, 3] : state.range === 'young' ? [0, 6] : state.range === 'school' ? [6, 15] : [0, Math.max(18, ...all.map(p => Math.ceil(p.age)))];
+  const visible = infantRange
+    ? all.filter(underThree)
+    : all.filter(p => p.age >= bounds[0] && p.age <= bounds[1]);
+  if (bounds[0] === 0 && !metric.referenceOnly) {
+    const guide = n('div', 'vision-infant-guide');
+    guide.append(n('p', '', INFANT_VISION_GUIDE), link('查看国家卫健委指南 ↗', NHC_URL));
+    section.append(guide);
+  }
+  const availableRefs = references(state.metric, state.sex).filter(reference =>
+    referenceWindow(reference, bounds).length && (!infantRange || reference.values[0][0] < 3));
+  const sourceOptions = referenceSources(state.metric, state.sex).filter(option => availableRefs.some(reference => option.source === reference.source));
+  const sourceKey = `${state.metric}:${state.range}`;
+  const selectedSources = state.referenceSources[sourceKey] ?? sourceOptions.slice(0, 1).map(option => option.source);
   const sourcePicker = n('fieldset', 'vision-reference-sources');
   sourcePicker.append(n('legend', '', '参考资料（可多选）'));
   for (const option of sourceOptions) {
     const label = n('label', 'vision-check-label'), checkbox = n('input'); checkbox.type = 'checkbox'; checkbox.checked = selectedSources.includes(option.source); checkbox.disabled = !state.reference;
-    checkbox.addEventListener('change', () => { state.referenceSources[state.metric] = checkbox.checked ? [...selectedSources, option.source] : selectedSources.filter(source => source !== option.source); render(); });
+    checkbox.addEventListener('change', () => { state.referenceSources[sourceKey] = checkbox.checked ? [...selectedSources, option.source] : selectedSources.filter(source => source !== option.source); render(); });
     label.append(checkbox, document.createTextNode(option.label)); sourcePicker.append(label);
   }
-  const refs = state.reference ? references(state.metric, state.sex).filter(reference => selectedSources.includes(reference.source)) : [];
-  const activeRefs = refs.filter(r => referenceWindow(r, bounds).length);
-  const refValues = activeRefs.flatMap(r => referenceWindow(r, bounds).map(([, v]) => v));
+  const activeRefs = state.reference ? availableRefs.filter(reference => selectedSources.includes(reference.source)) : [];
+  const direction = metricDirection(state.metric);
+  const reading = n('p', 'vision-help vision-chart-reading');
+  reading.append(n('strong', '', direction[0] + '。'), ' ' + direction[1]);
+  section.append(reading);
+  const refValues = activeRefs.flatMap(r => referenceWindow(r, bounds).flatMap(([, value]) =>
+    r.sd ? [value - r.sd, value + r.sd] : [value]));
   const min = Math.floor(Math.min(metric.min, ...visible.map(p => p.value), ...refValues) * 2) / 2, max = Math.ceil(Math.max(metric.max, ...visible.map(p => p.value), ...refValues) * 2) / 2;
   const graph = n('div', 'vision-chart-scroll'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 840 380'); svg.setAttribute('role', 'group'); svg.setAttribute('aria-label', `${metric.label}随年龄变化；${metric.referenceOnly ? '阴影为研究95%预测区间，仅供参考。' : '右眼蓝色圆点，左眼橙色方点。'}点击点位查看详情。`);
   const detail = n('div', 'vision-point-detail'); detail.hidden = true; detail.setAttribute('aria-live', 'polite');
@@ -263,6 +367,7 @@ function chartView() {
   const ageLabel = age => `${Number((age * (age < 3 ? 12 : 1)).toFixed(3))}${age < 3 ? '月龄' : '岁'}`;
   const showReference = (reference, age, value, trigger) => {
     const content = [n('p', '', `${reference.ageLabel || ageLabel(age)} · ${reference.label}：${Number(value.toFixed(3))} ${metric.unit}`)];
+    if (reference.sd) content.push(n('p', '', `均值 ± 1 个标准差：${(value - reference.sd).toFixed(2)}～${(value + reference.sd).toFixed(2)} ${metric.unit}。原研究未公布分位。`));
     if (reference.band) {
       const limits = activeRefs.filter(r => r.band === reference.band).map(r => ({ label: r.label, value: r.values.find(([a]) => a === age)?.[1] }));
       content.splice(0, 1, n('p', '', `${reference.ageLabel || ageLabel(age)} · ${reference.bandLabel || (reference.band === 'teller' ? '单眼TAC II视力95%预测区间' : '散瞳SE 95%参考区间')}`));
@@ -276,11 +381,11 @@ function chartView() {
     el.addEventListener('click', () => action(el)); el.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); action(el); } });
   };
   const create = (tag, attrs, text) => { const el = document.createElementNS(svg.namespaceURI, tag); for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value); if (text !== undefined) el.textContent = text; svg.append(el); return el; };
-  const x = age => 64 + (age - bounds[0]) / (bounds[1] - bounds[0]) * 710, y = value => 320 - (value - min) / (max - min) * 270;
+  const x = age => 64 + (Math.min(age, bounds[1]) - bounds[0]) / (bounds[1] - bounds[0]) * 710, y = value => 320 - (value - min) / (max - min) * 270;
   const chartHeading = n('div', 'vision-chart-heading'); chartHeading.append(n('span', '', `${metric.label} / ${metric.unit}`), refLabel);
   for (let i = 0; i <= 6; i++) { const value = min + (max - min) * i / 6; create('line', { x1: 64, x2: 774, y1: y(value), y2: y(value), class: 'vision-grid' }); create('text', { x: 53, y: y(value) + 4, 'text-anchor': 'end' }, value.toFixed(state.metric.includes('Acuity') || state.metric === 'acuity' ? 2 : 1)); }
-  const step = Math.max(1, Math.ceil((bounds[1] - bounds[0]) / 10));
-  for (let age = bounds[0]; age <= bounds[1]; age += step) { create('line', { x1: x(age), x2: x(age), y1: 50, y2: 320, class: 'vision-grid' }); create('text', { x: x(age), y: 347, 'text-anchor': 'middle' }, age + '岁'); }
+  const step = infantRange ? .5 : Math.max(1, Math.ceil((bounds[1] - bounds[0]) / 10));
+  for (let age = bounds[0]; age <= bounds[1]; age += step) { create('line', { x1: x(age), x2: x(age), y1: 50, y2: 320, class: 'vision-grid' }); create('text', { x: x(age), y: 347, 'text-anchor': 'middle' }, infantRange ? age * 12 + '月' : age + '岁'); }
   for (const bandId of new Set(activeRefs.map(r => r.band).filter(Boolean))) {
     const band = activeRefs.filter(r => r.band === bandId);
     if (band.length !== 2) continue;
@@ -300,7 +405,7 @@ function chartView() {
     }
   }
   // 先按曲线高度排列，再为名称分配不重叠的位置；引导线保留对应关系。
-  const curveLabels = [...new Map(activeRefs.map(reference => [reference.label, reference])).values()]
+  const curveLabels = [...new Map(activeRefs.filter(r => r.category !== 'infant').map(reference => [reference.label, reference])).values()]
     .map(reference => ({ reference, point: referenceWindow(reference, bounds).at(-1) }))
     .filter(item => item.point)
     .map(item => ({ ...item, targetY: y(item.point[1]) }))
@@ -324,8 +429,12 @@ function chartView() {
   }
   // 点击只查看原始参考值，裁剪出的线段端点不冒充新增标准点。
   for (const reference of activeRefs) for (const [age, value] of reference.values.filter(([a], i) => a >= bounds[0] && a <= bounds[1] && !(reference.endExclusive && i === reference.values.length - 1))) {
+    if (reference.sd) {
+      const cx = x(age), top = y(value + reference.sd), bottom = y(value - reference.sd);
+      create('path', { d: `M ${cx - 5} ${top} h 10 M ${cx} ${top} V ${bottom} M ${cx - 5} ${bottom} h 10`, class: 'vision-infant-whisker', 'aria-hidden': 'true' });
+    }
     const group = create('g', { class: 'vision-reference-point' });
-    const dot = document.createElementNS(svg.namespaceURI, 'circle'); dot.setAttribute('cx', x(age)); dot.setAttribute('cy', y(value)); dot.setAttribute('r', reference.kind === 'dots' ? 4 : 2.5); dot.setAttribute('class', 'vision-reference-dot');
+    const dot = document.createElementNS(svg.namespaceURI, 'circle'); dot.setAttribute('cx', x(age)); dot.setAttribute('cy', y(value)); dot.setAttribute('r', reference.kind === 'dots' ? 4 : 2.5); dot.setAttribute('class', reference.category === 'infant' ? 'vision-reference-dot vision-infant-dot' : 'vision-reference-dot');
     const hit = document.createElementNS(svg.namespaceURI, 'circle'); hit.setAttribute('cx', x(age)); hit.setAttribute('cy', y(value)); hit.setAttribute('r', 12); hit.setAttribute('class', 'vision-point-hit'); group.append(dot, hit);
     activate(group, `${reference.label}，${reference.ageLabel || ageLabel(age)}，${value} ${metric.unit}，查看参考点`, trigger => showReference(reference, age, value, trigger));
   }
@@ -346,6 +455,7 @@ function chartView() {
       const hit = create('circle', { cx: x(p.age), cy: y(p.value), r: 16, class: 'vision-point-hit' }); group.append(dot, hit);
       activate(group, `${p.date} ${eye === 'right' ? '右眼' : '左眼'} ${signed(p.value)} ${metric.unit} ${METHODS[method]}，查看检查点`, trigger => {
         const visit = visits(snapshot).find(v => v.id === p.id), content = [n('p', '', `${ageLabel(p.age)} · ${METHODS[method]}`)];
+        content.push(n('p', 'vision-help', direction.join('。')));
         for (const [key, label] of EYES) { const eye = visit[key]; content.push(n('p', '', `${label} · 裸眼 ${acuityLabel(eye.acuity)} · 戴镜 ${acuityLabel(eye.correctedAcuity)} · 球镜 ${signed(eye.sphere)} D · 柱镜 ${signed(eye.cylinder)} D · 轴位 ${eye.axis ?? '—'}° · 等效球镜 ${signed(equivalentSphere(eye))} D · 眼轴 ${Number.isFinite(eye.axialLength) ? eye.axialLength.toFixed(2) : '—'} mm`)); }
         if (visit.institution) content.push(n('p', '', visit.institution));
         if (visit.note) content.push(n('p', '', visit.note));
@@ -367,15 +477,27 @@ function chartView() {
     if (activeRefs.some(r => r.band === 'se-consensus')) legend.append(n('span', '', '绿带：散瞳SE 95%区间'));
     if (activeRefs.some(r => r.endExclusive && r.category !== 'education')) legend.append(n('span', '', '灰线：推荐下限'));
   }
-  if (state.metric !== 'se') for (const label of new Set(activeRefs.map(reference => reference.label))) legend.append(n('span', 'vision-reference-key', label));
+  if (activeRefs.some(r => r.category === 'infant')) legend.append(n('span', 'vision-infant-key', '紫点：婴幼儿随访均值 · 竖线：均值 ± 1 个标准差'));
+  if (activeRefs.some(r => r.band === 'he-middle-half')) legend.append(n('span', '', '阴影：P25～P75，同龄同性别样本的中间一半'));
+  if (state.metric !== 'se') for (const label of new Set(activeRefs.filter(r => r.category !== 'infant').map(reference => reference.label))) legend.append(n('span', 'vision-reference-key', label));
   section.append(legend);
   if (!visible.length && !metric.referenceOnly) section.append(n('p', 'vision-help', visits(snapshot).length && !profile.get().birthDate ? '请在设置里填写宝宝生日，才能按检查日计算年龄。' : '当前范围暂无该指标的检查数值；添加检查后，双眼数据将显示在图中。'));
   const changes = n('div', 'vision-changes');
-  for (const [eye, label] of EYES) { const delta = comparison(snapshot, eye, state.metric); if (delta) changes.append(n('span', '', `${label} · 较上次 ${signed(delta.delta)} ${metric.unit} / ${delta.days}天`)); }
+  for (const [eye, label] of EYES) {
+    if (state.eye !== 'both' && state.eye !== eye) continue;
+    const delta = comparison(snapshot, eye, state.metric, infantRange ? underThree : undefined);
+    if (delta) changes.append(n('span', '', `${label} · 较上次 ${signed(delta.delta)} ${metric.unit} / ${delta.days}天`));
+  }
   section.append(changes);
   section.append(n('p', 'vision-help', referenceNote(state.metric)));
-  if (state.reference && !selectedSources.length) section.append(n('p', 'vision-help', '未选参考资料，仅显示个人检查。'));
-  if (state.reference && selectedSources.length && !activeRefs.length) section.append(n('p', 'vision-help', ['axialLength', 'axialRatio'].includes(state.metric) && state.sex === 'none' ? '请选择参考人群。中国儿童研究参考值从4岁开始。' : '当前年龄范围没有适用的参考线，不向范围外延伸。'));
+  if (bounds[0] === 0 && state.metric === 'axialLength' && state.reference) {
+    section.append(link('查看 Groot 等眼轴原图 · 90% 预测区间 ↗', INFANT_AXIAL_FIGURE_URL));
+  }
+  if (state.reference && !activeRefs.length) {
+    const chooseSex = !infantRange && ['axialLength', 'axialRatio'].includes(state.metric) && state.sex === 'none';
+    section.append(n('p', 'vision-help', sourceOptions.length ? '未选参考资料，仅显示个人检查。' : chooseSex ? '请选择参考人群。中国儿童研究参考值从4岁开始。' : '当前年龄范围没有可用的参考点。'));
+  }
+  if (!infantRange && state.metric === 'axialLength' && state.reference && state.sex === 'none' && activeRefs.length) section.append(n('p', 'vision-help', '选择参考人群可查看 4 岁起的中国儿童眼轴研究。'));
   const referenceList = n('div', 'vision-reference-summary');
   for (const reference of activeRefs) {
     const values = referenceWindow(reference, bounds);
