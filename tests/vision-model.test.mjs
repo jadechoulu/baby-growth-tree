@@ -54,16 +54,16 @@ test('SE只比较同眼同散瞳条件，不跨条件或按缺测生成变化', 
 });
 
 test('参考按适用指标人群提供，眼轴按各研究年龄覆盖，不生成额外百分位', () => {
-  assert.deepEqual(references('axialLength'), []);
+  assert.ok(references('axialLength').every(r => r.category === 'infant'));
   const refs = references('axialLength', 'female');
-  const curves = refs.filter(r => !r.label.includes('· He'));
+  const curves = refs.filter(r => !r.label.includes('· He') && r.category !== 'infant');
   assert.equal(curves.length, 3);
   assert.deepEqual(curves[1].values, [[6, 22.54], [9, 23.72], [15, 24.37]]);
   assert.deepEqual(referenceWindow(curves[1], [0, 5]), []);
   assert.deepEqual(refs[1].values[0], [4, 21.78]);
   assert.deepEqual(references('axialRatio', 'male')[1].values.at(-1), [18, 3.22]);
   assert.deepEqual(referenceWindow(refs[1], [0, 3.9]), []);
-  assert.deepEqual(references('se').find(r => r.kind === 'dots').values, [[6, 1.38], [15, .31]]);
+  assert.deepEqual(references('se').find(r => r.kind === 'dots' && r.category !== 'infant').values, [[6, 1.38], [15, .31]]);
   assert.deepEqual(referenceWindow(references('se').find(r => r.endExclusive && r.category !== 'education'), [0, 2]), []);
   assert.deepEqual(referenceWindow(references('se').find(r => r.endExclusive && r.category !== 'education'), [6, 15]), []);
   assert.equal(references('sphere').length, 0);
@@ -133,12 +133,25 @@ test('散瞳SE参考带使用原表上下界，不向6岁以下外推', () => {
 test('科普单值不生成上下界，周岁分组不外推或替换现行标准', () => {
   const refs = references('se');
   const edu = refs.filter(r => r.category === 'education');
-  assert.deepEqual(edu[0].values, [[0,3],[4,3]]);
+  assert.deepEqual(edu[0].values, [[3,3],[4,3]]);
   assert.equal(edu[0].band, undefined);
   assert.deepEqual(referenceWindow(edu[0], [4,6]), []);
   assert.deepEqual(edu.filter(r => r.band === 'education-4').map(r => r.values), [[[4,1.5],[6,1.5]],[[4,2],[6,2]]]);
   assert.deepEqual(edu.filter(r => r.band === 'education-6').map(r => r.values[0][1]), [1,1.5]);
   assert.ok(refs.some(r => r.category !== 'education' && r.endExclusive && r.values[0][0] === 3 && r.values[0][1] === 2.05));
+});
+
+test('低龄研究只有原表访视均值，不外推、分性别或由均值推算轴率比', () => {
+  const infant = (metric, sex) => references(metric, sex).filter(r => r.category === 'infant');
+  const axial = infant('axialLength');
+  assert.deepEqual(axial.map(r => r.values[0]), [[.30, 19.19], [.80, 20.29], [1.52, 20.71]]);
+  assert.deepEqual(infant('axialLength', 'female'), axial);
+  assert.ok(axial.every(r => r.kind === 'dots' && !r.band && !referenceWindow(r, [2, 3]).length));
+  assert.deepEqual(infant('cornealPower').map(r => r.values[0][1]), [43.9, 42.9, 42.7]);
+  for (const metric of ['axialRatio', 'cornealRadius', 'acuity', 'sphere', 'tellerReference']) assert.deepEqual(infant(metric), []);
+  const visit = record('2026-11-16');
+  assert.match(checkInsights(visit, '2023-11-17').join(''), /24 月龄起做屈光筛查/);
+  assert.doesNotMatch(checkInsights(visit, '2023-11-16').join(''), /24 月龄起做屈光筛查/);
 });
 
 test('按检查日半年取整，并按报告所用散瞳药物使用正式表2', () => {
