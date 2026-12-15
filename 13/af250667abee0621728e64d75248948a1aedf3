@@ -1,0 +1,36 @@
+vision.css
+  s_5d45304c1209b4::t_b024d8d031cfdb 57-59
+  s_5d45304c1209b4::t_8f2aa0dc00ec35 74
+english/app.js
+  s_5d45304c1209b4::t_52be1bfd5fc413 332-333,389,2151,2157
+lib/vision-model.mjs
+  s_5d45304c1209b4::t_8f2aa0dc00ec35 387-392
+vision.mjs
+  s_5d45304c1209b4::t_f6cc65c15e5d0c 1
+  s_5d45304c1209b4::t_b024d8d031cfdb 93,122,125,128-129,131,138,581,588-604,608-617,619-621,629
+  s_5d45304c1209b4::t_8f2aa0dc00ec35 335-336,358-361
+vision.html
+  s_5d45304c1209b4::t_f6cc65c15e5d0c 11,26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "13af250667abee0621728e64d75248948a1aedf3",
+  "prompts": {},
+  "sessions": {
+    "s_5d45304c1209b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e999-50e7-7791-9f56-fd087233ddd6",
+        "model": "Kimi-K3.1-Pro:glink_domestic"
+      },
+      "human_author": "jingyi.zl <jingyi.zl@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_12f67b6c4f0a0d": 67,
+    "t_8f2aa0dc00ec35": 72,
+    "t_b024d8d031cfdb": 69,
+    "t_f6cc65c15e5d0c": 72
+  }
+}
