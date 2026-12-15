@@ -1,4 +1,4 @@
-import { emptyVision, EYES, METHODS, METRICS, SEXES, AGENTS, BIOMETRY, CHINESE_BIOMETRY_URL, INFANT_VISION_GUIDE, INFANT_AXIAL_FIGURE_URL, NHC_URL, assessmentAge, axialRatio, checkInsights, KNOWLEDGE, READING_GUIDE, REVIEW_METRICS, biometryReference, checkDifference, metricValue, TEMPLATE_IMAGES, SOURCE_SITES, visits, points, references, referenceWindow, referenceNote, referenceSources, metricInputNote, metricDirection, comparison, ageYears, equivalentSphere, acuityDecimal, acuityLabel, signed } from './lib/vision-model.mjs?v=20261207-reference-reading';
+import { emptyVision, EYES, METHODS, METRICS, SEXES, AGENTS, BIOMETRY, CHINESE_BIOMETRY_URL, INFANT_VISION_GUIDE, INFANT_AXIAL_FIGURE_URL, NHC_URL, assessmentAge, axialRatio, checkInsights, KNOWLEDGE, READING_GUIDE, REVIEW_METRICS, biometryReference, checkDifference, metricValue, TEMPLATE_IMAGES, SOURCE_SITES, visits, points, references, referenceWindow, referenceNote, referenceSources, metricInputNote, metricDirection, comparison, ageYears, equivalentSphere, acuityDecimal, acuityLabel, signed } from './lib/vision-model.mjs?v=20261214-vision-review';
 import { localDateString } from './lib/model.mjs';
 
 const M = window.XiaoyaSyncModel;
@@ -90,7 +90,7 @@ function visitReview(visit, birthDate) {
   };
   function show(previous) {
     rows.replaceChildren();
-    details.textContent = previous ? `对照 ${previous.date} · ${reportContext(previous, birthDate)} · 相隔 ${(Date.parse(visit.date) - Date.parse(previous.date)) / 86400000} 天` : '录入更早的检查后可比较变化。';
+    details.textContent = `本次 ${visit.date} · ${reportContext(visit, birthDate)}` + (previous ? `；对照 ${previous.date} · ${reportContext(previous, birthDate)} · 相隔 ${(Date.parse(visit.date) - Date.parse(previous.date)) / 86400000} 天` : '');
     for (const [eye, label] of EYES) {
       const block = n('section', 'vision-review-eye'), list = n('dl');
       for (const [key, name, unit] of REVIEW_METRICS) {
@@ -119,22 +119,23 @@ function visitReview(visit, birthDate) {
       rows.append(block);
     }
   }
-  section.append(n('h3', '', '检查明细'));
+  section.append(n('h3', '', '检查明细'), details);
   if (earlier.length) {
     const count = new Map();
-    section.append(picker('选择较早检查对照', earlier.map(item => {
+    const options = [['', '不对照，仅看本次'], ...earlier.map(item => {
       const number = (count.get(item.date) || 0) + 1; count.set(item.date, number);
       return [item.id, `${item.date} · ${METHODS[item.cycloplegia]}${number > 1 ? ' · 第 ' + number + ' 条' : ''}`];
-    }), earlier[0].id, id => show(earlier.find(item => item.id === id))));
+    })];
+    section.append(picker('选择较早检查对照（可选）', options, '', id => show(earlier.find(item => item.id === id))));
   }
-  section.append(details, rows);
+  section.append(rows);
   const note = n('p', 'vision-help', ref.note);
   if (ref.sex) {
     note.prepend(`He 等 · 中国${ref.age}岁${SEXES[ref.sex]}。 `);
     note.append(' ', link('研究原文 ↗', CHINESE_BIOMETRY_URL));
   }
   section.append(note);
-  show(earlier[0]);
+  show(null);
   return section;
 }
 
@@ -331,8 +332,8 @@ function chartView() {
     ? all.filter(underThree)
     : all.filter(p => p.age >= bounds[0] && p.age <= bounds[1]);
   if (bounds[0] === 0 && !metric.referenceOnly) {
-    const guide = n('div', 'vision-infant-guide');
-    guide.append(n('p', '', INFANT_VISION_GUIDE), link('查看国家卫健委指南 ↗', NHC_URL));
+    const guide = n('details', 'vision-infant-guide');
+    guide.append(n('summary', '', '低龄儿保检查说明'), n('p', '', INFANT_VISION_GUIDE), link('查看国家卫健委指南 ↗', NHC_URL));
     section.append(guide);
   }
   const availableRefs = references(state.metric, state.sex).filter(reference =>
@@ -354,7 +355,10 @@ function chartView() {
   section.append(reading);
   const refValues = activeRefs.flatMap(r => referenceWindow(r, bounds).flatMap(([, value]) =>
     r.sd ? [value - r.sd, value + r.sd] : [value]));
-  const min = Math.floor(Math.min(metric.min, ...visible.map(p => p.value), ...refValues) * 2) / 2, max = Math.ceil(Math.max(metric.max, ...visible.map(p => p.value), ...refValues) * 2) / 2;
+  const axisValues = [...visible.map(p => p.value), ...refValues], dynamicReserve = state.metric === 'se' && axisValues.length;
+  // 远视储备按当前数据和已选参考留出0.5D余量，近视负值也会自动扩展。
+  const min = dynamicReserve ? Math.floor((Math.min(...axisValues) - .5) * 2) / 2 : Math.floor(Math.min(metric.min, ...axisValues) * 2) / 2;
+  const max = dynamicReserve ? Math.ceil((Math.max(...axisValues) + .5) * 2) / 2 : Math.ceil(Math.max(metric.max, ...axisValues) * 2) / 2;
   const graph = n('div', 'vision-chart-scroll'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 840 380'); svg.setAttribute('role', 'group'); svg.setAttribute('aria-label', `${metric.label}随年龄变化；${metric.referenceOnly ? '阴影为研究95%预测区间，仅供参考。' : '右眼蓝色圆点，左眼橙色方点。'}点击点位查看详情。`);
   const detail = n('div', 'vision-point-detail'); detail.hidden = true; detail.setAttribute('aria-live', 'polite');
   let selectedPoint = null;
@@ -574,19 +578,47 @@ function editVisit(id) {
   const bottom = n('div', 'vision-form-grid'); addField(bottom, '矫正方式／戴镜情况（选填）', 'correction', 'text', original.correction || '', { maxlength: 120 });
   form.append(bottom);
   const noteLabel = n('label', '', '检查备注（选填）'), note = n('textarea'); note.setAttribute('aria-label', '检查备注（选填）'); note.rows = 3; note.maxLength = 2000; note.value = original.note || ''; fields.note = note; noteLabel.append(note); form.append(noteLabel);
-  const attachments = (original.photos || []).map(photo => ({ photo }));
+  const attachments = (original.photos || []).map(photo => ({ photo, url: '', status: '' }));
   const files = n('input'); files.type = 'file'; files.multiple = true; files.accept = '.jpg,.jpeg,.png,.webp';
   files.setAttribute('aria-label', '选择检查报告图片');
   const report = n('fieldset', 'vision-report-fields'), fileList = n('ul'), uploadStatus = n('p', 'vision-help');
   uploadStatus.setAttribute('role', 'status');
   report.append(n('legend', '', '检查报告图片'), files, n('small', '', '可多选或分次添加，最多 12 张。支持 JPEG、PNG、WebP，每张不超过 3 MiB。保存时上传到私人数据仓。'), fileList, uploadStatus);
   form.append(report);
+  const releaseAttachment = item => { if (item.url) URL.revokeObjectURL(item.url); item.url = ''; };
+  async function loadAttachment(item) {
+    if (item.url || item.loading) return;
+    item.loading = true; item.status = '正在加载…';
+    try {
+      const image = item.file || await sync.visionPhoto(visitId, item.photo);
+      // @CfSecAICode 遵循消费金融安全编码 BE-AUTH-001 规范: 关闭、移除或会话失效后不把迟到的私人图片接回页面。
+      if (!el.open || !attachments.includes(item) || !sync.canSeeVision()) return;
+      item.url = URL.createObjectURL(image); item.status = '';
+    } catch (error) {
+      item.status = '加载失败，点击重试';
+      if (el.open) uploadStatus.textContent = error.message;
+    } finally {
+      item.loading = false;
+      if (el.open) renderFiles();
+    }
+  }
   const renderFiles = () => {
     files.disabled = !sync.getSessionState().authenticated || writing;
     fileList.replaceChildren(...attachments.map((item, index) => {
-      const row = n('li'); const remove = button('移除', () => { if (!writing) { attachments.splice(index, 1); renderFiles(); } });
+      const row = n('li');
+      item.retry = () => { item.status = ''; void loadAttachment(item); };
+      const preview = button('', () => {
+        if (item.url) openReportGallery(attachments, index, preview, () => {});
+        else item.retry();
+      }, 'vision-photo-thumb vision-attachment-thumb');
+      preview.setAttribute('aria-label', (item.url ? '预览' : '加载') + '报告图片 ' + (index + 1));
+      if (item.url) { const image = n('img'); image.src = item.url; image.alt = ''; preview.append(image); }
+      else preview.append(n('span', '', item.status || '正在加载…'));
+      const remove = button('移除', () => { if (!writing) { releaseAttachment(item); attachments.splice(index, 1); renderFiles(); } });
       remove.disabled = writing;
-      row.append(n('span', '', item.file?.name || '报告图片 ' + (index + 1)), remove); return row;
+      row.append(preview, n('span', 'vision-attachment-name', item.file?.name || '报告图片 ' + (index + 1)), remove);
+      if (!item.url && !item.loading && !item.status) void loadAttachment(item);
+      return row;
     }));
   };
   const unsubscribe = sync.subscribe(area => {
@@ -594,7 +626,7 @@ function editVisit(id) {
     if (sync.getSessionState().authenticated) uploadStatus.textContent = '';
     renderFiles();
   });
-  el.addEventListener('close', unsubscribe, { once: true });
+  el.addEventListener('close', () => { unsubscribe(); for (const item of attachments) releaseAttachment(item); }, { once: true });
   files.addEventListener('change', () => {
     const selected = [...files.files]; files.value = '';
     if (attachments.length + selected.length > 12) { uploadStatus.textContent = '最多保留 12 张报告图片。'; return; }
