@@ -4685,15 +4685,36 @@ function booklistGroups(records,options={}){
     const list=key.startsWith(LIST)&&record.status==='using'?parse(record.note):null;
     return list?.version===1&&key===LIST+list.accountId+':'+list.id?[list]:[];
   });
+  const shelf=metadata(records),childrenByCollection=new Map();
+  for(const child of shelf)if(!child.isCollection&&child.series){
+    if(!childrenByCollection.has(child.series.id))childrenByCollection.set(child.series.id,[]);
+    childrenByCollection.get(child.series.id).push(child);
+  }
   return lists.flatMap(list=>{
-    const books=Object.entries(records||{}).flatMap(([key,record])=>{
+    const sourceBooks=Object.entries(records||{}).flatMap(([key,record])=>{
       if(!key.startsWith(MEMBER+list.accountId+':'+list.id+':')||record.status!=='using')return [];
       const book=parse(record.note);if(book?.accountId!==list.accountId||book.listId!==list.id||key!==MEMBER+list.accountId+':'+list.id+':'+book.bookId)return [];
       try{validateBook({...book,read:false});}catch{return [];}
-      const match=BP.matchEntry(options.plans,book,options.directory,options.catalog);
-      const publicId=match.candidates.length===1&&!match.conflicts.length?match.candidates[0].publicBookId:null;
-      return [{...book,id:publicId||'shelf-book-'+list.accountId+'-'+book.bookId,privateShelf:true,shelfGroupId:'shelf-booklist-'+list.accountId+'-'+list.id,seriesTitle:list.title}];
+      return [book];
     });
+    // 原书单的一项可以是套装；只沿已核套装GUID及App ID展开，套装已读不传播给成员。
+    // 原站isTaoxiBook偶有漏标，公共逐册身份中明确的seriesGuid同样可作严格依据。
+    const expanded=[];
+    for(const book of sourceBooks){
+      const publicChildren=(options.directory?.books||[]).filter(child=>child.externalIdentityEvidence?.seriesGuid===book.bookId&&String(child.externalIdentityEvidence?.seriesAppBookId)===String(book.appBookId)).map(child=>({...child,bookId:child.externalIds?.xiaohuasheng?.[0]||child.id,...(child.appBookId!==undefined?{appBookId:String(child.appBookId)}:{}),publicDirectoryId:child.id}));
+      const privateChildren=book.isCollection?(childrenByCollection.get(book.bookId)||[]).filter(child=>child.series.appBookId===book.appBookId):[];
+      expanded.push(...(publicChildren.length?publicChildren:privateChildren.length?privateChildren:book.isCollection?[]:[book]));
+    }
+    const books=[...expanded.reduce((all,book)=>{
+      const {publicDirectoryId,...source}=book;
+      const match=publicDirectoryId?null:BP.matchEntry(options.plans,source,options.directory,options.catalog);
+      const publicId=publicDirectoryId||(match.candidates.length===1&&!match.conflicts.length?match.candidates[0].publicBookId:null);
+      const entry={...source,id:publicId||'shelf-book-'+list.accountId+'-'+source.bookId,privateShelf:true,shelfGroupId:'shelf-booklist-'+list.accountId+'-'+list.id,seriesTitle:list.title};
+      const equivalentIds=options.directory?.readingEquivalences?.find(group=>group.bookIds.includes(entry.id))?.bookIds||[entry.id];
+      const key=equivalentIds.slice().sort().join(',');
+      if(!all.has(key))all.set(key,entry);
+      return all;
+    },new Map()).values()];
     const completed=books.filter(book=>BP.bookState(records,book,options.directory,options.catalog).done).length;
     return books.length?[{...list,booklistId:list.id,id:'shelf-booklist-'+list.accountId+'-'+list.id,series:true,books,total:books.length,completed,cover:books.find(book=>book.cover)?.cover,status:completed===books.length?'done':completed?'using':'not-started',booklist:true}]:[];
   });
@@ -6789,7 +6810,8 @@ function vocabularyResults(){
     const key=JSON.stringify([vocabState.channel,vocabState.type,group.id,cat.id]),limit=vocabState.limits.get(key)||30;
     const row=e=>h('li',{class:'vocabulary-row'},btn([h('span',{class:'vocabulary-text'},e.text),e.aliases.length?h('small',{},e.aliases.join(' / ')):null],'vocab-edit',{id:'vocabulary-entry-'+e.key,'data-key':e.key,'aria-label':'编辑词条 '+e.text},'vocabulary-name'));
     const list=h('ul',{class:'vocabulary-list'+(vocabState.type==='word'?' vocabulary-word-list':'')},cat.entries.slice(0,limit).map(row));
-    const content=h('div',{},list,automaticListTail({total:cat.entries.length,limit,step:30,load:(from,to)=>{vocabState.limits.set(key,to);list.append(...cat.entries.slice(from,to).map(row));}}));
+    const tail=limit<cat.entries.length?automaticListTail({total:cat.entries.length,limit,step:30,load:(from,to)=>{vocabState.limits.set(key,to);list.append(...cat.entries.slice(from,to).map(row));if(to>=cat.entries.length)tail.remove();}}):null;
+    const content=h('div',{},list,tail);
     if(vocabState.type!=='word')return content;
     return vocabularyFold(key,[h('strong',{},cat.name),h('small',{},cat.entries.length)],content,'vocabulary-category-fold',vocabularyQuickAdd(cat.id,group.id));
   });
@@ -6845,7 +6867,7 @@ function vocabularyAddForm(){
   };
   const syncRows=()=>{draft.items=[...rows.querySelectorAll('input')].map(e=>e.value);[...rows.children].forEach((row,i)=>{const input=row.querySelector('input'),remove=row.querySelector('.vocabulary-entry-remove'),feedback=row.querySelector('.vocabulary-entry-feedback');input.id=i?'vocabulary-text-'+i:'vocabulary-text';input.setAttribute('aria-label','第'+(i+1)+'条'+label);feedback.id='vocabulary-feedback-'+i;input.setAttribute('aria-describedby',feedback.id);remove.disabled=rows.children.length===1;remove.setAttribute('aria-label','删除第'+(i+1)+'条'+label);});updateFeedback();};
   const addRow=(after)=>{const row=makeRow('');after.after(row);syncRows();rows.closest('form').dataset.dirty='true';row.querySelector('input').focus();};
-  const makeRow=value=>h('div',{class:'vocabulary-entry-input-row'},h('input',{name:'text',type:'text',value,maxlength:100,placeholder:'输入'+label,onkeydown:e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addRow(e.currentTarget.parentElement);}}}),h('button',{type:'button',class:'icon-button',title:'再加一条','aria-label':'再加一条'+label,onclick:e=>addRow(e.currentTarget.parentElement)},'＋'),h('button',{type:'button',class:'icon-button vocabulary-entry-remove',title:'删除这一条',onclick:e=>{const row=e.currentTarget.parentElement,target=row.nextElementSibling||row.previousElementSibling;row.remove();syncRows();rows.closest('form').dataset.dirty='true';target.querySelector('input').focus();}},'−'),h('small',{class:'vocabulary-entry-feedback','aria-live':'polite'}));
+  const makeRow=value=>h('div',{class:'vocabulary-entry-input-row'},h('input',{name:'text',type:'search',value,maxlength:100,placeholder:'输入'+label,onkeydown:e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addRow(e.currentTarget.parentElement);}}}),h('button',{type:'button',class:'icon-button',title:'再加一条','aria-label':'再加一条'+label,onclick:e=>addRow(e.currentTarget.parentElement)},'＋'),h('button',{type:'button',class:'icon-button vocabulary-entry-remove',title:'删除这一条',onclick:e=>{const row=e.currentTarget.parentElement,target=row.nextElementSibling||row.previousElementSibling;row.remove();syncRows();rows.closest('form').dataset.dirty='true';target.querySelector('input').focus();}},'−'),h('small',{class:'vocabulary-entry-feedback','aria-live':'polite'}));
   rows.append(...draft.items.map(makeRow));syncRows();
   const updateDraft=e=>{e.currentTarget.dataset.dirty='true';if(e.isComposing)return;if(e.target.name==='text')syncRows();else if(e.target.name==='channel'){draft.channels=new FormData(e.currentTarget).getAll('channel');updateFeedback();}else if(e.target.name)draft[e.target.name]=e.target.value;e.currentTarget.querySelector('.form-error').textContent='';};
   return h('form',{id:'vocabulary-add',class:'practice-form',oninput:updateDraft,onchange:updateDraft,oncompositionend:updateDraft},h('h2',{},'新增'+label),
@@ -8607,13 +8629,13 @@ function openModal(kind,id,context={}){
   S.modal={kind,id,...context};renderModal();document.body.style.overflow='hidden';overlay.querySelector('button,input,select')?.focus({preventScroll:true});
 }
 function backModal(){
-  if(overlay.querySelector('.practice-form[data-dirty="true"]')&&!window.confirm('这条记录尚未保存，确定放弃本次输入？'))return;
+  if(S.modal?.kind!=='vocab-add'&&overlay.querySelector('.practice-form[data-dirty="true"]')&&!window.confirm('这条记录尚未保存，确定放弃本次输入？'))return;
   const previous=modalTrail.pop();if(!previous)return;
   S.modal=previous.modal;[S.songCategory,S.songScene,S.songSearch,S.songTopic,S.songSubtopic,S.songActivity,S.soundBookOverlap,S.songSoundBookOnly]=previous.filters;renderModal();
   const focus=previous.focus;const target=focus?.id?document.getElementById(focus.id):focus?.dataset?Array.from(overlay.querySelectorAll('[data-action]')).find(node=>Object.entries(focus.dataset).every(([key,value])=>node.dataset[key]===value)):null;
   (target||overlay.querySelector('button'))?.focus({preventScroll:true});overlay.querySelector('.detail')?.scrollTo(0,previous.scroll);
 }
-function closeModal(){if(S.modal?.kind==='book-finder'){S.modal.available=[];S.modal.attempt++;}if(overlay.querySelector('.practice-form[data-dirty="true"]')&&!window.confirm('这条记录尚未保存，确定放弃本次输入？'))return false;modalTrail.length=0;S.modal=null;overlay.replaceChildren();if(!S.preview)document.body.style.overflow='';(lastFocus?.isConnected?lastFocus:document.getElementById(lastFocus?.id)||document.getElementById(S.view==='baby'?'vocabulary-add-toggle':'practice-search'))?.focus({preventScroll:true});return true;}
+function closeModal(){if(S.modal?.kind==='book-finder'){S.modal.available=[];S.modal.attempt++;}if(S.modal?.kind!=='vocab-add'&&overlay.querySelector('.practice-form[data-dirty="true"]')&&!window.confirm('这条记录尚未保存，确定放弃本次输入？'))return false;modalTrail.length=0;S.modal=null;overlay.replaceChildren();if(!S.preview)document.body.style.overflow='';(lastFocus?.isConnected?lastFocus:document.getElementById(lastFocus?.id)||document.getElementById(S.view==='baby'?'vocabulary-add-toggle':'practice-search'))?.focus({preventScroll:true});return true;}
 function detailShell(label,content){return h('div',{class:'modal-backdrop','data-action':'backdrop'},h('section',{class:'detail',role:'dialog','aria-modal':'true','aria-label':label},h('header',{class:'detail-head'},modalTrail.length?btn('← 返回','modal-back',{'aria-label':'返回上一层'},'text-link modal-back'):null,h('span',{},label),btn(icon('close'),'close',{'aria-label':'关闭详情'},'icon-button')),h('div',{class:'detail-content'},content)));}
 function fact(label,text){return text?h('div',{class:'fact'},h('small',{},label),text):null;}
 function textValue(value){if(value===null||value===undefined)return '';if(Array.isArray(value))return value.map(textValue).join('；');if(typeof value==='object')return Object.values(value).map(textValue).join(' · ');return String(value);}

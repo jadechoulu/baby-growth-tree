@@ -69,6 +69,18 @@ test('中文书架只接纳明确中文，排除英文、双语和缺失语言�
  assert.throws(()=>prepareChineseShelf({},snapshot([books[0],books[0]])),/重复|冲突/);
  assert.ok(records[shelfReceipt]);
 });
+const shelfSnapshot=(books,collections,time='2026-11-18T12:00:00Z')=>({...snapshot(books,time),shelfCatalog:{...snapshot(books,time).shelfCatalog,collections}});
+test('中文书架套装按已核原站目录展开单册，不把套装已读投影到成员',()=>{
+ const parent=cn('3',true,{isCollection:true,title:'中文套装'}),childA=cn('10',false,{title:'中文单册一',series:{id:'3',title:'中文套装'}}),childB=cn('11',false,{title:'中文单册二',series:{id:'3',title:'中文套装'}});
+ const legacy={ ['shelf:v1:123:3']:{status:'using',note:JSON.stringify({...parent,accountId:'123'})} },imported=prepareChineseShelf(legacy,shelfSnapshot([parent],[{parentId:'3',appBookId:'103',complete:true,total:2,books:[childA,childB]}]));
+ const records=patchDocument(empty(),{records:imported.changes}).records,actual=shelfBooks(records);
+ assert.equal(actual.length,2);assert.deepEqual(actual.map(book=>book.bookId),['10','11']);
+ assert.equal(shelfState(records,actual[0]).done,false);assert.equal(shelfState(records,actual[1]).done,false);
+ const groups=shelfGroups(actual);assert.equal(groups.length,1);assert.equal(groups[0].title,'中文套装');assert.equal(groups[0].books.length,2);assert.ok(!groups[0].container);
+ const planned=plannedIdentities([{groups:[{sourceUrl:'https://www.xiaohuasheng.cn/series/3',books:[]}]}]);assert.ok(actual.every(book=>!outsidePlan(book,planned)));
+ assert.equal(records['shelf:v1:123:3'].status,'paused');
+ assert.throws(()=>prepareChineseShelf({},shelfSnapshot([parent],[{parentId:'3',appBookId:'103',complete:true,total:2,books:[{...childA,series:{id:'other',title:'错误套系'}},childB]}])),/中文套系单册身份/);
+});
 test('计划排除按外站精确单册和套系身份，不按同名或相似标题去重',()=>{
  const planned=plannedIdentities([{groups:[{sourceUrl:'https://www.xiaohuasheng.cn/book/known-set',books:[{externalIds:{xiaohuasheng:'known-book'}}]}]}]);
  assert.equal(outsidePlan(cn('known-book'),planned),false);
