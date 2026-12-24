@@ -1,9 +1,9 @@
-import { grades, subjects, types, phases, goals, milestones, abilityMetrics, discrepancies, materials } from './plan.mjs?v=20261118-unified-tabs';
+import { grades, subjects, types, phases, goals, milestones, abilityMetrics, discrepancies, materials } from './plan.mjs?v=20261223-catalog-scope';
 import { goalCurve } from './charts.mjs?v=20261118-unified-tabs';
 import { statuses, materialKey, goalKey, statusOf, filterMaterials, summary, validateBackup } from './model.mjs?v=20261119-qiaohu';
 import { createStore, empty } from './store.mjs?v=20261119-qiaohu';
-import { loadCatalog, groupsFor, ownBookState, ownBookUpdate } from './catalog.mjs?v=20261118-books';
-import { catalogIndex } from './catalog-index.mjs?v=20261118-poetry-cover';
+import { loadCatalog, groupsFor, ownBookState, ownBookUpdate } from './catalog.mjs?v=20261223-catalog-scope';
+import { catalogIndex } from './catalog-index.mjs?v=20261223-catalog-scope';
 import { createEnglishBooks } from './english-records.mjs?v=20261118-books';
 import { bookEntries, filterBookEntries, matchesQuery, defaultCatalogGroup } from './library-model.mjs';
 import { shelfBooks, shelfGroups, displaySeries, shelfState, plannedIdentities, outsidePlan, prepareChineseShelf, shelfReceipt } from './shelf-model.mjs?v=20261119-qiaohu-cover';
@@ -394,8 +394,9 @@ async function updateResults(){
 function materialCard(item){
  const state=statusOf(data.records,item.key);
  const choose=chooser(`${item.title} · ${grades[item.ref.grade]}的状态`,statuses,state,async next=>{try{await save({records:{[item.key]:{status:next}}});if(view==='baby')render();else void updateResults();}catch(error){choose.value=state;message(error.message,true);}});
- const cover=catalogIndex[item.id]?.cover;
- return materialLibrary.card({attrs:{class:`subject-${item.subject}`},cover:coverButton(cover,item.title,()=>detail(item)),title:h('div',{class:'resource-title'},h('h3',{},button(item.title,()=>detail(item),{class:'card-view-btn','aria-label':`查看${item.title}的书目与安排`,'aria-haspopup':'dialog'}))),meta:h('div',{class:'library-card-meta'},h('span',{},subjects[item.subject]),h('span',{},materialKind(item)),h('div',{},item.ref.level)),tools:[choose],footer:data.records[item.key]?.note?h('p',{class:'library-card-footer'},data.records[item.key].note):null});
+ const info=catalogIndex[item.id],cover=info?.cover,levels=info?.publicLevels||[];
+ const levelHint=levels.length>1?h('span',{class:'public-levels',title:'点开素材可切换查看全部公共级别：'+levels.join('、')},`公共目录 ${levels[0]}–${levels.at(-1)}`):null;
+ return materialLibrary.card({attrs:{class:`subject-${item.subject}`},cover:coverButton(cover,item.title,()=>detail(item)),title:h('div',{class:'resource-title'},h('h3',{},button(item.title,()=>detail(item),{class:'card-view-btn','aria-label':`查看${item.title}的书目与安排`,'aria-haspopup':'dialog'}))),meta:h('div',{class:'library-card-meta'},h('span',{},subjects[item.subject]),h('span',{},materialKind(item)),h('div',{},item.ref.level),levelHint),tools:[choose],footer:data.records[item.key]?.note?h('p',{class:'library-card-footer'},data.records[item.key].note):null});
 }
 function coverButton(cover,title,open){return button(h('div',{class:'resource-cover'},cover?h('img',{src:cover,alt:title+'封面',loading:'lazy',onError:event=>event.target.remove()}):h('span',{class:'library-no-cover','aria-hidden':'true'},'▤')),open,{class:'card-view-btn library-card-cover','aria-label':'打开'+title,'aria-haspopup':'dialog'});}
 function bookCard(entry){
@@ -434,18 +435,34 @@ async function seriesBooks(host,item){
  host.replaceChildren(small('正在读取书目…'));
  try{
   const result=await loadCatalog(item.id);if(!host.isConnected)return;
-  const groups=groupsFor(result.groups,item,view==='materials'?phase:'');
-  const personal=personalCatalog(item);if(personal)groups.push(personal);
+  const phaseScope=view==='materials'?phase:'',personal=personalCatalog(item),preference=seriesViews.get(seriesKey(item))||{};
+  let scope=preference.scope==='all'?'all':'planned';
+  const loadGroups=value=>{
+   const groups=groupsFor(result.groups,item,value==='all'?'':phaseScope,value);
+   if(personal&&!groups.some(group=>group.id===personal.id))groups.push(personal);
+   return groups;
+  };
+  const signature=groups=>JSON.stringify(groups.map(group=>[group.id,group.books.map(book=>book.id)]));
+  const plannedGroups=loadGroups('planned'),allGroups=loadGroups('all');
+  const canScope=signature(plannedGroups)!==signature(allGroups);
+  if(scope==='all'&&!canScope)scope='planned';
+  let groups=loadGroups(scope);
   if(groups.some(group=>group.english))await sharedEnglish();if(!host.isConnected)return;
   const panel=h('div',{class:'book-catalog'}),list=h('div'),info=h('p',{class:'muted catalog-progress-line',role:'status'});
   if(item.id==='little-sheep'&&item.ref.grade==='senior')panel.append(small('当前公共目录已核对至第7级；原计划的第8—10级待补，可补充手头书目。'));
-  const preference=seriesViews.get(seriesKey(item))||{};
-  let chosen=groups.some(g=>g.id===preference.chosen)?preference.chosen:renderBatch(()=>defaultCatalogGroup(groups,(book,group)=>group.english?englishBooks.state(englishSnapshot,book,group):{done:ownBookState(data.records,book)})),query=preference.query||'',completion=preference.completion||'';
-  const remember=()=>seriesViews.set(seriesKey(item),{chosen,query,completion});
-  const picker=chooser(item.title+'的目录版本',Object.fromEntries(groups.map(group=>[group.id,group.title+' · '+group.books.length+'本'])),chosen,value=>{chosen=value;draw();},groups.length>1?'选择级别 / 版本':null);
+  const stateFor=group=>(book,currentGroup=group)=>currentGroup.english?englishBooks.state(englishSnapshot,book,currentGroup):{done:ownBookState(data.records,book)};
+  let chosen=groups.some(group=>group.id===preference.chosen)?preference.chosen:renderBatch(()=>defaultCatalogGroup(groups,stateFor(groups[0]))),query=preference.query||'',completion=preference.completion||'';
+  const remember=()=>seriesViews.set(seriesKey(item),{chosen,query,completion,scope});
+  const makePicker=()=>chooser(item.title+'的目录版本',Object.fromEntries(groups.map(group=>[group.id,group.title+' · '+group.books.length+'本'])),chosen,value=>{chosen=value;draw();},groups.length>1?'选择级别 / 版本':null);
+  let picker=makePicker();
+  const scopePicker=canScope?chooser('书目范围',{planned:'当前计划范围',all:'全部公共目录'},scope,value=>{
+   scope=value;groups=loadGroups(scope);
+   if(!groups.some(group=>group.id===chosen))chosen=renderBatch(()=>defaultCatalogGroup(groups,stateFor(groups[0])));
+   picker.replaceWith(picker=makePicker());draw();
+  },'书目范围'):null;
   const searchBox=h('input',{type:'search',placeholder:'搜索本目录书名','aria-label':item.title+'的单册搜索',value:query,onInput:event=>{if(event.isComposing)return;query=event.target.value;draw();},onCompositionend:event=>{query=event.target.value;draw();}});
   const doneFilter=chooser('筛选单册完成状态',{'':'全部单本',open:'未完成',done:'已完成'},completion,value=>{completion=value;draw();});
-  if(groups.length)panel.append(h('div',{class:'book-toolbar'},picker,doneFilter,searchBox),info,list);
+  if(groups.length)panel.append(h('div',{class:'book-toolbar'},scopePicker,picker,doneFilter,searchBox),info,list);
   else panel.append(small('这项素材的逐册版本尚未核定，可以先补充手头书目，再按本记录。'));
   panel.append(button('＋ 补充手头书目',()=>manualBooks(host,item),{class:'text-link'}));
   host.replaceChildren(panel);
@@ -455,9 +472,10 @@ async function seriesBooks(host,item){
    remember();
    const current=++generation,group=groups.find(g=>g.id===chosen);list.replaceChildren();
    if(!group){info.textContent='请选择要展开的级别或版本。';list.append(h('div',{class:'catalog-options'},groups.map(g=>button(g.title+' · '+g.books.length+'本',()=>{chosen=g.id;picker.value=chosen;draw();}))));return;}
-   const state=book=>group.english?englishBooks.state(englishSnapshot,book,group):{done:ownBookState(data.records,book)};
+   const state=stateFor(group);
    const books=group.books.filter(book=>(!query||book.title.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))&&(!completion||(completion==='done')===state(book).done));
-   const progress=()=>{info.replaceChildren(h('span',{},`本目录已完成 ${group.books.filter(book=>state(book).done).length} / ${group.books.length} 本`),h('span',{},group.edition||group.title));};progress();
+   const planBound=item.refs.some(ref=>ref.phases.length),rangeLabel=!planBound?'公共可选目录':scope==='all'?'全部公共目录':'当前计划范围';
+   const progress=()=>{info.replaceChildren(h('span',{},`${rangeLabel} · 已完成 ${group.books.filter(book=>state(book).done).length} / ${group.books.length} 本`),h('span',{},group.edition||group.title));};progress();
    if(group.note&&!/^已核对本级\d+册[。.]?$/.test(group.note))list.append(small(group.note));
    if(group.english)list.append(small('与英语启蒙共用单册完成记录。'));
    const rows=h('div',{class:'book-rows'});list.append(rows);

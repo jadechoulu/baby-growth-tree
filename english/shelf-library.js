@@ -178,15 +178,36 @@ function booklistGroups(records,options={}){
     const list=key.startsWith(LIST)&&record.status==='using'?parse(record.note):null;
     return list?.version===1&&key===LIST+list.accountId+':'+list.id?[list]:[];
   });
+  const shelf=metadata(records),childrenByCollection=new Map();
+  for(const child of shelf)if(!child.isCollection&&child.series){
+    if(!childrenByCollection.has(child.series.id))childrenByCollection.set(child.series.id,[]);
+    childrenByCollection.get(child.series.id).push(child);
+  }
   return lists.flatMap(list=>{
-    const books=Object.entries(records||{}).flatMap(([key,record])=>{
+    const sourceBooks=Object.entries(records||{}).flatMap(([key,record])=>{
       if(!key.startsWith(MEMBER+list.accountId+':'+list.id+':')||record.status!=='using')return [];
       const book=parse(record.note);if(book?.accountId!==list.accountId||book.listId!==list.id||key!==MEMBER+list.accountId+':'+list.id+':'+book.bookId)return [];
       try{validateBook({...book,read:false});}catch{return [];}
-      const match=BP.matchEntry(options.plans,book,options.directory,options.catalog);
-      const publicId=match.candidates.length===1&&!match.conflicts.length?match.candidates[0].publicBookId:null;
-      return [{...book,id:publicId||'shelf-book-'+list.accountId+'-'+book.bookId,privateShelf:true,shelfGroupId:'shelf-booklist-'+list.accountId+'-'+list.id,seriesTitle:list.title}];
+      return [book];
     });
+    // 原书单的一项可以是套装；只沿已核套装GUID及App ID展开，套装已读不传播给成员。
+    // 原站isTaoxiBook偶有漏标，公共逐册身份中明确的seriesGuid同样可作严格依据。
+    const expanded=[];
+    for(const book of sourceBooks){
+      const publicChildren=(options.directory?.books||[]).filter(child=>child.externalIdentityEvidence?.seriesGuid===book.bookId&&String(child.externalIdentityEvidence?.seriesAppBookId)===String(book.appBookId)).map(child=>({...child,bookId:child.externalIds?.xiaohuasheng?.[0]||child.id,...(child.appBookId!==undefined?{appBookId:String(child.appBookId)}:{}),publicDirectoryId:child.id}));
+      const privateChildren=book.isCollection?(childrenByCollection.get(book.bookId)||[]).filter(child=>child.series.appBookId===book.appBookId):[];
+      expanded.push(...(publicChildren.length?publicChildren:privateChildren.length?privateChildren:book.isCollection?[]:[book]));
+    }
+    const books=[...expanded.reduce((all,book)=>{
+      const {publicDirectoryId,...source}=book;
+      const match=publicDirectoryId?null:BP.matchEntry(options.plans,source,options.directory,options.catalog);
+      const publicId=publicDirectoryId||(match.candidates.length===1&&!match.conflicts.length?match.candidates[0].publicBookId:null);
+      const entry={...source,id:publicId||'shelf-book-'+list.accountId+'-'+source.bookId,privateShelf:true,shelfGroupId:'shelf-booklist-'+list.accountId+'-'+list.id,seriesTitle:list.title};
+      const equivalentIds=options.directory?.readingEquivalences?.find(group=>group.bookIds.includes(entry.id))?.bookIds||[entry.id];
+      const key=equivalentIds.slice().sort().join(',');
+      if(!all.has(key))all.set(key,entry);
+      return all;
+    },new Map()).values()];
     const completed=books.filter(book=>BP.bookState(records,book,options.directory,options.catalog).done).length;
     return books.length?[{...list,booklistId:list.id,id:'shelf-booklist-'+list.accountId+'-'+list.id,series:true,books,total:books.length,completed,cover:books.find(book=>book.cover)?.cover,status:completed===books.length?'done':completed?'using':'not-started',booklist:true}]:[];
   });

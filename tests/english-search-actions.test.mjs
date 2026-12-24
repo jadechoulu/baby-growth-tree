@@ -35,6 +35,13 @@ test('顶栏搜索本人书架的单册题名，退出后不读取或展示私�
   context.englishOwnerAuthenticated=false;assert.equal(context.shelfSearchResults('show'),null);assert.equal(reads,2);
 });
 
+test('顶栏按私人书单名称检索专辑，本人验证后纳入结果',()=>{
+  const cards=[],context={englishOwnerAuthenticated:true,S:{route:'all',age:'all',libraryTopic:'all',sharedOnly:false,type:'all',materialStatus:'all'},shelfGroups:()=>[],shelfBooklists:()=>[{title:'柯林斯大猫red',books:[{title:'Red A'}]}],shelfSeriesCard:g=>{cards.push(g.title);return g;},h:(tag,attrs,...children)=>({tag,attrs,children}),window:{EnglishAutomaticList:{tail:()=>null}}};
+  vm.runInNewContext(app.slice(app.indexOf('function shelfSearchResults('),app.indexOf('function librarySearchMaterials(')),renderContext(context));
+  assert.ok(context.shelfSearchResults('大猫'));assert.deepEqual(cards,['柯林斯大猫red']);
+  context.englishOwnerAuthenticated=false;assert.equal(context.shelfSearchResults('大猫'),null);
+});
+
 test('英语普通书名回车继续素材筛选，问题与显式助手入口保留受保护检索', () => {
   const calls = [], input = { value: '许密杉和庆爸', focus() {} }, state = { search: '', view: 'library' };
   const context = {

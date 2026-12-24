@@ -243,6 +243,29 @@ test('私人单册检索优先读取已核外站主题，保留推测标记和�
   assert.deepEqual(records,before);
 });
 
+test('书单中的套装按已核外站身份展开逐册，沿用成员事实且不重复计数',()=>{
+  const series={id:'p',appBookId:'112',title:'Red set'};
+  const parent=book('p',{isCollection:true,read:true});
+  const children=[book('a',{title:'Red A',series,read:true}),book('b',{title:'Red B',series})];
+  const snap=snapshot([parent,...children]);
+  snap.shelfCatalog.collections=[{parentId:'p',appBookId:'112',complete:true,total:2,books:children}];
+  snap.shelfCatalog.booklists={version:1,accountId:'owner',fetchedAt:snap.fetchedAt,complete:true,visibility:'public',lists:[{id:'11',title:'Red album',kinds:['created'],bookCount:1,books:[parent]}]};
+  const records=Shelf.apply({},snap,options).changes,album=Shelf.booklistGroups(records,options)[0];
+  assert.equal(album.bookCount,1,'原书单仍保留套装这一项');
+  assert.equal(album.total,2,'详情分母来自完整套装成员');
+  assert.deepEqual(album.books.map(item=>item.title),['Red A','Red B']);
+  assert.equal(album.completed,1,'套装已读不传播给未读成员');
+  assert.ok(album.books.every(item=>item.id!=='shelf-book-owner-p'));
+  const duplicate=structuredClone(snap);duplicate.shelfCatalog.booklists.lists[0].books=[parent,children[0]];duplicate.shelfCatalog.booklists.lists[0].bookCount=2;
+  assert.equal(Shelf.booklistGroups(Shelf.apply({},duplicate,options).changes,options)[0].total,2,'套装与成员同时加入书单时仍只显示一册一次');
+  const unmarked=structuredClone(snap);unmarked.shelfCatalog.books[0].isCollection=false;unmarked.shelfCatalog.booklists.lists[0].books[0].isCollection=false;unmarked.shelfCatalog.collections=[];
+  const directory={books:[...children.map(child=>({id:'public-'+child.bookId,resourceId:'r',title:child.title,appBookId:Number(child.appBookId),externalIds:{xiaohuasheng:[child.bookId]},externalIdentityEvidence:{seriesGuid:'p',seriesAppBookId:112}})),...['c','d'].map(id=>({id:'public-'+id,resourceId:'r',title:'Red '+id.toUpperCase(),externalIdentityEvidence:{seriesGuid:'p',seriesAppBookId:112}}))]};
+  const verified=Shelf.booklistGroups(Shelf.apply({},unmarked,{...options,directory}).changes,{...options,directory})[0];
+  assert.equal(verified.total,4,'原站漏标套装时也按精确公共套装身份展开，无外站ID的公共单册不折叠');
+  assert.deepEqual(verified.books.map(item=>item.id),['public-a','public-b','public-c','public-d']);
+  assert.equal(verified.completed,1,'展开公共单册仍逐册读取完成事实');
+});
+
 test('本人书单完整成员作为专辑，复用公共和私人单册进度，不增加拥有册数',()=>{
   const snap=snapshot([book('a',{read:true})]);
   snap.shelfCatalog.booklists={version:1,accountId:'owner',fetchedAt:snap.fetchedAt,complete:true,visibility:'public',lists:[{id:'10',title:'Test album',kinds:['created'],bookCount:2,books:[book('a'),book('b')]}]};

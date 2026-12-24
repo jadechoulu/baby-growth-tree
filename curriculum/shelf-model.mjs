@@ -55,9 +55,20 @@ export function prepareChineseShelf(records,snapshot){
  if(previous&&Date.parse(previous.fetchedAt)>Date.parse(snapshot.fetchedAt))throw Error('本次快照较旧，未覆盖中文书架。');
  const seen=new Set(),appIds=new Set(),read=new Map(snapshot.books.map(book=>[book.bookId,book])),changes={},active=new Set();let count=0;
  if(read.size!==snapshot.books.length)throw Error('已读书目身份重复，未导入。');
- for(const book of catalog.books){
-  if(!identity(book.bookId)||!/^\d{1,20}$/.test(book.appBookId)||typeof book.title!=='string'||!book.title.trim()||typeof book.language!=='string'||typeof book.read!=='boolean'||typeof book.isCollection!=='boolean'||seen.has(book.bookId)||appIds.has(book.appBookId)||book.read!==read.has(book.bookId)||read.has(book.bookId)&&String(read.get(book.bookId).appBookId)!==book.appBookId)throw Error('书架身份或已读字段冲突，未导入。');
-  seen.add(book.bookId);appIds.add(book.appBookId);if(!isChineseBook(book))continue;
+ const catalogIds=new Set(catalog.books.map(book=>book.bookId)),collectionChildren=[];
+ for(const book of catalog.books){if(seen.has(book.bookId)||appIds.has(book.appBookId))throw Error('书架身份或已读字段冲突，未导入。');seen.add(book.bookId);appIds.add(book.appBookId);}
+ for(const collection of catalog.collections||[]){
+  const parent=catalog.books.find(book=>book.bookId===collection.parentId);
+  if(!parent?.isCollection||String(parent.appBookId)!==String(collection.appBookId)||collection.complete!==true||!Array.isArray(collection.books)||!collection.books.length||collection.books.length!==collection.total)throw Error('中文套装目录不完整，原中文素材与进度保留。');
+  for(const child of collection.books){
+   if(!identity(child.bookId)||!/^\d{1,20}$/.test(child.appBookId)||child.series?.id!==parent.bookId)throw Error('中文套系单册身份冲突，原中文素材与进度保留。');
+   if(catalogIds.has(child.bookId))continue;if(seen.has(child.bookId)||appIds.has(child.appBookId))throw Error('套系单册与书架身份冲突，未导入。');seen.add(child.bookId);appIds.add(child.appBookId);collectionChildren.push(child);
+  }
+ }
+ const entries=[...catalog.books.filter(book=>!book.isCollection||!(catalog.collections||[]).some(collection=>collection.parentId===book.bookId&&String(collection.appBookId)===String(book.appBookId))),...collectionChildren];
+ for(const book of entries){
+  if(!identity(book.bookId)||!/^\d{1,20}$/.test(book.appBookId)||typeof book.title!=='string'||!book.title.trim()||typeof book.language!=='string'||typeof book.read!=='boolean'||typeof book.isCollection!=='boolean'||book.read!==read.has(book.bookId)||read.has(book.bookId)&&String(read.get(book.bookId).appBookId)!==book.appBookId)throw Error('书架身份或已读字段冲突，未导入。');
+   seen.add(book.bookId);appIds.add(book.appBookId);if(!isChineseBook(book))continue;
   const key=shelfPrefix+owner+':'+book.bookId,old=parse(records[key]?.note),reading=read.get(book.bookId);
   if(old&&old.appBookId!==book.appBookId)throw Error('中文书目身份发生变化，原记录保留。');
   const value={accountId:owner,bookId:book.bookId,appBookId:book.appBookId,title:book.title,language:book.language,read:book.read,isCollection:book.isCollection};
@@ -73,7 +84,7 @@ export function prepareChineseShelf(records,snapshot){
   if(!validShelfRecord(key,record))throw Error('中文书目元信息无效，原记录保留。');
   active.add(key);changes[key]=record;count++;
  }
- if([...read.keys()].some(id=>!seen.has(id)))throw Error('已读书目缺少目录身份，未导入。');
+ if([...read.keys()].some(id=>!catalogIds.has(id)))throw Error('已读书目缺少目录身份，未导入。');
  for(const [key,record]of Object.entries(records))if(key.startsWith(shelfPrefix+owner+':')&&record.status==='using'&&!active.has(key))changes[key]={...record,status:'paused'};
  changes[shelfReceipt]={status:'done',note:JSON.stringify({accountId:owner,fetchedAt:snapshot.fetchedAt,count})};
  return {changes,count};
