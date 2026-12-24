@@ -1,0 +1,58 @@
+curriculum/catalog.mjs
+  s_655a201aff35d2::t_658498e5f286aa 6-7,9,11,15-19,23,37
+  s_655a201aff35d2::t_e75a983ba60801 10,12-14,20-22,24-25
+scripts/build-curriculum-catalogs.mjs
+  s_655a201aff35d2::t_1f60e8be288a9b 5,16-28,30
+tests/curriculum.test.mjs
+  s_655a201aff35d2::t_2ba72baa5e9b3b 91-93,110-111
+  s_655a201aff35d2::t_1ab7c627e7caf4 104-107,113-119,121-124
+  s_655a201aff35d2::t_11cbc1ed55df78 109
+  s_655a201aff35d2::t_44b0d9c51e7ae6 108,112
+curriculum/catalog-index.mjs
+  s_655a201aff35d2::t_2936986d61a0f3 2
+curriculum/app.mjs
+  s_655a201aff35d2::t_96f7117709d7e0 438-449,453-462,465,475
+  s_655a201aff35d2::t_6dec45ca9f80f3 1,5
+  s_655a201aff35d2::t_8b69cddbe4d07a 6,397-399,477-478
+curriculum/plan.mjs
+  s_655a201aff35d2::t_02a8b1d9416118 74-75
+  s_655a201aff35d2::t_b1c5fd8e023a13 53-54,66-67
+curriculum/catalogs/raz.json
+  s_655a201aff35d2::t_6dec45ca9f80f3 1
+curriculum/catalogs/pearson-basic.json
+  s_655a201aff35d2::t_2936986d61a0f3 1
+curriculum/index.html
+  s_655a201aff35d2::t_6dec45ca9f80f3 9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "8adeb7e5f9637dded07f9b614c89003029ccac26",
+  "prompts": {},
+  "sessions": {
+    "s_655a201aff35d2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a17d1d-7751-7211-95ff-73aa1f765155",
+        "model": "DeepSeek-V4.1-Flash-1214"
+      },
+      "human_author": "jingyi.zl <jingyi.zl@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_02a8b1d9416118": 56,
+    "t_11cbc1ed55df78": 56,
+    "t_1ab7c627e7caf4": 61,
+    "t_1f60e8be288a9b": 61,
+    "t_2936986d61a0f3": 61,
+    "t_2ba72baa5e9b3b": 56,
+    "t_44b0d9c51e7ae6": 56,
+    "t_57bdae25257257": 56,
+    "t_658498e5f286aa": 61,
+    "t_6dec45ca9f80f3": 56,
+    "t_8b69cddbe4d07a": 61,
+    "t_96f7117709d7e0": 56,
+    "t_b1c5fd8e023a13": 61,
+    "t_e75a983ba60801": 56
+  }
+}
