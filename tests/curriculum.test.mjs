@@ -88,6 +88,9 @@ test('逐册书目按当前班级和阶段取范围，级别与版本保持独�
  assert.deepEqual(groupsFor(gs,rz).map(g=>g.id),['D','E','F']);
  assert.deepEqual(groupsFor(gs,rz,'autumn').map(g=>g.id),['D']);
  assert.deepEqual(groupsFor(gs,rz,'spring').map(g=>g.id),['E','F']);
+ const all=[{id:'AA',grades:['junior'],levels:['aa'],books:[]},...gs,{id:'virtual-D',grades:['junior'],levels:['D'],virtual:true,books:[]}];
+ assert.deepEqual(groupsFor(all,rz,'','all').map(g=>g.id),['AA','C','D','E','F','G']);
+ assert.ok(!groupsFor(all,rz,'','all').some(g=>g.id==='virtual-D'));
  const ox=filterMaterials(materials,{}, {grade:'middle',search:'牛津树'})[0];
  assert.deepEqual(groupsFor([{id:'same-edition',grades:['middle'],books:['5','6','7','8','9'].map(level=>({id:level,level}))}],ox)[0].books.map(b=>b.level),['6','7','8']);
  const book={id:'xhs-verified-one'},document=patchDocument(empty(),{records:ownBookUpdate(book,true)});
@@ -98,8 +101,27 @@ test('逐册书目按当前班级和阶段取范围，级别与版本保持独�
  assert.equal(ownBookState(patchDocument(backup,{records:ownBookUpdate(book,false)}).records,book),false);
 });
 
+test('培生基础级第三部分不绑定待核目录，培生基础词汇复用英语公共单册进度',async()=>{
+ const fs=await import('node:fs/promises'),{englishResources,catalogIds}=await import('../curriculum/catalog.mjs');
+ const pearson=materials.find(m=>m.id==='pearson'),jones=materials.find(m=>m.id==='jones'),basic=materials.find(m=>m.id==='pearson-basic');
+ assert.equal(pearson.title,'培生基础级 第三部分');
+ assert.equal(pearson.refs.find(ref=>ref.grade==='junior').level,'版次与分册范围待核');
+ assert.match(pearson.note,/培生基础级第三部分/);
+ assert.ok(!('pearson' in englishResources));assert.ok(!('jones' in englishResources));
+ assert.ok(!catalogIds.includes('pearson'));assert.ok(!catalogIds.includes('jones'));
+ assert.equal(jones.refs.find(ref=>ref.grade==='middle').level,'版次与逐册范围待核');assert.match(jones.note,/Junie B\. Jones/);
+ assert.equal(basic.title,'培生基础词汇');assert.equal(englishResources['pearson-basic'],'resource-1nuqi5t');assert.ok(catalogIds.includes('pearson-basic'));
+ const generated=JSON.parse(await fs.readFile(new URL('../curriculum/catalogs/pearson-basic.json',import.meta.url),'utf8'));
+ assert.equal(generated.groups.length,1);assert.match(generated.groups[0].title,/基础词汇/);assert.equal(generated.groups[0].books.length,96);
+ assert.ok(!/妙趣屋/.test(generated.groups[0].title));assert.ok(generated.groups[0].books.every(book=>book.readingIds?.length));
+ assert.ok(generated.groups[0].readingEquivalences.length>0);
+});
+
 test('生成目录复用英语稳定ID与等价关系，中文目录均来自核实的具名套装',async()=>{
- const fs=await import('node:fs/promises'),{englishResources}=await import('../curriculum/catalog.mjs');
+ const fs=await import('node:fs/promises'),{englishResources}=await import('../curriculum/catalog.mjs'),{catalogIndex}=await import('../curriculum/catalog-index.mjs');
+ assert.deepEqual(catalogIndex.raz.publicLevels,['AA','A','B','C','D','E','F','G','H','I','J','K','L','M']);
+ assert.deepEqual(catalogIndex.oxford.publicLevels,['L1','L2','L3','L4','L5','L6','L7','L8','L9']);
+ assert.equal(catalogIndex['pearson-basic'].groups,1);
  const publicBooks=JSON.parse(await fs.readFile(new URL('../english/data/resource-books.json',import.meta.url),'utf8'));
  for(const [id,resourceId] of Object.entries(englishResources)){
   const generated=JSON.parse(await fs.readFile(new URL('../curriculum/catalogs/'+id+'.json',import.meta.url),'utf8'));
